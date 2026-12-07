@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowLeft, Network } from "lucide-react";
 import { useAuthor } from "@/hooks/useAuthor";
 import { PageHeader, SectionHeader } from "@/components/layout/PageHeader";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ExternalLink, Building2, Calendar, FileText, Network } from "lucide-react";
 import type { PaperDetail as PaperDetailType } from "@/types/paper";
 import { Card } from "@/components/ui/Card";

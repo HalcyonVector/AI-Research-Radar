@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, ArrowRight } from "lucide-react";
 import type { PaginatedResponse, Paper } from "@/types/paper";

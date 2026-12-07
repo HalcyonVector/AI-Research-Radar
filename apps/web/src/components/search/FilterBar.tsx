@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Bell, Check, Search, SlidersHorizontal, X, Sparkles } from "lucide-react";
 import { useFilterStore } from "@/stores/filters";
 import { useCreateWatch } from "@/hooks/useWatches";

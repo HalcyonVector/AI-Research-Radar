@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { getCategory } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 

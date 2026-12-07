@@ -1,7 +1,7 @@
 "use client";
 
 import { Radio, Info } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useFrontier } from "@/hooks/useIntelligence";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";

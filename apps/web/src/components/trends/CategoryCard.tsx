@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { Trend } from "@/types/trend";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CategoryBadge } from "@/components/ui/CategoryBadge";

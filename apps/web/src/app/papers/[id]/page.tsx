@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePaper } from "@/hooks/usePapers";
 import { TwoColumnLayout } from "@/components/layout/BentoGrid";
 import { PaperDetail, PaperDetailSkeleton } from "@/components/papers/PaperDetail";

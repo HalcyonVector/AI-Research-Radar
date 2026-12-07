@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { FileText, GitFork, Boxes, Quote, MessageCircle, Sparkles } from "lucide-react";
 import type { Paper } from "@/types/paper";
 import { Card } from "@/components/ui/Card";

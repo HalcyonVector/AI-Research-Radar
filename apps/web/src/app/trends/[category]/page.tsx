@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Newspaper, FileText, Box, Package, ArrowRight, Rss } from "lucide-react";
 import { useBriefings, useLatestBriefing } from "@/hooks/useBriefings";
 import { PageHeader } from "@/components/layout/PageHeader";

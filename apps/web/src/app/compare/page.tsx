@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { CategoryBadge } from "@/components/ui/CategoryBadge";

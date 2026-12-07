@@ -1,7 +1,7 @@
 "use client";
 
 import { GitBranch, FileText } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useGenealogy } from "@/hooks/useIntelligence";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";

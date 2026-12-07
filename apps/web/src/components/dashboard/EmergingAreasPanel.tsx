@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { TrendingUp } from "lucide-react";
 import type { Trend } from "@/types/trend";
 import { Card } from "@/components/ui/Card";

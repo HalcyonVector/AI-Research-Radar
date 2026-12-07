@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Sparkles, Download } from "lucide-react";
 import type { Model } from "@/types/model";
 import { Card } from "@/components/ui/Card";

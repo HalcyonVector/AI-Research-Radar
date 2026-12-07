@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { ReactNode } from "react";
 
 const REPO = "https://github.com/HalcyonVector/AI-Research-Radar";
