@@ -19,12 +19,15 @@ SUMMARY_SPACING_S keeps each lane under the free ~8K tokens/minute cap.
 import logging
 import time
 
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import or_, select
 
 from src.ai.embeddings import embed_texts
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Model, Paper, Repository
+from src.workers.maintenance.retention import EMBED_KEEP_DAYS
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +45,12 @@ _started = time.monotonic()
 
 
 def _embed_missing(db) -> int:
+    # Retention clears embeddings once a paper is past EMBED_KEEP, so only
+    # embed papers inside that window, or it would put them straight back.
+    cutoff = datetime.now(timezone.utc) - timedelta(days=EMBED_KEEP_DAYS)
     papers = db.execute(
-        select(Paper).where(Paper.abstract_embedding.is_(None))
+        select(Paper).where(Paper.abstract_embedding.is_(None),
+                            or_(Paper.published_at >= cutoff, Paper.ingested_at >= cutoff))
         .order_by(Paper.published_at.desc()).limit(EMBED_PER_RUN)
     ).scalars().all()
     done = 0
