@@ -7,6 +7,7 @@ from src.models import Paper, Model, Repository, WeeklyReport
 from src.ai.llm import complete_json, model_name
 from src.ai.prompts import BRIEFING_PROMPT
 from src.config import settings
+from src.services.model_service import breakout_models
 
 
 def _render_md(bj: dict) -> str:
@@ -37,7 +38,7 @@ def generate(self):
         n_repos = db.scalar(select(func.count(Repository.id)).where(Repository.ingested_at >= since)) or 0
         top = db.execute(select(Paper).where(Paper.published_at >= since)
                          .order_by(desc(Paper.composite_score)).limit(5)).scalars().all()
-        models = db.execute(select(Model).order_by(desc(Model.growth_score)).limit(5)).scalars().all()
+        models = breakout_models(db, 5)
         ctx = dict(
             week_start=str(week_start), week_end=str(week_end),
             numbers=f"{n_papers} new papers, {n_models} new models, {n_repos} new repos",

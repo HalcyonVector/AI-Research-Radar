@@ -68,7 +68,7 @@ export function ModelCard({ model, index }: ModelCardProps) {
               </span>
             </div>
           </div>
-          <GrowthBadge value={model.growth_score ?? 0} />
+          <GrowthBadge value={model.growth_score ?? 0} suffix="%" />
         </div>
 
         {model.linked_paper_id && (

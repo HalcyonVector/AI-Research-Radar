@@ -1,5 +1,5 @@
 from src.utils.scoring import (impact_score, momentum_score, composite_score,
-                               emerging_breakthrough_score, influence_score, growth_score)
+                               emerging_breakthrough_score, influence_score, growth_score, model_growth)
 
 
 class TestImpactScore:
@@ -54,3 +54,16 @@ class TestGrowth:
 
     def test_doubling_positive(self):
         assert growth_score(200, 100) > 0
+
+
+class TestModelGrowth:
+    def test_relative_not_absolute(self):
+        # A 38M-download model gaining 3M ranks below a 0.8M one that nearly doubled.
+        assert model_growth(2_953_295, 38_283_688) < model_growth(400_204, 826_898)
+
+    def test_tiny_models_stay_near_zero(self):
+        assert model_growth(45, 50) < 1
+
+    def test_flat_falling_and_capped(self):
+        assert model_growth(0, 1000) == 0
+        assert model_growth(3_129_709, 3_129_709) == 100

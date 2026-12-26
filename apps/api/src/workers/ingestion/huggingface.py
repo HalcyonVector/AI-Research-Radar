@@ -1,6 +1,6 @@
 """Hugging Face model ingestion (spec 5.3)."""
 import logging
-from datetime import date
+from datetime import date, datetime
 import requests
 from sqlalchemy import select, func
 from src.celery_app import celery_app
@@ -75,6 +75,8 @@ def upsert_model(db, md: dict, seen: set) -> bool:
     m.model_type = md.get("pipeline_tag")
     m.downloads_total = downloads
     m.likes = likes
+    if md.get("createdAt"):
+        m.hf_created_at = datetime.fromisoformat(md["createdAt"].replace("Z", "+00:00"))
     m.tags = md.get("tags", [])[:40]
     db.flush()
     # link to paper via arxiv tags

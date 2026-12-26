@@ -78,3 +78,12 @@ def ewma(values: list[float], span: int = 4) -> float:
     for v in values[1:]:
         acc = alpha * v + (1 - alpha) * acc
     return round(acc, 2)
+
+
+def model_growth(gained_7d: int, total: int) -> float:
+    """Percent rise over a week in a model's rolling 30-day downloads, 0 to 100.
+    Relative, so a huge steady model does not outrank one that is taking off.
+    The 10,000 floor keeps a jump from 5 to 50 downloads near zero."""
+    if gained_7d <= 0:
+        return 0.0
+    return round(min(gained_7d / max(total - gained_7d, 10_000) * 100, 100), 2)

@@ -5,6 +5,7 @@ from src.models import Paper, PaperAuthor, Model, ResearchCategory, Repository
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
 from src.models import WeeklyReport
 from src.services import serializers as S
+from src.services.model_service import breakout_models
 from src.services.trend_service import list_trends
 
 
@@ -25,7 +26,7 @@ def dashboard(db: Session) -> dict:
     trending = db.execute(select(Paper).options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
                           .where(Paper.published_at >= month_ago)
                           .order_by(desc(Paper.composite_score)).limit(10)).scalars().all()
-    breakout = db.execute(select(Model).order_by(desc(Model.growth_score)).limit(6)).scalars().all()
+    breakout = breakout_models(db, 6)
     emerging = list_trends(db)["data"][:5]
 
     giants = db.execute(

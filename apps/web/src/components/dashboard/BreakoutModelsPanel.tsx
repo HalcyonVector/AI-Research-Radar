@@ -75,7 +75,7 @@ export function BreakoutModelsPanel({ models, loading }: BreakoutModelsPanelProp
                   </span>
                 </div>
               </div>
-              <GrowthBadge value={model.growth_score ?? 0} />
+              <GrowthBadge value={model.growth_score ?? 0} suffix="%" />
             </Link>
           ))}
         </div>

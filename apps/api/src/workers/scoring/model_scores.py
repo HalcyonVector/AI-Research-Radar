@@ -5,6 +5,7 @@ from sqlalchemy import func, select, update
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Model, ModelDownloadHistory
+from src.utils.scoring import model_growth
 
 
 def _delta_over(hist: list[ModelDownloadHistory], days: int, current_total: int) -> int:
@@ -61,7 +62,7 @@ def run(limit: int | None = None, batch: int = 5000):
                 new = {
                     "downloads_7d": d7,
                     "downloads_30d": _delta_over(hist, 30, total),
-                    "growth_score": round(min(math.log1p(d7) / math.log1p(500000) * 100, 100), 2),
+                    "growth_score": model_growth(d7, total),
                     # popularity needs only total downloads, so every model gets ranked day 1
                     "popularity_score": round(min(math.log1p(total) / math.log1p(50_000_000) * 100, 100), 2),
                 }

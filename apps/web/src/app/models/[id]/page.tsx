@@ -68,7 +68,7 @@ export default function Page({ params }: { params: { id: string } }) {
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--text-tertiary)]">Growth</dt>
                   <dd>
-                    <GrowthBadge value={data.growth_score ?? 0} />
+                    <GrowthBadge value={data.growth_score ?? 0} suffix="%" />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
