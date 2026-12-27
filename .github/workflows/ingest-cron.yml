@@ -42,6 +42,9 @@ on:
         type: string
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   # Runs the 6-hourly ingest + enrich jobs ON THIS RUNNER, straight against
   # Supabase, instead of POSTing them to the Render API. The Render free
