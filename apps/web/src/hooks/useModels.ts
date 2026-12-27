@@ -25,7 +25,7 @@ export function useModels(params: ModelsParams) {
         limit: params.limit ?? 24,
       }),
     getNextPageParam: (last) =>
-      last.pagination?.has_more ? last.pagination.cursor ?? undefined : undefined,
+      last.pagination?.has_more ? (last.pagination.cursor ?? undefined) : undefined,
     // keep showing the current results while a filter/sort change refetches,
     // instead of flipping isLoading back to true and blanking the grid to a
     // full skeleton on every interaction

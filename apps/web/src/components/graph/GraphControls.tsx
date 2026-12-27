@@ -58,7 +58,7 @@ export function GraphControls({
                 "flex-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors",
                 depth === d
                   ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--bg-base)]"
-                  : "border-[var(--border-base)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  : "border-[var(--border-base)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
               )}
             >
               {d}
@@ -85,7 +85,7 @@ export function GraphControls({
                     "rounded-md border px-1.5 py-0.5 text-[10px] font-medium capitalize transition-colors",
                     active
                       ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--text-primary)]"
-                      : "border-[var(--border-base)] bg-transparent text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"
+                      : "border-[var(--border-base)] bg-transparent text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]",
                   )}
                 >
                   {t.replace(/_/g, " ")}
@@ -98,13 +98,31 @@ export function GraphControls({
 
       {/* Zoom + reset */}
       <div className="mb-3 flex items-center gap-1.5">
-        <Button variant="secondary" size="icon" className="h-8 w-8" onClick={onZoomIn} aria-label="Zoom in">
+        <Button
+          variant="secondary"
+          size="icon"
+          className="h-8 w-8"
+          onClick={onZoomIn}
+          aria-label="Zoom in"
+        >
           <ZoomIn size={15} />
         </Button>
-        <Button variant="secondary" size="icon" className="h-8 w-8" onClick={onZoomOut} aria-label="Zoom out">
+        <Button
+          variant="secondary"
+          size="icon"
+          className="h-8 w-8"
+          onClick={onZoomOut}
+          aria-label="Zoom out"
+        >
           <ZoomOut size={15} />
         </Button>
-        <Button variant="secondary" size="icon" className="h-8 w-8" onClick={onReset} aria-label="Reset view">
+        <Button
+          variant="secondary"
+          size="icon"
+          className="h-8 w-8"
+          onClick={onReset}
+          aria-label="Reset view"
+        >
           <RotateCcw size={15} />
         </Button>
       </div>
@@ -130,10 +148,12 @@ export function GraphControls({
       {/* Counts */}
       <div className="flex items-center justify-between border-t border-[var(--border-base)] pt-2 text-[10px] text-[var(--text-tertiary)]">
         <span>
-          <span className="font-mono font-semibold text-[var(--text-secondary)]">{nodeCount}</span> nodes
+          <span className="font-mono font-semibold text-[var(--text-secondary)]">{nodeCount}</span>{" "}
+          nodes
         </span>
         <span>
-          <span className="font-mono font-semibold text-[var(--text-secondary)]">{edgeCount}</span> edges
+          <span className="font-mono font-semibold text-[var(--text-secondary)]">{edgeCount}</span>{" "}
+          edges
         </span>
       </div>
     </div>

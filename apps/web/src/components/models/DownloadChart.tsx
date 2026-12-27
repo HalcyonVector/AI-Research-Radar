@@ -61,7 +61,11 @@ export function DownloadChart({ modelId }: DownloadChartProps) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : history.length === 0 ? (
-        <EmptyState compact title="No history yet" description="Adoption data will appear once collected." />
+        <EmptyState
+          compact
+          title="No history yet"
+          description="Adoption data will appear once collected."
+        />
       ) : (
         <Tabs defaultValue="downloads">
           <TabsList className="mb-4">
@@ -82,7 +86,11 @@ export function DownloadChart({ modelId }: DownloadChartProps) {
                 <CartesianGrid stroke="var(--border-base)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="recorded_at" tickFormatter={formatX} {...axisProps} />
                 <YAxis tickFormatter={formatCompact} width={44} {...axisProps} />
-                <Tooltip {...tooltipStyle} labelFormatter={formatX} formatter={(v: number) => [formatCompact(v), "Downloads"]} />
+                <Tooltip
+                  {...tooltipStyle}
+                  labelFormatter={formatX}
+                  formatter={(v: number) => [formatCompact(v), "Downloads"]}
+                />
                 <Area
                   type="monotone"
                   dataKey="downloads_total"
@@ -106,7 +114,11 @@ export function DownloadChart({ modelId }: DownloadChartProps) {
                 <CartesianGrid stroke="var(--border-base)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="recorded_at" tickFormatter={formatX} {...axisProps} />
                 <YAxis tickFormatter={formatCompact} width={44} {...axisProps} />
-                <Tooltip {...tooltipStyle} labelFormatter={formatX} formatter={(v: number) => [formatCompact(v), "Likes"]} />
+                <Tooltip
+                  {...tooltipStyle}
+                  labelFormatter={formatX}
+                  formatter={(v: number) => [formatCompact(v), "Likes"]}
+                />
                 <Area
                   type="monotone"
                   dataKey="likes"
@@ -124,7 +136,11 @@ export function DownloadChart({ modelId }: DownloadChartProps) {
                 <CartesianGrid stroke="var(--border-base)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="recorded_at" tickFormatter={formatX} {...axisProps} />
                 <YAxis tickFormatter={formatCompact} width={44} {...axisProps} />
-                <Tooltip {...tooltipStyle} labelFormatter={formatX} formatter={(v: number) => [formatCompact(v), "Downloads (7d)"]} />
+                <Tooltip
+                  {...tooltipStyle}
+                  labelFormatter={formatX}
+                  formatter={(v: number) => [formatCompact(v), "Downloads (7d)"]}
+                />
                 <Line
                   type="monotone"
                   dataKey="downloads_7d"

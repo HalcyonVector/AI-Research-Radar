@@ -15,7 +15,15 @@ function weekSlug(b: Briefing): string {
   return (b.week_start || "").slice(0, 10);
 }
 
-function Stat({ icon: Icon, value, label }: { icon: typeof FileText; value: number; label: string }) {
+function Stat({
+  icon: Icon,
+  value,
+  label,
+}: {
+  icon: typeof FileText;
+  value: number;
+  label: string;
+}) {
   return (
     <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
       <Icon size={12} className="text-[var(--text-tertiary)]" />
@@ -89,14 +97,19 @@ export default function BriefingsPage() {
       ) : (
         latest && (
           <Link href={`/briefings/${weekSlug(latest)}`}>
-            <Card hover className="mb-6 bg-gradient-to-br from-[var(--bg-surface)] to-[var(--accent-subtle)]/30">
+            <Card
+              hover
+              className="mb-6 bg-gradient-to-br from-[var(--bg-surface)] to-[var(--accent-subtle)]/30"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--accent-hover)]">
                     <Newspaper size={13} />
                     Latest briefing
                   </div>
-                  <h2 className="text-xl font-semibold text-[var(--text-primary)]">{latest.title ?? "Weekly Briefing"}</h2>
+                  <h2 className="text-xl font-semibold text-[var(--text-primary)]">
+                    {latest.title ?? "Weekly Briefing"}
+                  </h2>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     Week of {formatDate(latest.week_start)}
                   </p>
@@ -122,13 +135,19 @@ export default function BriefingsPage() {
       ) : isError ? (
         <ErrorState onRetry={() => refetch()} />
       ) : briefings.length === 0 ? (
-        <EmptyState icon={Newspaper} title="No briefings yet" description="Weekly briefings will appear here as they are generated." />
+        <EmptyState
+          icon={Newspaper}
+          title="No briefings yet"
+          description="Weekly briefings will appear here as they are generated."
+        />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {briefings.map((b) => (
             <Link key={b.id} href={`/briefings/${weekSlug(b)}`}>
               <Card hover className="flex h-full flex-col">
-                <p className="text-xs text-[var(--text-tertiary)]">Week of {formatDate(b.week_start)}</p>
+                <p className="text-xs text-[var(--text-tertiary)]">
+                  Week of {formatDate(b.week_start)}
+                </p>
                 <h3 className="mt-1 line-clamp-2 flex-1 text-[15px] font-semibold text-[var(--text-primary)]">
                   {b.title ?? "Weekly Briefing"}
                 </h3>

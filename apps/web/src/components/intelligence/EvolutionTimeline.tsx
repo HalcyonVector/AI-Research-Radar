@@ -12,15 +12,24 @@ import type { EvolutionStage } from "@/types/intelligence";
 function Stage({ stage, last }: { stage: EvolutionStage; last: boolean }) {
   return (
     <li className="relative flex gap-4 pb-6 last:pb-0">
-      {!last && <span className="absolute left-[7px] top-4 h-full w-px bg-[var(--border-base)]" aria-hidden />}
+      {!last && (
+        <span
+          className="absolute left-[7px] top-4 h-full w-px bg-[var(--border-base)]"
+          aria-hidden
+        />
+      )}
       <span className="relative z-10 mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[var(--accent-primary)] bg-[var(--bg-base)]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-[var(--text-primary)]">{stage.stage}</span>
-          <span className="text-xs text-[var(--text-tertiary)]">{formatDate(stage.occurred_at)}</span>
+          <span className="text-xs text-[var(--text-tertiary)]">
+            {formatDate(stage.occurred_at)}
+          </span>
         </div>
         <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{stage.label}</p>
-        <p className="mt-0.5 text-[11px] capitalize text-[var(--text-tertiary)]">{stage.entity_type}</p>
+        <p className="mt-0.5 text-[11px] capitalize text-[var(--text-tertiary)]">
+          {stage.entity_type}
+        </p>
       </div>
     </li>
   );
@@ -39,7 +48,9 @@ export function EvolutionTimeline({ concept }: { concept: string }) {
         </CardTitle>
       </CardHeader>
       <p className="-mt-2 mb-4 text-xs text-[var(--text-tertiary)]">
-        The lifecycle of <span className="font-medium text-[var(--text-secondary)]">{data?.concept ?? concept}</span> from idea to product.
+        The lifecycle of{" "}
+        <span className="font-medium text-[var(--text-secondary)]">{data?.concept ?? concept}</span>{" "}
+        from idea to product.
       </p>
 
       {isLoading ? (
@@ -47,7 +58,10 @@ export function EvolutionTimeline({ concept }: { concept: string }) {
           {Array.from({ length: 4 }).map((_, i) => (
             <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
               {i < 3 && (
-                <span className="absolute left-[7px] top-4 h-full w-px bg-[var(--border-base)]" aria-hidden />
+                <span
+                  className="absolute left-[7px] top-4 h-full w-px bg-[var(--border-base)]"
+                  aria-hidden
+                />
               )}
               <Skeleton className="relative z-10 mt-1 h-3.5 w-3.5 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 space-y-1.5">
@@ -60,7 +74,11 @@ export function EvolutionTimeline({ concept }: { concept: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : stages.length === 0 ? (
-        <EmptyState compact title="No evolution data" description="This concept's lifecycle hasn't been traced yet." />
+        <EmptyState
+          compact
+          title="No evolution data"
+          description="This concept's lifecycle hasn't been traced yet."
+        />
       ) : (
         <ol>
           {stages.map((s, i) => (

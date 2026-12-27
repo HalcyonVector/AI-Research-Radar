@@ -33,7 +33,9 @@ function ClusterCard({ cluster }: { cluster: Collaboration }) {
           >
             <span
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#3b82f6"][i % 5] }}
+              style={{
+                backgroundColor: ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#3b82f6"][i % 5],
+              }}
             />
             <span className="text-xs font-medium text-[var(--text-primary)]">{org.name}</span>
           </div>
@@ -68,7 +70,12 @@ export function CollaborationClusterGraph({ concept }: { concept?: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : clusters.length === 0 ? (
-        <EmptyState icon={Users} compact title="No clusters detected" description="Collaboration clusters will appear as they form." />
+        <EmptyState
+          icon={Users}
+          compact
+          title="No clusters detected"
+          description="Collaboration clusters will appear as they form."
+        />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {clusters.map((c) => (

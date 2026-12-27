@@ -11,7 +11,12 @@ interface CompareToggleProps {
   stopPropagation?: boolean;
 }
 
-export function CompareToggle({ paperId, title, className, stopPropagation = false }: CompareToggleProps) {
+export function CompareToggle({
+  paperId,
+  title,
+  className,
+  stopPropagation = false,
+}: CompareToggleProps) {
   const selectedIds = useCompareStore((s) => s.selectedIds);
   const toggle = useCompareStore((s) => s.toggle);
   const selected = selectedIds.includes(paperId);
@@ -46,7 +51,7 @@ export function CompareToggle({ paperId, title, className, stopPropagation = fal
           : atLimit
             ? "cursor-not-allowed border-[var(--rule)] text-[var(--text-tertiary)]"
             : "border-[var(--rule-strong)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]",
-        className
+        className,
       )}
     >
       <span aria-hidden className="font-mono leading-none">

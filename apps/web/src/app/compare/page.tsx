@@ -126,11 +126,19 @@ function CompareBody({ ids }: { ids: string[] }) {
             </div>
 
             <div className="flex items-center justify-center gap-3 border-y border-[var(--rule)] py-3">
-              <ScoreRing score={p.scores?.composite ?? 0} size={54} stroke={5} label="Comp" animate={false} />
+              <ScoreRing
+                score={p.scores?.composite ?? 0}
+                size={54}
+                stroke={5}
+                label="Comp"
+                animate={false}
+              />
               <div className="flex flex-col gap-1">
                 {(["impact", "momentum", "innovation"] as const).map((k) => (
                   <div key={k} className="flex items-center justify-between gap-3 text-xs">
-                    <span className="uppercase tracking-wider text-[var(--text-tertiary)]">{k}</span>
+                    <span className="uppercase tracking-wider text-[var(--text-tertiary)]">
+                      {k}
+                    </span>
                     <span className="font-mono tabular-nums text-[var(--text-secondary)]">
                       {Math.round(p.scores?.[k] ?? 0)}
                     </span>

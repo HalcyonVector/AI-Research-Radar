@@ -22,7 +22,8 @@ export function EmergingAreasPanel({ trends, loading }: EmergingAreasPanelProps)
   const top = [...(trends ?? [])]
     .sort(
       (a, b) =>
-        (b.scores?.growth ?? 0) - (a.scores?.growth ?? 0) || (b.papers_7d ?? 0) - (a.papers_7d ?? 0)
+        (b.scores?.growth ?? 0) - (a.scores?.growth ?? 0) ||
+        (b.papers_7d ?? 0) - (a.papers_7d ?? 0),
     )
     .slice(0, 6);
 

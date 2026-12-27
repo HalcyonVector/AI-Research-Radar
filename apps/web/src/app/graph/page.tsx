@@ -53,7 +53,8 @@ function GraphPageInner() {
   const paperQuery = usePaperGraph(paperId, depth);
   const authorQuery = useAuthorGraph(authorId, depth);
 
-  const active = seedType === "category" ? categoryQuery : seedType === "paper" ? paperQuery : authorQuery;
+  const active =
+    seedType === "category" ? categoryQuery : seedType === "paper" ? paperQuery : authorQuery;
   const data = active.data;
   const seedId = seedType === "paper" ? paperId : seedType === "author" ? authorId : selectedSlug;
   const loading = seedType !== "category" && !seedId ? false : active.isLoading;

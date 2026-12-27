@@ -33,11 +33,18 @@ export function DNASimilarityPanel({ paperId }: { paperId: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState compact title="No similar papers" description="DNA similarity hasn't been computed for this paper." />
+        <EmptyState
+          compact
+          title="No similar papers"
+          description="DNA similarity hasn't been computed for this paper."
+        />
       ) : (
         <ul className="space-y-2">
           {items.map((item) => {
-            const similarity = Math.max(0, Math.min(100, Math.round((1 - item.genetic_distance) * 100)));
+            const similarity = Math.max(
+              0,
+              Math.min(100, Math.round((1 - item.genetic_distance) * 100)),
+            );
             return (
               <li key={item.paper.id}>
                 <Link

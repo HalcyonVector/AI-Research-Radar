@@ -24,7 +24,9 @@ function TreeNode({ node, depth }: { node: GenealogyNode; depth: number }) {
         >
           {node.label}
         </Link>
-        <span className="shrink-0 text-xs text-[var(--text-tertiary)]">{formatDate(node.date)}</span>
+        <span className="shrink-0 text-xs text-[var(--text-tertiary)]">
+          {formatDate(node.date)}
+        </span>
       </div>
       {node.children && node.children.length > 0 && (
         <ul className="mt-2 space-y-2 border-l border-dashed border-[var(--border-base)]">
@@ -62,7 +64,11 @@ export function GenealogyTree({ paperId }: { paperId: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : !root ? (
-        <EmptyState compact title="No genealogy" description="Ancestry hasn't been traced for this paper." />
+        <EmptyState
+          compact
+          title="No genealogy"
+          description="Ancestry hasn't been traced for this paper."
+        />
       ) : (
         <ul className="space-y-2">
           <TreeNode node={root} depth={0} />

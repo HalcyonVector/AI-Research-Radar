@@ -111,11 +111,11 @@ export function AISummaryPanel({ summary, loading, paperId }: AISummaryPanelProp
             {summary.practical_applications?.length ? (
               <ul className="space-y-2">
                 {summary.practical_applications.map((app, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                    <Check
-                      size={15}
-                      className="mt-0.5 shrink-0 text-[#22c55e]"
-                    />
+                  <li
+                    key={i}
+                    className="flex items-start gap-2 text-sm text-[var(--text-secondary)]"
+                  >
+                    <Check size={15} className="mt-0.5 shrink-0 text-[#22c55e]" />
                     <span className="leading-relaxed">{app}</span>
                   </li>
                 ))}
@@ -130,11 +130,11 @@ export function AISummaryPanel({ summary, loading, paperId }: AISummaryPanelProp
             {summary.limitations?.length ? (
               <ul className="space-y-2">
                 {summary.limitations.map((lim, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                    <AlertTriangle
-                      size={15}
-                      className="mt-0.5 shrink-0 text-[#f59e0b]"
-                    />
+                  <li
+                    key={i}
+                    className="flex items-start gap-2 text-sm text-[var(--text-secondary)]"
+                  >
+                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-[#f59e0b]" />
                     <span className="leading-relaxed">{lim}</span>
                   </li>
                 ))}

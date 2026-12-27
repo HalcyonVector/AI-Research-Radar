@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={t.id}
               className={cn(
                 "flex items-center gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg animate-fade-in",
-                "bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)]"
+                "bg-[var(--bg-elevated)] border-[var(--border-strong)] text-[var(--text-primary)]",
               )}
             >
               <Icon
@@ -61,11 +61,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 className={cn(
                   t.kind === "success" && "text-[#22c55e]",
                   t.kind === "error" && "text-[#ef4444]",
-                  t.kind === "info" && "text-[var(--accent-primary)]"
+                  t.kind === "info" && "text-[var(--accent-primary)]",
                 )}
               />
               <span>{t.message}</span>
-              <button onClick={() => dismiss(t.id)} className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">
+              <button
+                onClick={() => dismiss(t.id)}
+                className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              >
                 <X size={14} />
               </button>
             </div>

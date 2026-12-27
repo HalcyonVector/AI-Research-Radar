@@ -40,7 +40,7 @@ export function TabsList({ children, className }: { children: ReactNode; classNa
     <div
       className={cn(
         "inline-flex items-center gap-1 rounded-lg border border-[var(--border-base)] bg-[var(--bg-base)] p-1",
-        className
+        className,
       )}
     >
       {children}
@@ -59,7 +59,7 @@ export function TabsTrigger({ value, children }: { value: string; children: Reac
         "rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150",
         active
           ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
       )}
     >
       {children}
@@ -67,7 +67,15 @@ export function TabsTrigger({ value, children }: { value: string; children: Reac
   );
 }
 
-export function TabsContent({ value, children, className }: { value: string; children: ReactNode; className?: string }) {
+export function TabsContent({
+  value,
+  children,
+  className,
+}: {
+  value: string;
+  children: ReactNode;
+  className?: string;
+}) {
   const ctx = useContext(TabsContext);
   if (!ctx || ctx.value !== value) return null;
   return <div className={cn("animate-fade-in", className)}>{children}</div>;

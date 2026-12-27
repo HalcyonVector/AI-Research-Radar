@@ -96,18 +96,19 @@ export function CommandPalette() {
           action: () => {
             setQuery(r);
           },
-        })
+        }),
       );
     }
 
-    QUICK_ACTIONS.filter((a) => !q || a.label.toLowerCase().includes(q.toLowerCase())).forEach((a) =>
-      out.push({
-        id: a.id,
-        label: a.label,
-        section: "Quick Actions",
-        icon: a.icon,
-        action: () => go(a.href),
-      })
+    QUICK_ACTIONS.filter((a) => !q || a.label.toLowerCase().includes(q.toLowerCase())).forEach(
+      (a) =>
+        out.push({
+          id: a.id,
+          label: a.label,
+          section: "Quick Actions",
+          icon: a.icon,
+          action: () => go(a.href),
+        }),
     );
 
     if (q && data) {
@@ -122,7 +123,7 @@ export function CommandPalette() {
             commitRecent(q);
             go(`/papers/${p.id}`);
           },
-        })
+        }),
       );
       data.results.models?.forEach((m) =>
         out.push({
@@ -134,7 +135,7 @@ export function CommandPalette() {
             commitRecent(q);
             go(`/models/${m.id}`);
           },
-        })
+        }),
       );
     }
 
@@ -230,12 +231,14 @@ export function CommandPalette() {
                     onClick={() => it.action()}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors",
-                      active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]"
+                      active ? "bg-[var(--accent-subtle)]" : "hover:bg-[var(--bg-elevated)]",
                     )}
                   >
                     <Icon
                       size={15}
-                      className={active ? "text-[var(--accent-hover)]" : "text-[var(--text-tertiary)]"}
+                      className={
+                        active ? "text-[var(--accent-hover)]" : "text-[var(--text-tertiary)]"
+                      }
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-[var(--text-primary)]">

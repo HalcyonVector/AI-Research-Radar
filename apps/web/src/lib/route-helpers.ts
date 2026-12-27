@@ -19,7 +19,7 @@ export async function proxyGet(
   req: NextRequest,
   upstreamPath: string,
   allowedParams: string[] = [],
-  opts: { timeoutMs?: number; headers?: Record<string, string>; cdnCache?: boolean } = {}
+  opts: { timeoutMs?: number; headers?: Record<string, string>; cdnCache?: boolean } = {},
 ): Promise<NextResponse> {
   const searchParams: Record<string, string> = {};
   const incoming = req.nextUrl.searchParams;
@@ -78,7 +78,7 @@ export async function proxyMutation(
   upstreamPath: string,
   method: "POST" | "PUT" | "PATCH" | "DELETE",
   allowedParams: string[] = [],
-  opts: { headers?: Record<string, string> } = {}
+  opts: { headers?: Record<string, string> } = {},
 ): Promise<NextResponse> {
   let body: Record<string, unknown> | undefined;
   if (method !== "DELETE") {
@@ -96,7 +96,12 @@ export async function proxyMutation(
     if (v !== null) searchParams[key] = v;
   }
 
-  const result = await safeApiFetch<unknown>(upstreamPath, { method, body, searchParams, headers: opts.headers });
+  const result = await safeApiFetch<unknown>(upstreamPath, {
+    method,
+    body,
+    searchParams,
+    headers: opts.headers,
+  });
   if ("error" in result) {
     return NextResponse.json(result.error, { status: result.status });
   }

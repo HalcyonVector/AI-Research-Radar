@@ -25,13 +25,20 @@ function PredictionRow({ pred }: { pred: FrontierPrediction }) {
     <div className="rounded-lg border border-[var(--border-base)] bg-[var(--bg-base)] p-3">
       <div className="flex items-center justify-between gap-2">
         <Link href={`/trends/${pred.category.slug}`} className="inline-flex hover:opacity-80">
-          <CategoryBadge slug={pred.category.slug} name={pred.category.name} color={pred.category.color} />
+          <CategoryBadge
+            slug={pred.category.slug}
+            name={pred.category.name}
+            color={pred.category.color}
+          />
         </Link>
         <span className="text-xs text-[var(--text-tertiary)]">~{pred.horizon_weeks}w horizon</span>
       </div>
       <div className="mt-2 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-          <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
+          <div
+            className="h-full rounded-full"
+            style={{ width: `${pct}%`, backgroundColor: color }}
+          />
         </div>
         <span className="font-mono text-sm font-semibold tabular-nums" style={{ color }}>
           {pct}%
@@ -69,8 +76,11 @@ export function FrontierPredictorPanel({ limit }: { limit?: number }) {
       <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#f59e0b33] bg-[#f59e0b0f] px-3 py-2">
         <Info size={13} className="mt-0.5 shrink-0 text-[#f59e0b]" />
         <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
-          These probabilities are an <span className="font-semibold text-[var(--text-primary)]">estimate, not a guarantee</span>.
-          They reflect current signal momentum and can shift as new data arrives.
+          These probabilities are an{" "}
+          <span className="font-semibold text-[var(--text-primary)]">
+            estimate, not a guarantee
+          </span>
+          . They reflect current signal momentum and can shift as new data arrives.
         </p>
       </div>
 
@@ -83,7 +93,12 @@ export function FrontierPredictorPanel({ limit }: { limit?: number }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : preds.length === 0 ? (
-        <EmptyState icon={Radio} compact title="No predictions" description="Frontier signals are still being computed." />
+        <EmptyState
+          icon={Radio}
+          compact
+          title="No predictions"
+          description="Frontier signals are still being computed."
+        />
       ) : (
         <div className="space-y-2">
           {preds.map((p) => (

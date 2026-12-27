@@ -24,7 +24,10 @@ function WatchSearchButton({ query, categories }: { query: string; categories: s
   if (!query && !categorySlug) return null;
   if (savedKey === key) {
     return (
-      <Link href="/watchlist" className="flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+      <Link
+        href="/watchlist"
+        className="flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+      >
         <Check size={13} />
         Watching
       </Link>
@@ -40,7 +43,7 @@ function WatchSearchButton({ query, categories }: { query: string; categories: s
       onClick={() =>
         create.mutate(
           { label, query: query || undefined, category_slug: categorySlug || undefined },
-          { onSuccess: () => setSavedKey(key) }
+          { onSuccess: () => setSavedKey(key) },
         )
       }
     >
@@ -133,7 +136,7 @@ export function FilterBar({ resultCount }: FilterBarProps) {
                   "inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-all",
                   active
                     ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-base)]"
-                    : "border-[var(--rule)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--text-primary)]"
+                    : "border-[var(--rule)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:border-[var(--rule-strong)] hover:text-[var(--text-primary)]",
                 )}
                 aria-pressed={active}
               >
@@ -160,9 +163,7 @@ export function FilterBar({ resultCount }: FilterBarProps) {
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-wide text-[var(--text-tertiary)]">
-              To
-            </span>
+            <span className="text-xs uppercase tracking-wide text-[var(--text-tertiary)]">To</span>
             <input
               type="date"
               value={dateTo ?? ""}

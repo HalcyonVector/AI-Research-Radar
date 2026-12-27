@@ -14,7 +14,15 @@ interface ModelDetailProps {
   model: Model;
 }
 
-function StatTile({ value, label, icon }: { value: number; label: string; icon?: React.ReactNode }) {
+function StatTile({
+  value,
+  label,
+  icon,
+}: {
+  value: number;
+  label: string;
+  icon?: React.ReactNode;
+}) {
   return (
     <div className="rounded-lg bg-[var(--bg-elevated)] p-4">
       <div className="flex items-center gap-1.5 text-xl font-semibold tabular-nums text-[var(--text-primary)]">
@@ -49,7 +57,13 @@ export function ModelDetail({ model }: ModelDetailProps) {
             <span className="truncate font-mono text-sm text-[var(--text-secondary)]">
               {model.hf_model_id}
             </span>
-            <Button variant="ghost" size="icon" onClick={copyId} aria-label="Copy model ID" className="h-7 w-7">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={copyId}
+              aria-label="Copy model ID"
+              className="h-7 w-7"
+            >
               <Copy size={14} />
             </Button>
           </div>

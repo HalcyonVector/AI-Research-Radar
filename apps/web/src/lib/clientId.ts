@@ -15,7 +15,7 @@ const MAX_AGE = 60 * 60 * 24 * 400; // ~400 days - the practical max most browse
  */
 export async function withClientId(
   req: NextRequest,
-  handler: (clientId: string) => Promise<NextResponse>
+  handler: (clientId: string) => Promise<NextResponse>,
 ): Promise<NextResponse> {
   const existing = req.cookies.get(COOKIE_NAME)?.value;
   const clientId = existing || crypto.randomUUID();

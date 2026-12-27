@@ -55,7 +55,7 @@ export function CompareBar() {
             <span
               className={cn(
                 "cursor-not-allowed border px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em]",
-                "border-[var(--rule)] text-[var(--text-tertiary)]"
+                "border-[var(--rule)] text-[var(--text-tertiary)]",
               )}
               title="Select at least 2 papers to compare"
             >

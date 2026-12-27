@@ -65,10 +65,7 @@ export function CitationChart({ paperId }: CitationChartProps) {
         <XAxis dataKey="recorded_at" tickFormatter={formatX} {...axisProps} />
         <YAxis tickFormatter={formatCompact} width={44} {...axisProps} />
         <Tooltip {...tooltipStyle} labelFormatter={formatX} />
-        <Legend
-          wrapperStyle={{ fontSize: 11, color: "var(--text-tertiary)" }}
-          iconType="line"
-        />
+        <Legend wrapperStyle={{ fontSize: 11, color: "var(--text-tertiary)" }} iconType="line" />
         <Line
           type="monotone"
           dataKey="citation_count"

@@ -42,7 +42,11 @@ export function InfluenceScoreBreakdown({ paperId }: { paperId: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : !data ? (
-        <EmptyState compact title="No influence data" description="This paper's influence hasn't been scored yet." />
+        <EmptyState
+          compact
+          title="No influence data"
+          description="This paper's influence hasn't been scored yet."
+        />
       ) : (
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
           <div className="shrink-0 text-center">
@@ -61,7 +65,10 @@ export function InfluenceScoreBreakdown({ paperId }: { paperId: string }) {
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-base)]">
-                    <div className="h-full rounded-full" style={{ width: `${v}%`, backgroundColor: color }} />
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${v}%`, backgroundColor: color }}
+                    />
                   </div>
                 </li>
               );

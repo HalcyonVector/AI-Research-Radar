@@ -29,7 +29,7 @@ const sizes: Record<Size, string> = {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { className, variant = "primary", size = "md", ...props },
-  ref
+  ref,
 ) {
   return (
     <button
@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         "inline-flex items-center justify-center font-medium transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
-        className
+        className,
       )}
       {...props}
     />

@@ -5,5 +5,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // a sleeping Render instance can take up to a minute to wake
 
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
-  return proxyGet(req, `/graph/category/${encodeURIComponent(params.slug)}`, ["depth", "edge_types"]);
+  return proxyGet(req, `/graph/category/${encodeURIComponent(params.slug)}`, [
+    "depth",
+    "edge_types",
+  ]);
 }

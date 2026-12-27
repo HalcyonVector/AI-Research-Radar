@@ -73,7 +73,7 @@ export function BookmarkButton({
         saved
           ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-base)]"
           : "border-[var(--rule-strong)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]",
-        className
+        className,
       )}
     >
       <span aria-hidden className="font-mono leading-none">

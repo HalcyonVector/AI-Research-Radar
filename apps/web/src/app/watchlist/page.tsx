@@ -176,7 +176,7 @@ function WatchesSection() {
           setQuery("");
           setCategory("");
         },
-      }
+      },
     );
   };
 
@@ -228,7 +228,12 @@ function WatchesSection() {
                   </option>
                 ))}
               </select>
-              <Button type="submit" variant="outline" size="sm" disabled={!label.trim() || create.isPending}>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                disabled={!label.trim() || create.isPending}
+              >
                 Add
               </Button>
             </div>

@@ -9,7 +9,7 @@ import { forwardRef, type ComponentProps } from "react";
  */
 const Link = forwardRef<HTMLAnchorElement, ComponentProps<typeof NextLink>>(function Link(
   { prefetch = false, ...props },
-  ref
+  ref,
 ) {
   return <NextLink ref={ref} prefetch={prefetch} {...props} />;
 });

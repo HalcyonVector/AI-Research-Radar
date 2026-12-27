@@ -35,7 +35,9 @@ export function ModelCard({ model, index }: ModelCardProps) {
       <Card
         hover
         className="flex h-full flex-col animate-fade-in"
-        style={index !== undefined ? { animationDelay: `${Math.min(index * 40, 400)}ms` } : undefined}
+        style={
+          index !== undefined ? { animationDelay: `${Math.min(index * 40, 400)}ms` } : undefined
+        }
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">

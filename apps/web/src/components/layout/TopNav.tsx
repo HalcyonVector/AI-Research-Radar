@@ -41,7 +41,8 @@ export function TopNav() {
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const unread = useWatchUnread().data?.total ?? 0;
-  const badgeFor = (href: string) => (href === "/watchlist" ? <UnreadBadge count={unread} /> : null);
+  const badgeFor = (href: string) =>
+    href === "/watchlist" ? <UnreadBadge count={unread} /> : null;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // Close the mobile menu after navigating.
@@ -71,7 +72,7 @@ export function TopNav() {
                     "transition-colors hover:text-[var(--text-primary)]",
                     isActive(item.href)
                       ? "font-medium text-[var(--text-primary)] underline decoration-2 underline-offset-[6px]"
-                      : "text-[var(--text-secondary)]"
+                      : "text-[var(--text-secondary)]",
                   )}
                 >
                   {item.label}
@@ -127,7 +128,7 @@ export function TopNav() {
                   "block border-b border-[var(--rule)] py-3 text-sm",
                   isActive(item.href)
                     ? "font-medium text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)]"
+                    : "text-[var(--text-secondary)]",
                 )}
               >
                 {item.label}

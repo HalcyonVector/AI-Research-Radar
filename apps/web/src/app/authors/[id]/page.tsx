@@ -61,9 +61,7 @@ export default function AuthorPage() {
           <PageHeader
             eyebrow="Author"
             title={author.name}
-            description={
-              author.organization ? undefined : "Independent / unaffiliated researcher."
-            }
+            description={author.organization ? undefined : "Independent / unaffiliated researcher."}
           >
             {author.organization && (
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -89,10 +87,7 @@ export default function AuthorPage() {
             <Stat label="Papers" value={formatNumber(author.paper_count)} />
             <Stat label="Citations" value={formatNumber(author.citation_count)} />
             <Stat label="h-index" value={formatNumber(author.h_index)} />
-            <Stat
-              label="Affiliation"
-              value={author.organization ? "Yes" : "—"}
-            />
+            <Stat label="Affiliation" value={author.organization ? "Yes" : "—"} />
           </div>
 
           <div>

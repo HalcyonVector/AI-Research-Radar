@@ -21,15 +21,8 @@ interface SleepingGiantsPanelProps {
 }
 
 export function SleepingGiantsPanel({ limit = 3, teaser = false }: SleepingGiantsPanelProps) {
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useSleepingGiantsList({ limit: teaser ? limit : FULL_PAGE_SIZE });
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useSleepingGiantsList({ limit: teaser ? limit : FULL_PAGE_SIZE });
 
   const items = data?.pages.flatMap((p) => p.data) ?? [];
   const shown = teaser ? items.slice(0, limit) : items;
@@ -78,10 +71,7 @@ export function SleepingGiantsPanel({ limit = 3, teaser = false }: SleepingGiant
       ) : (
         <div className="flex flex-col divide-y divide-[var(--border-base)]">
           {shown.map((item) => (
-            <div
-              key={item.paper?.id}
-              className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
-            >
+            <div key={item.paper?.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
               <div className="mt-0.5 shrink-0">
                 <ScoreRing
                   score={item.emerging_breakthrough_score ?? 0}
@@ -126,7 +116,9 @@ export function SleepingGiantsPanel({ limit = 3, teaser = false }: SleepingGiant
 
       {teaser && shown.length > 0 && shown[0].ai_rationale && (
         <p className="mt-3 border-t border-[var(--border-base)] pt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-          <span className="font-medium text-[var(--text-primary)]">Why {truncate(shown[0].paper?.title ?? "the top pick", 40)} is rising: </span>
+          <span className="font-medium text-[var(--text-primary)]">
+            Why {truncate(shown[0].paper?.title ?? "the top pick", 40)} is rising:{" "}
+          </span>
           {truncate(shown[0].ai_rationale, 140)}
         </p>
       )}

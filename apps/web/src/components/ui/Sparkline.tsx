@@ -40,7 +40,9 @@ export function Sparkline({
     return [x, y] as const;
   });
 
-  const linePath = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const linePath = points
+    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(" ");
   const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
   const gradId = `spark-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -53,7 +55,14 @@ export function Sparkline({
         </linearGradient>
       </defs>
       {fill && <path d={areaPath} fill={`url(#${gradId})`} />}
-      <path d={linePath} fill="none" stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={linePath}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

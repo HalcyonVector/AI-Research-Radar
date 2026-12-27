@@ -16,7 +16,11 @@ const ENDPOINTS: { group: string; items: Endpoint[] }[] = [
       { method: "GET", path: "/api/v1/papers", desc: "List & filter papers (cursor paginated)." },
       { method: "GET", path: "/api/v1/papers/{id}", desc: "Full paper detail incl. AI summary." },
       { method: "GET", path: "/api/v1/papers/{id}/related", desc: "Semantically related papers." },
-      { method: "GET", path: "/api/v1/papers/compare?ids=a,b", desc: "Side-by-side compare (up to 4)." },
+      {
+        method: "GET",
+        path: "/api/v1/papers/compare?ids=a,b",
+        desc: "Side-by-side compare (up to 4).",
+      },
     ],
   },
   {
@@ -38,10 +42,26 @@ const ENDPOINTS: { group: string; items: Endpoint[] }[] = [
   {
     group: "Intelligence",
     items: [
-      { method: "GET", path: "/api/v1/intelligence/sleeping-giants", desc: "Under-cited breakout candidates." },
-      { method: "GET", path: "/api/v1/intelligence/frontier", desc: "Category explosion probabilities." },
-      { method: "GET", path: "/api/v1/intelligence/dna/{id}", desc: "Conceptual composition of a paper." },
-      { method: "GET", path: "/api/v1/intelligence/narratives", desc: "AI-written state-of-the-field." },
+      {
+        method: "GET",
+        path: "/api/v1/intelligence/sleeping-giants",
+        desc: "Under-cited breakout candidates.",
+      },
+      {
+        method: "GET",
+        path: "/api/v1/intelligence/frontier",
+        desc: "Category explosion probabilities.",
+      },
+      {
+        method: "GET",
+        path: "/api/v1/intelligence/dna/{id}",
+        desc: "Conceptual composition of a paper.",
+      },
+      {
+        method: "GET",
+        path: "/api/v1/intelligence/narratives",
+        desc: "AI-written state-of-the-field.",
+      },
     ],
   },
 ];
@@ -111,8 +131,9 @@ export default function DevelopersPage() {
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
           Anonymous requests are limited per IP — no key required to explore the data. The API
-          supports a higher-limit <code className="font-mono text-[var(--text-primary)]">X-API-Key</code>{" "}
-          tier internally, but there&apos;s no public self-serve signup for one yet.
+          supports a higher-limit{" "}
+          <code className="font-mono text-[var(--text-primary)]">X-API-Key</code> tier internally,
+          but there&apos;s no public self-serve signup for one yet.
         </p>
       </Card>
     </div>

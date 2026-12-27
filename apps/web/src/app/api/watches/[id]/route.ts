@@ -9,6 +9,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   return withClientId(req, (clientId) =>
     proxyMutation(req, `/watches/${encodeURIComponent(params.id)}`, "DELETE", [], {
       headers: { "X-Client-Id": clientId },
-    })
+    }),
   );
 }

@@ -28,11 +28,17 @@ const WINDOWS: { value: Window; label: string; days: number | null }[] = [
  * (30 days). date_from is rounded to the day so the CDN can cache it. */
 function useWindowPapers(window: Window) {
   const days = WINDOWS.find((w) => w.value === window)?.days;
-  const dateFrom = days ? new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10) : undefined;
+  const dateFrom = days
+    ? new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
+    : undefined;
   return useQuery({
     queryKey: ["trending-papers", window, dateFrom],
     queryFn: () =>
-      fetchJson<PaginatedResponse<Paper>>("/api/papers", { sort: "composite", limit: 5, date_from: dateFrom }),
+      fetchJson<PaginatedResponse<Paper>>("/api/papers", {
+        sort: "composite",
+        limit: 5,
+        date_from: dateFrom,
+      }),
     enabled: window !== "month",
     staleTime: 10 * 60 * 1000,
   });
@@ -41,7 +47,7 @@ function useWindowPapers(window: Window) {
 export function TrendingPapersPanel({ papers, loading }: TrendingPapersPanelProps) {
   const [window, setWindow] = useState<Window>("month");
   const other = useWindowPapers(window);
-  const top = (window === "month" ? papers ?? [] : other.data?.data ?? []).slice(0, 5);
+  const top = (window === "month" ? (papers ?? []) : (other.data?.data ?? [])).slice(0, 5);
   const busy = window === "month" ? loading : other.isLoading;
 
   return (
@@ -50,7 +56,11 @@ export function TrendingPapersPanel({ papers, loading }: TrendingPapersPanelProp
         title="Trending Papers"
         action={
           <div className="flex items-center gap-3">
-            <div className="flex border border-[var(--rule-strong)]" role="group" aria-label="Time window">
+            <div
+              className="flex border border-[var(--rule-strong)]"
+              role="group"
+              aria-label="Time window"
+            >
               {WINDOWS.map((w) => (
                 <button
                   key={w.value}
@@ -61,7 +71,7 @@ export function TrendingPapersPanel({ papers, loading }: TrendingPapersPanelProp
                     "px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] transition-colors",
                     window === w.value
                       ? "bg-[var(--text-primary)] text-[var(--bg-base)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   {w.label}

@@ -13,11 +13,11 @@ export class ClientFetchError extends Error {
 
 export async function fetchJson<T>(
   path: string,
-  params?: Record<string, string | number | boolean | undefined | null>
+  params?: Record<string, string | number | boolean | undefined | null>,
 ): Promise<T> {
   const url = new URL(
     path,
-    typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"
+    typeof window !== "undefined" ? window.location.origin : "http://localhost:3000",
   );
   if (params) {
     for (const [key, value] of Object.entries(params)) {

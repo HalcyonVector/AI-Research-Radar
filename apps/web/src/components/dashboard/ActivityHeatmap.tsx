@@ -47,7 +47,10 @@ export function ActivityHeatmap({ data, loading }: ActivityHeatmapProps) {
   // Build rows from the slugs actually present in the data (backend slugs like
   // "reasoning-models"), so lookups match. Fall back to the constant list if empty.
   const dataSlugs = Array.from(new Set(cells.map((c) => c.category_slug)));
-  const rowSlugs = (dataSlugs.length ? dataSlugs : CATEGORIES.map((c) => c.slug)).slice(0, MAX_ROWS);
+  const rowSlugs = (dataSlugs.length ? dataSlugs : CATEGORIES.map((c) => c.slug)).slice(
+    0,
+    MAX_ROWS,
+  );
   const categories = rowSlugs
     .map((slug) => {
       const def = getCategory(slug);
@@ -148,16 +151,14 @@ export function ActivityHeatmap({ data, loading }: ActivityHeatmapProps) {
                         const count = lookup.get(`${cat.slug}|${date}`) ?? 0;
                         // Log scale within the row's own range so a single busy week
                         // doesn't compress every other non-zero cell toward the floor.
-                        const intensity =
-                          max > 0 ? Math.log1p(count) / Math.log1p(max) : 0;
+                        const intensity = max > 0 ? Math.log1p(count) / Math.log1p(max) : 0;
                         const opacity = count > 0 ? 0.22 + intensity * 0.78 : 0;
                         return (
                           <div
                             key={date}
                             className="h-6 flex-1 rounded-sm border border-[var(--border-base)]"
                             style={{
-                              backgroundColor:
-                                count > 0 ? cat.color : "var(--bg-elevated)",
+                              backgroundColor: count > 0 ? cat.color : "var(--bg-elevated)",
                               opacity: count > 0 ? opacity : 1,
                             }}
                             title={`${cat.name} · ${formatDateShort(date)} · ${count} papers`}

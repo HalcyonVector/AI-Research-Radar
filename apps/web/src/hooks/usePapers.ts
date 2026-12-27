@@ -1,6 +1,12 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ClientFetchError, fetchJson } from "@/lib/client";
 import type {
   PaginatedResponse,
@@ -36,7 +42,7 @@ export function usePapers(params: PapersParams) {
         limit: params.limit ?? 24,
       }),
     getNextPageParam: (last) =>
-      last.pagination?.has_more ? last.pagination.cursor ?? undefined : undefined,
+      last.pagination?.has_more ? (last.pagination.cursor ?? undefined) : undefined,
     // keep showing the current results while a filter/sort change refetches,
     // instead of flipping isLoading back to true and blanking the grid to a
     // full skeleton on every interaction
@@ -67,7 +73,9 @@ export function usePaperMetricsHistory(id: string) {
   return useQuery({
     queryKey: ["paper-metrics-history", id],
     queryFn: async () => {
-      const res = await fetchJson<DataEnvelope<MetricsHistoryPoint[]>>(`/api/papers/${id}/metrics/history`);
+      const res = await fetchJson<DataEnvelope<MetricsHistoryPoint[]>>(
+        `/api/papers/${id}/metrics/history`,
+      );
       return res?.data ?? [];
     },
     enabled: !!id,
@@ -82,11 +90,17 @@ export function useSummarizePaper(id: string) {
     mutationFn: async () => {
       const res = await fetch(`/api/papers/${id}/summarize`, { method: "POST" });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new ClientFetchError(body.message || body.detail || `Request failed (${res.status})`, res.status);
+      if (!res.ok)
+        throw new ClientFetchError(
+          body.message || body.detail || `Request failed (${res.status})`,
+          res.status,
+        );
       return body as AISummary;
     },
     onSuccess: (summary) => {
-      queryClient.setQueryData<PaperDetail>(["paper", id], (old) => (old ? { ...old, ai_summary: summary } : old));
+      queryClient.setQueryData<PaperDetail>(["paper", id], (old) =>
+        old ? { ...old, ai_summary: summary } : old,
+      );
     },
   });
 }

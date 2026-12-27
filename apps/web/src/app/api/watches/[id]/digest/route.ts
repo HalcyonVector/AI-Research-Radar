@@ -9,6 +9,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   return withClientId(req, (clientId) =>
     proxyGet(req, `/watches/${encodeURIComponent(params.id)}/digest`, [], {
       headers: { "X-Client-Id": clientId },
-    })
+    }),
   );
 }

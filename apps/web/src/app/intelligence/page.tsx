@@ -50,14 +50,18 @@ function ExploreCard({ entry }: { entry: ExploreEntry }) {
     <Card hover={!!entry.href} className="flex h-full flex-col p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold text-[var(--text-primary)]">{entry.title}</p>
-        {entry.href && <ArrowUpRight size={14} className="mt-0.5 shrink-0 text-[var(--text-tertiary)]" />}
+        {entry.href && (
+          <ArrowUpRight size={14} className="mt-0.5 shrink-0 text-[var(--text-tertiary)]" />
+        )}
       </div>
       <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{entry.desc}</p>
       <div className="mt-2.5 border-t border-[var(--border-base)] pt-2.5">
         {entry.isLoading || !entry.href ? (
           <Skeleton className="h-3 w-4/5" />
         ) : entry.isError ? (
-          <p className="text-xs leading-relaxed text-[#ef4444]">Couldn&apos;t load — try again shortly</p>
+          <p className="text-xs leading-relaxed text-[#ef4444]">
+            Couldn&apos;t load — try again shortly
+          </p>
         ) : (
           <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
             {entry.teaser ?? "Not enough data yet"}
@@ -77,7 +81,11 @@ function ExploreCard({ entry }: { entry: ExploreEntry }) {
 }
 
 export default function IntelligencePage() {
-  const { data: narrativeData, isLoading: narrativeLoading, isError: narrativeError } = useNarratives({ scope: "global", limit: 1 });
+  const {
+    data: narrativeData,
+    isLoading: narrativeLoading,
+    isError: narrativeError,
+  } = useNarratives({ scope: "global", limit: 1 });
   const narrative = narrativeData?.data?.[0];
 
   // Paper-scoped features (Propagation/Genealogy/DNA) need a real paper ID —
@@ -86,13 +94,21 @@ export default function IntelligencePage() {
   const topPaper = papersData?.pages[0]?.data[0];
   const seedPaperId = topPaper?.id ?? "";
 
-  const { data: giantsData, isLoading: giantsLoading, isError: giantsError } = useSleepingGiants({ limit: 1 });
+  const {
+    data: giantsData,
+    isLoading: giantsLoading,
+    isError: giantsError,
+  } = useSleepingGiants({ limit: 1 });
   const topGiant = giantsData?.data?.[0];
 
   const { data: frontierData, isLoading: frontierLoading, isError: frontierError } = useFrontier();
   const topPred = (frontierData?.data ?? [])[0];
 
-  const { data: propData, isLoading: propLoading, isError: propError } = usePropagation(seedPaperId);
+  const {
+    data: propData,
+    isLoading: propLoading,
+    isError: propError,
+  } = usePropagation(seedPaperId);
   const propChain = propData?.chain ?? [];
 
   const { data: dnaData, isLoading: dnaLoading, isError: dnaError } = useDNA(seedPaperId);
@@ -104,7 +120,11 @@ export default function IntelligencePage() {
   const { data: collabData, isLoading: collabLoading, isError: collabError } = useCollaborations();
   const topCluster = collabData?.data?.[0];
 
-  const { data: talentData, isLoading: talentLoading, isError: talentError } = useTalentFlow({ limit: 1 });
+  const {
+    data: talentData,
+    isLoading: talentLoading,
+    isError: talentError,
+  } = useTalentFlow({ limit: 1 });
   const topMove = talentData?.data?.[0];
 
   const { data: labData, isLoading: labLoading, isError: labError } = useLabScorecard({ limit: 1 });
@@ -113,7 +133,11 @@ export default function IntelligencePage() {
   const { data: cpData, isLoading: cpLoading, isError: cpError } = useCrossPollination("attention");
   const cpChain = cpData?.chain ?? [];
 
-  const { data: evoData, isLoading: evoLoading, isError: evoError } = useEvolution("chain-of-thought");
+  const {
+    data: evoData,
+    isLoading: evoLoading,
+    isError: evoError,
+  } = useEvolution("chain-of-thought");
   const evoStages = evoData?.stages ?? [];
 
   const entries: ExploreEntry[] = [

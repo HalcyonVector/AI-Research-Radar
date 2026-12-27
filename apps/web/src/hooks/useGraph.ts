@@ -7,8 +7,7 @@ import type { GraphData } from "@/types/graph";
 export function usePaperGraph(id: string, depth = 2, edgeTypes?: string) {
   return useQuery({
     queryKey: ["graph-paper", id, depth, edgeTypes],
-    queryFn: () =>
-      fetchJson<GraphData>(`/api/graph/paper/${id}`, { depth, edge_types: edgeTypes }),
+    queryFn: () => fetchJson<GraphData>(`/api/graph/paper/${id}`, { depth, edge_types: edgeTypes }),
     enabled: !!id,
   });
 }

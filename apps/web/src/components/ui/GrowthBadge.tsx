@@ -18,7 +18,7 @@ export function GrowthBadge({ value, suffix = "", className, size = "sm" }: Grow
         className={cn(
           "inline-flex items-center gap-1 font-medium tabular-nums text-[var(--text-tertiary)]",
           size === "sm" ? "text-xs" : "text-sm",
-          className
+          className,
         )}
         title="Not enough history yet to compute a week-over-week trend"
       >
@@ -41,7 +41,7 @@ export function GrowthBadge({ value, suffix = "", className, size = "sm" }: Grow
       className={cn(
         "inline-flex items-center gap-1 font-medium tabular-nums",
         size === "sm" ? "text-xs" : "text-sm",
-        className
+        className,
       )}
       style={{ color }}
       title={capped ? "Off the scale: growth scores are capped at ±100" : undefined}

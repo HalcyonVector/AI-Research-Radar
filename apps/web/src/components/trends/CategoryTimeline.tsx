@@ -43,7 +43,11 @@ export function CategoryTimeline({ slug }: CategoryTimelineProps) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : points.length === 0 ? (
-        <EmptyState compact title="No history yet" description="Historical signals will appear as data accumulates." />
+        <EmptyState
+          compact
+          title="No history yet"
+          description="Historical signals will appear as data accumulates."
+        />
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={points} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
@@ -72,7 +76,10 @@ export function CategoryTimeline({ slug }: CategoryTimelineProps) {
               labelStyle={{ color: "var(--text-secondary)" }}
               itemStyle={{ padding: 0 }}
             />
-            <Legend wrapperStyle={{ fontSize: 12, color: "var(--text-secondary)" }} iconType="plainline" />
+            <Legend
+              wrapperStyle={{ fontSize: 12, color: "var(--text-secondary)" }}
+              iconType="plainline"
+            />
             {SERIES.map((s) => (
               <Line
                 key={s.key}

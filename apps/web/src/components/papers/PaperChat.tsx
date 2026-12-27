@@ -32,7 +32,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
             listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
           });
         },
-      }
+      },
     );
   };
 
@@ -61,11 +61,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
         </span>
       </CardHeader>
 
-      <div
-        ref={listRef}
-        className="max-h-80 space-y-4 overflow-y-auto pr-1"
-        aria-live="polite"
-      >
+      <div ref={listRef} className="max-h-80 space-y-4 overflow-y-auto pr-1" aria-live="polite">
         {messages.length === 0 && !chat.isPending && (
           <p className="py-6 text-center text-xs text-[var(--text-tertiary)]">
             Ask a question about this paper. Answers cite the sources they draw from.
@@ -141,7 +137,12 @@ export function PaperChat({ paperId }: PaperChatProps) {
           placeholder="Ask about the method, results, limitations…"
           className="h-9 flex-1 border border-[var(--rule-strong)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--text-primary)] focus:outline-none"
         />
-        <Button type="submit" variant="outline" size="sm" disabled={!input.trim() || chat.isPending}>
+        <Button
+          type="submit"
+          variant="outline"
+          size="sm"
+          disabled={!input.trim() || chat.isPending}
+        >
           Send
         </Button>
       </form>

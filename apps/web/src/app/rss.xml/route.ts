@@ -19,7 +19,9 @@ const escape = (s: string) =>
 /** Weekly briefings as an RSS 2.0 feed, so readers can follow them without visiting. */
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
-  const result = await safeApiFetch<{ data: Briefing[] }>("/briefings", { searchParams: { limit: 20 } });
+  const result = await safeApiFetch<{ data: Briefing[] }>("/briefings", {
+    searchParams: { limit: 20 },
+  });
   if ("error" in result) {
     return new Response("Feed temporarily unavailable", { status: result.status });
   }

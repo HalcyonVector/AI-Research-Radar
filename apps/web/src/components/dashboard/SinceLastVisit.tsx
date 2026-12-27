@@ -23,8 +23,10 @@ function useDaysSinceLastVisit(): number | null {
       // Stored as "<previous visit>,<current visit start>".
       const sameVisit = now - current < SAME_VISIT_MS;
       const last = sameVisit ? prev : current;
-      if (!sameVisit) localStorage.setItem(STORAGE_KEY, `${Number.isFinite(current) ? current : ""},${now}`);
-      if (Number.isFinite(last)) setDays(Math.min(30, Math.max(1, Math.ceil((now - last) / DAY_MS))));
+      if (!sameVisit)
+        localStorage.setItem(STORAGE_KEY, `${Number.isFinite(current) ? current : ""},${now}`);
+      if (Number.isFinite(last))
+        setDays(Math.min(30, Math.max(1, Math.ceil((now - last) / DAY_MS))));
     } catch {
       /* storage blocked: just don't show the banner */
     }
@@ -47,7 +49,9 @@ export function SinceLastVisit() {
   const ago = days === 1 ? "in the last day" : `in the last ${days} days`;
   return (
     <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 border border-[var(--rule-strong)] px-4 py-3 text-sm">
-      <span className="text-[11px] uppercase tracking-widest text-[var(--text-tertiary)]">Since your last visit</span>
+      <span className="text-[11px] uppercase tracking-widest text-[var(--text-tertiary)]">
+        Since your last visit
+      </span>
       <span className="text-[var(--text-secondary)]">
         <Link href="/papers" className="font-medium text-[var(--text-primary)] hover:underline">
           {papers.toLocaleString()} papers
@@ -57,7 +61,10 @@ export function SinceLastVisit() {
           {models.toLocaleString()} models
         </Link>
         {" · "}
-        <span className="font-medium text-[var(--text-primary)]">{repos.toLocaleString()} repos</span> added {ago}
+        <span className="font-medium text-[var(--text-primary)]">
+          {repos.toLocaleString()} repos
+        </span>{" "}
+        added {ago}
       </span>
     </div>
   );

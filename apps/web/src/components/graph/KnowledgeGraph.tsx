@@ -126,7 +126,7 @@ export function KnowledgeGraph({
 
   const visibleEdges = useMemo(
     () => edges.filter((e) => !e.relation || activeEdgeTypes.includes(e.relation)),
-    [edges, activeEdgeTypes]
+    [edges, activeEdgeTypes],
   );
 
   // ---- seed positions when data changes ----
@@ -277,9 +277,7 @@ export function KnowledgeGraph({
   }, [startSimulation]);
 
   const toggleEdgeType = useCallback((t: string) => {
-    setActiveEdgeTypes((prev) =>
-      prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]
-    );
+    setActiveEdgeTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   }, []);
 
   // ---- coordinate helpers ----
@@ -297,7 +295,7 @@ export function KnowledgeGraph({
       const gy = (localY - pan.y) / scale;
       return { x: gx, y: gy };
     },
-    [width, height, pan, scale]
+    [width, height, pan, scale],
   );
 
   // ---- pointer handlers ----
@@ -310,7 +308,7 @@ export function KnowledgeGraph({
       if (p) p.fixed = true;
       stopSimulation();
     },
-    [stopSimulation]
+    [stopSimulation],
   );
 
   const onCanvasPointerDown = useCallback(
@@ -323,7 +321,7 @@ export function KnowledgeGraph({
         panY: pan.y,
       };
     },
-    [pan]
+    [pan],
   );
 
   const onPointerMove = useCallback(
@@ -347,7 +345,7 @@ export function KnowledgeGraph({
         }
       }
     },
-    [svgPointFromEvent]
+    [svgPointFromEvent],
   );
 
   const onPointerUp = useCallback(() => {
@@ -373,13 +371,10 @@ export function KnowledgeGraph({
     if (rect) setTooltipPos({ x: clientX - rect.left, y: clientY - rect.top });
   }, []);
 
-  const handleNodeMoveHover = useCallback(
-    (clientX: number, clientY: number) => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (rect) setTooltipPos({ x: clientX - rect.left, y: clientY - rect.top });
-    },
-    []
-  );
+  const handleNodeMoveHover = useCallback((clientX: number, clientY: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) setTooltipPos({ x: clientX - rect.left, y: clientY - rect.top });
+  }, []);
 
   // ---- highlight logic ----
   const activeId = selectedNodeId ?? null;
@@ -414,7 +409,9 @@ export function KnowledgeGraph({
       <div className="flex w-full items-center justify-center" style={{ height }}>
         <EmptyState
           title={emptyTitle ?? "No graph data"}
-          description={emptyDescription ?? "There are no connections to display for this selection."}
+          description={
+            emptyDescription ?? "There are no connections to display for this selection."
+          }
         />
       </div>
     );
@@ -533,7 +530,9 @@ export function KnowledgeGraph({
                     fill={color}
                     stroke="var(--bg-surface)"
                     strokeWidth={1.5}
-                    filter={isCenter || isSelected || hovered?.id === n.id ? "url(#kg-glow)" : undefined}
+                    filter={
+                      isCenter || isSelected || hovered?.id === n.id ? "url(#kg-glow)" : undefined
+                    }
                   />
                   {showLabel && (
                     <text
@@ -542,7 +541,13 @@ export function KnowledgeGraph({
                       fontSize={11}
                       className="pointer-events-none select-none"
                       fill="var(--text-secondary)"
-                      style={{ paintOrder: "stroke", stroke: "var(--bg-base)", strokeWidth: 3 } as React.CSSProperties}
+                      style={
+                        {
+                          paintOrder: "stroke",
+                          stroke: "var(--bg-base)",
+                          strokeWidth: 3,
+                        } as React.CSSProperties
+                      }
                     >
                       {truncate(n.label, 24)}
                     </text>

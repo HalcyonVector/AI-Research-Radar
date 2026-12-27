@@ -106,7 +106,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
  */
 export async function safeApiFetch<T>(
   path: string,
-  opts: FetchOptions = {}
+  opts: FetchOptions = {},
 ): Promise<{ data: T } | { error: UpstreamError; status: number }> {
   try {
     const data = await apiFetch<T>(path, opts);

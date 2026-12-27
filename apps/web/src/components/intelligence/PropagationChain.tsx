@@ -22,7 +22,10 @@ function Step({ step, last }: { step: PropagationStep; last: boolean }) {
   return (
     <li className="relative flex gap-4 pb-6 last:pb-0">
       {!last && (
-        <span className="absolute left-[15px] top-8 h-full w-px bg-[var(--border-base)]" aria-hidden />
+        <span
+          className="absolute left-[15px] top-8 h-full w-px bg-[var(--border-base)]"
+          aria-hidden
+        />
       )}
       <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
         <Icon size={15} className="text-[var(--accent-hover)]" />
@@ -58,7 +61,8 @@ export function PropagationChain({ seedId }: { seedId: string }) {
       ) : (
         data?.seed && (
           <p className="-mt-2 mb-4 text-xs text-[var(--text-tertiary)]">
-            Tracing how <span className="text-[var(--text-secondary)]">{data.seed.label}</span> spread across the ecosystem.
+            Tracing how <span className="text-[var(--text-secondary)]">{data.seed.label}</span>{" "}
+            spread across the ecosystem.
           </p>
         )
       )}
@@ -75,7 +79,11 @@ export function PropagationChain({ seedId }: { seedId: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : chain.length === 0 ? (
-        <EmptyState compact title="No propagation trail" description="We haven't traced downstream adoption for this seed yet." />
+        <EmptyState
+          compact
+          title="No propagation trail"
+          description="We haven't traced downstream adoption for this seed yet."
+        />
       ) : (
         <ol className="mt-1">
           {chain.map((s, i) => (

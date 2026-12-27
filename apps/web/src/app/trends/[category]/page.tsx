@@ -35,7 +35,7 @@ export default function CategoryTrendPage({ params }: { params: { category: stri
 
   const papers = useMemo<Paper[]>(
     () => papersData?.pages.flatMap((p) => p.data) ?? [],
-    [papersData]
+    [papersData],
   );
 
   return (
@@ -73,13 +73,25 @@ export default function CategoryTrendPage({ params }: { params: { category: stri
               <ScoreRing score={scores?.growth ?? null} label="Growth" animate={!trendLoading} />
             </div>
             <div className="flex flex-col items-center">
-              <ScoreRing score={scores?.momentum ?? null} label="Momentum" animate={!trendLoading} />
+              <ScoreRing
+                score={scores?.momentum ?? null}
+                label="Momentum"
+                animate={!trendLoading}
+              />
             </div>
             <div className="flex flex-col items-center">
-              <ScoreRing score={scores?.activity ?? null} label="Activity" animate={!trendLoading} />
+              <ScoreRing
+                score={scores?.activity ?? null}
+                label="Activity"
+                animate={!trendLoading}
+              />
             </div>
             <div className="flex flex-col items-center">
-              <ScoreRing score={scores?.adoption ?? null} label="Adoption" animate={!trendLoading} />
+              <ScoreRing
+                score={scores?.adoption ?? null}
+                label="Adoption"
+                animate={!trendLoading}
+              />
             </div>
           </div>
         )}

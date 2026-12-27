@@ -10,7 +10,13 @@ interface EmptyStateProps {
   compact?: boolean;
 }
 
-export function EmptyState({ icon: Icon = Inbox, title, description, action, compact }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon = Inbox,
+  title,
+  description,
+  action,
+  compact,
+}: EmptyStateProps) {
   return (
     <div
       className={`flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-base)] text-center ${

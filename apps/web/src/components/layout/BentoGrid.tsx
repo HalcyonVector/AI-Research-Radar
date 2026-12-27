@@ -26,7 +26,13 @@ const rowMap: Record<number, string> = {
   3: "lg:row-span-3",
 };
 
-export function BentoCell({ colSpan = 1, rowSpan = 1, className, children, ...props }: BentoCellProps) {
+export function BentoCell({
+  colSpan = 1,
+  rowSpan = 1,
+  className,
+  children,
+  ...props
+}: BentoCellProps) {
   return (
     <div className={cn(colMap[colSpan], rowMap[rowSpan], "min-w-0", className)} {...props}>
       {children}

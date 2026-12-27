@@ -7,7 +7,11 @@ const SOURCES = [
   { name: "arXiv", href: "https://info.arxiv.org/help/api/index.html", what: "papers" },
   { name: "Hugging Face", href: "https://huggingface.co/docs/hub/api", what: "models" },
   { name: "GitHub", href: "https://docs.github.com/en/rest", what: "repositories" },
-  { name: "Semantic Scholar", href: "https://www.semanticscholar.org/product/api", what: "citations" },
+  {
+    name: "Semantic Scholar",
+    href: "https://www.semanticscholar.org/product/api",
+    what: "citations",
+  },
   { name: "OpenAlex", href: "https://docs.openalex.org", what: "authors and institutions" },
   { name: "Hacker News", href: "https://github.com/HackerNews/API", what: "discussion" },
   { name: "Reddit", href: "https://www.reddit.com/dev/api", what: "discussion" },

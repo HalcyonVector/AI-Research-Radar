@@ -8,7 +8,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   { className, hover = false, children, ...props },
-  ref
+  ref,
 ) {
   return (
     <div
@@ -16,7 +16,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
       className={cn(
         "relative border border-[var(--rule)] bg-[var(--bg-surface)] p-5 transition-colors duration-150",
         hover && "hover:border-[var(--text-primary)]",
-        className
+        className,
       )}
       {...props}
     >
@@ -34,7 +34,7 @@ export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEle
     <h3
       className={cn(
         "text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]",
-        className
+        className,
       )}
       {...props}
     />

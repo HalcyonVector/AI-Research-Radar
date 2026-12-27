@@ -80,7 +80,7 @@ function renderNarrativeText(text: string, refs: Narrative["referenced_entities"
             className="font-medium text-[var(--accent-hover)] hover:underline"
           >
             {ref.title}
-          </Link>
+          </Link>,
         );
       }
       // unresolved paper token: strip silently rather than leak "[[paper:...]]"
@@ -93,7 +93,7 @@ function renderNarrativeText(text: string, refs: Narrative["referenced_entities"
           className="font-medium text-[var(--accent-hover)] hover:underline"
         >
           {def.name === id ? prettifySlug(id) : def.name}
-        </Link>
+        </Link>,
       );
     }
 
@@ -112,7 +112,9 @@ export function NarrativeCard({ narrative }: { narrative: Narrative }) {
         <div className="flex items-center gap-2">
           <BookOpen size={15} className="text-[var(--accent-hover)]" />
           <span className="text-sm font-semibold text-[var(--text-primary)]">
-            {narrative.scope === "global" ? "Ecosystem Narrative" : `Narrative · ${narrative.scope_ref}`}
+            {narrative.scope === "global"
+              ? "Ecosystem Narrative"
+              : `Narrative · ${narrative.scope_ref}`}
           </span>
         </div>
         <span className="text-xs text-[var(--text-tertiary)]">

@@ -22,7 +22,9 @@ export function CrossPollinationMap({ concept }: { concept: string }) {
         </CardTitle>
       </CardHeader>
       <p className="-mt-2 mb-4 text-xs text-[var(--text-tertiary)]">
-        How <span className="font-medium text-[var(--text-secondary)]">{data?.concept ?? concept}</span> moved between research domains.
+        How{" "}
+        <span className="font-medium text-[var(--text-secondary)]">{data?.concept ?? concept}</span>{" "}
+        moved between research domains.
       </p>
 
       {isLoading ? (
@@ -34,7 +36,11 @@ export function CrossPollinationMap({ concept }: { concept: string }) {
       ) : isError ? (
         <ErrorState compact onRetry={() => refetch()} />
       ) : chain.length === 0 ? (
-        <EmptyState compact title="No cross-pollination trail" description="This concept hasn't been traced across domains yet." />
+        <EmptyState
+          compact
+          title="No cross-pollination trail"
+          description="This concept hasn't been traced across domains yet."
+        />
       ) : (
         <div className="flex flex-wrap items-stretch gap-2">
           {chain.map((step, i) => (
@@ -42,9 +48,13 @@ export function CrossPollinationMap({ concept }: { concept: string }) {
               <div className="w-44 rounded-lg border border-[var(--border-base)] bg-[var(--bg-base)] p-3">
                 <CategoryBadge slug={step.category} />
                 {step.label && (
-                  <p className="mt-2 text-xs leading-snug text-[var(--text-secondary)]">{step.label}</p>
+                  <p className="mt-2 text-xs leading-snug text-[var(--text-secondary)]">
+                    {step.label}
+                  </p>
                 )}
-                <p className="mt-1.5 text-[11px] text-[var(--text-tertiary)]">{formatDate(step.date)}</p>
+                <p className="mt-1.5 text-[11px] text-[var(--text-tertiary)]">
+                  {formatDate(step.date)}
+                </p>
               </div>
               {i < chain.length - 1 && (
                 <ArrowRight size={16} className="shrink-0 text-[var(--text-tertiary)]" />

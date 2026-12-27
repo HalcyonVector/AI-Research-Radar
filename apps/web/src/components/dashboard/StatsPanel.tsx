@@ -47,7 +47,12 @@ export function StatsPanel({ stats, loading }: StatsPanelProps) {
         <StatTile icon={FileText} value={s.papers} label="New papers" loading={loading} />
         <StatTile icon={Boxes} value={s.models} label="New models" loading={loading} />
         <StatTile icon={GitFork} value={s.repos} label="New repos" loading={loading} />
-        <StatTile icon={Sparkles} value={s.summarized} label="Papers summarized" loading={loading} />
+        <StatTile
+          icon={Sparkles}
+          value={s.summarized}
+          label="Papers summarized"
+          loading={loading}
+        />
       </div>
     </Card>
   );

@@ -59,7 +59,8 @@ export function TalentFlowPanel({ limit = 20, orgId }: { limit?: number; orgId?:
         </CardTitle>
       </CardHeader>
       <p className="-mt-2 mb-4 text-xs text-[var(--text-tertiary)]">
-        Researchers detected moving between organizations, inferred from per-paper author affiliations.
+        Researchers detected moving between organizations, inferred from per-paper author
+        affiliations.
       </p>
 
       {isLoading ? (

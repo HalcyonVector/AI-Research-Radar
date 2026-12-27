@@ -19,7 +19,15 @@ interface PaperCardProps {
   index?: number;
 }
 
-function Metric({ icon: Icon, value, label }: { icon: typeof Quote; value: number; label: string }) {
+function Metric({
+  icon: Icon,
+  value,
+  label,
+}: {
+  icon: typeof Quote;
+  value: number;
+  label: string;
+}) {
   return (
     <div className="flex items-center gap-1 text-xs text-[var(--text-secondary)]" title={label}>
       <Icon size={12} className="text-[var(--text-tertiary)]" />
@@ -38,13 +46,27 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
         <Card hover className="p-4">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 shrink-0">
-              <ScoreRing score={paper.scores?.composite ?? 0} size={40} stroke={4} animate={false} />
+              <ScoreRing
+                score={paper.scores?.composite ?? 0}
+                size={40}
+                stroke={4}
+                animate={false}
+              />
             </div>
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
-                <CategoryBadge slug={cat?.slug} name={cat?.name} color={cat?.color} withIcon={false} />
+                <CategoryBadge
+                  slug={cat?.slug}
+                  name={cat?.name}
+                  color={cat?.color}
+                  withIcon={false}
+                />
                 {paper.has_ai_summary && (
-                  <span title="AI summary available" aria-label="AI summary available" className="inline-flex">
+                  <span
+                    title="AI summary available"
+                    aria-label="AI summary available"
+                    className="inline-flex"
+                  >
                     <Sparkles size={12} className="text-[var(--accent-hover)]" />
                   </span>
                 )}
@@ -70,9 +92,11 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
         hover
         className={cn(
           "flex h-full flex-col animate-fade-in",
-          featured && "bg-gradient-to-br from-[var(--bg-surface)] to-[var(--accent-subtle)]/30"
+          featured && "bg-gradient-to-br from-[var(--bg-surface)] to-[var(--accent-subtle)]/30",
         )}
-        style={index !== undefined ? { animationDelay: `${Math.min(index * 40, 400)}ms` } : undefined}
+        style={
+          index !== undefined ? { animationDelay: `${Math.min(index * 40, 400)}ms` } : undefined
+        }
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -86,7 +110,12 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
           </div>
           <div className="flex items-start gap-2">
             <CompareToggle paperId={paper.id} title={paper.title} stopPropagation />
-            <BookmarkButton entityId={paper.id} entityType="paper" variant="compact" stopPropagation />
+            <BookmarkButton
+              entityId={paper.id}
+              entityType="paper"
+              variant="compact"
+              stopPropagation
+            />
             <ScoreRing
               score={paper.scores?.composite ?? 0}
               size={featured ? 54 : 46}
@@ -99,7 +128,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
         <h3
           className={cn(
             "font-semibold leading-snug text-[var(--text-primary)]",
-            featured ? "text-lg line-clamp-3" : "text-[15px] line-clamp-2"
+            featured ? "text-lg line-clamp-3" : "text-[15px] line-clamp-2",
           )}
         >
           {paper.title}
@@ -121,9 +150,15 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
             <Metric icon={Quote} value={paper.metrics?.citations ?? 0} label="Citations" />
             <Metric icon={GitFork} value={paper.metrics?.github_impls ?? 0} label="GitHub impls" />
             <Metric icon={Boxes} value={paper.metrics?.hf_models ?? 0} label="HF models" />
-            <Metric icon={MessageCircle} value={paper.metrics?.social_mentions ?? 0} label="Mentions" />
+            <Metric
+              icon={MessageCircle}
+              value={paper.metrics?.social_mentions ?? 0}
+              label="Mentions"
+            />
           </div>
-          <span className="text-xs text-[var(--text-tertiary)]">{formatDate(paper.published_at)}</span>
+          <span className="text-xs text-[var(--text-tertiary)]">
+            {formatDate(paper.published_at)}
+          </span>
         </div>
       </Card>
     </Link>

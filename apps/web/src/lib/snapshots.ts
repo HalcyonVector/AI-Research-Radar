@@ -16,7 +16,7 @@ const TIMEOUT_MS = 2500;
 
 export function snapshotKey(path: string, params: Record<string, string>): string {
   const query = new URLSearchParams(
-    Object.entries(params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    Object.entries(params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   ).toString();
   return `radar:snap:${path}${query ? `?${query}` : ""}`;
 }
@@ -45,7 +45,7 @@ const isSnapshotted = (path: string) =>
 
 export async function readSnapshot(
   path: string,
-  params: Record<string, string>
+  params: Record<string, string>,
 ): Promise<{ data: unknown | null; status: string }> {
   if (!isSnapshotted(path)) return { data: null, status: "not-snapshotted" };
   if (!URL_ || !TOKEN) return { data: null, status: "off" };

@@ -20,7 +20,7 @@ function etOffsetMs(t: number): number {
       second: "numeric",
     })
       .formatToParts(new Date(t))
-      .map((x) => [x.type, Number(x.value)])
+      .map((x) => [x.type, Number(x.value)]),
   );
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t;
 }

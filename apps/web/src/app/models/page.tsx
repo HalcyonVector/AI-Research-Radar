@@ -18,18 +18,11 @@ export default function ModelsPage() {
   const [sort, setSort] = useState(MODEL_SORT_OPTIONS[0]?.value ?? "growth_score");
   const [modelType, setModelType] = useState("");
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useModels({
-    sort,
-    model_type: modelType || undefined,
-  });
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useModels({
+      sort,
+      model_type: modelType || undefined,
+    });
 
   const models = data?.pages.flatMap((p) => p.data) ?? [];
   const totalCount = data?.pages[0]?.pagination?.total_count ?? 0;

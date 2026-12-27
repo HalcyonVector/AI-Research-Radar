@@ -5,5 +5,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // a sleeping Render instance can take up to a minute to wake
 
 export async function GET(req: NextRequest, { params }: { params: { seedId: string } }) {
-  return proxyGet(req, `/intelligence/propagation/${encodeURIComponent(params.seedId)}`, ["seed_type"]);
+  return proxyGet(req, `/intelligence/propagation/${encodeURIComponent(params.seedId)}`, [
+    "seed_type",
+  ]);
 }

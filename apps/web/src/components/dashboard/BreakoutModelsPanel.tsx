@@ -66,9 +66,7 @@ export function BreakoutModelsPanel({ models, loading }: BreakoutModelsPanelProp
                   {model.hf_model_id || model.name}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
-                  {model.model_type && (
-                    <Badge className="text-[10px]">{model.model_type}</Badge>
-                  )}
+                  {model.model_type && <Badge className="text-[10px]">{model.model_type}</Badge>}
                   <span className="inline-flex items-center gap-1 text-xs tabular-nums text-[var(--text-tertiary)]">
                     <Download size={11} />
                     {formatCompact(model.downloads_7d)}

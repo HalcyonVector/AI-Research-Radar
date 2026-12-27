@@ -7,12 +7,12 @@ export const maxDuration = 60; // a sleeping Render instance can take up to a mi
 
 export async function GET(req: NextRequest) {
   return withClientId(req, (clientId) =>
-    proxyGet(req, "/bookmarks", [], { headers: { "X-Client-Id": clientId } })
+    proxyGet(req, "/bookmarks", [], { headers: { "X-Client-Id": clientId } }),
   );
 }
 
 export async function POST(req: NextRequest) {
   return withClientId(req, (clientId) =>
-    proxyMutation(req, "/bookmarks", "POST", [], { headers: { "X-Client-Id": clientId } })
+    proxyMutation(req, "/bookmarks", "POST", [], { headers: { "X-Client-Id": clientId } }),
   );
 }

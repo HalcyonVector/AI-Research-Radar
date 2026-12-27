@@ -56,10 +56,14 @@ export function ComparePicker() {
                   disabled={!picked && full}
                   className={cn(
                     "flex w-full items-start gap-3 py-2.5 text-left text-sm transition-colors disabled:opacity-40",
-                    picked ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    picked
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
-                  <span className="mt-0.5 shrink-0">{picked ? <Check size={14} /> : <Plus size={14} />}</span>
+                  <span className="mt-0.5 shrink-0">
+                    {picked ? <Check size={14} /> : <Plus size={14} />}
+                  </span>
                   <span className="line-clamp-2">{p.title}</span>
                 </button>
               </li>

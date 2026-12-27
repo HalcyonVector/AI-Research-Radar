@@ -28,7 +28,9 @@ export const metadata: Metadata = {
   description:
     "A continuously updated, AI-assisted intelligence layer over the global AI research ecosystem.",
   alternates: {
-    types: { "application/rss+xml": [{ url: "/rss.xml", title: "AI Research Radar: Weekly Briefings" }] },
+    types: {
+      "application/rss+xml": [{ url: "/rss.xml", title: "AI Research Radar: Weekly Briefings" }],
+    },
   },
 };
 

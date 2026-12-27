@@ -41,14 +41,24 @@ export const CATEGORIES: CategoryDef[] = [
   { slug: "rag-systems", name: "RAG Systems", color: "#14b8a6", icon: Database },
   { slug: "multi-agent-systems", name: "Multi-Agent Systems", color: "#eab308", icon: Network },
   { slug: "multimodal-ai", name: "Multimodal AI", color: "#8b5cf6", icon: Layers },
-  { slug: "reinforcement-learning", name: "Reinforcement Learning", color: "#ec4899", icon: Gamepad2 },
+  {
+    slug: "reinforcement-learning",
+    name: "Reinforcement Learning",
+    color: "#ec4899",
+    icon: Gamepad2,
+  },
   { slug: "synthetic-data", name: "Synthetic Data", color: "#06b6d4", icon: Sparkles },
   { slug: "mcp-ecosystem", name: "MCP Ecosystem", color: "#a78bfa", icon: Plug },
-  { slug: "evaluation-frameworks", name: "Evaluation Frameworks", color: "#fbbf24", icon: ClipboardCheck },
+  {
+    slug: "evaluation-frameworks",
+    name: "Evaluation Frameworks",
+    color: "#fbbf24",
+    icon: ClipboardCheck,
+  },
 ];
 
 export const CATEGORY_MAP: Record<string, CategoryDef> = Object.fromEntries(
-  CATEGORIES.map((c) => [c.slug, c])
+  CATEGORIES.map((c) => [c.slug, c]),
 );
 
 export function getCategory(slug: string | undefined | null): CategoryDef {

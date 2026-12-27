@@ -13,23 +13,16 @@ import { useFilterStore } from "@/stores/filters";
 export default function PapersPage() {
   const { query, categories, dateFrom, dateTo, sort, hasSummary, reset } = useFilterStore();
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = usePapers({
-    q: query || undefined,
-    category: categories.length > 0 ? categories.join(",") : undefined,
-    date_from: dateFrom || undefined,
-    date_to: dateTo || undefined,
-    sort,
-    has_summary: hasSummary,
-    limit: 24,
-  });
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    usePapers({
+      q: query || undefined,
+      category: categories.length > 0 ? categories.join(",") : undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+      sort,
+      has_summary: hasSummary,
+      limit: 24,
+    });
 
   const papers = data?.pages.flatMap((p) => p.data) ?? [];
   const totalCount = data?.pages[0]?.pagination?.total_count ?? 0;

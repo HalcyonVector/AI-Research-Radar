@@ -14,11 +14,16 @@ function renderMarkdown(md: string): { __html: string } {
   const html = md
     .split("\n")
     .map((line) => {
-      if (line.startsWith("# ")) return `<h1 class="text-2xl font-semibold mt-6 mb-3 text-[var(--text-primary)]">${line.slice(2)}</h1>`;
-      if (line.startsWith("## ")) return `<h2 class="text-lg font-semibold mt-5 mb-2 text-[var(--text-primary)]">${line.slice(3)}</h2>`;
-      if (line.startsWith("### ")) return `<h3 class="text-base font-semibold mt-4 mb-2 text-[var(--text-primary)]">${line.slice(4)}</h3>`;
-      if (/^\d+\.\s/.test(line)) return `<li class="ml-5 list-decimal text-sm text-[var(--text-secondary)] leading-relaxed">${inline(line.replace(/^\d+\.\s/, ""))}</li>`;
-      if (line.startsWith("- ")) return `<li class="ml-5 list-disc text-sm text-[var(--text-secondary)] leading-relaxed">${inline(line.slice(2))}</li>`;
+      if (line.startsWith("# "))
+        return `<h1 class="text-2xl font-semibold mt-6 mb-3 text-[var(--text-primary)]">${line.slice(2)}</h1>`;
+      if (line.startsWith("## "))
+        return `<h2 class="text-lg font-semibold mt-5 mb-2 text-[var(--text-primary)]">${line.slice(3)}</h2>`;
+      if (line.startsWith("### "))
+        return `<h3 class="text-base font-semibold mt-4 mb-2 text-[var(--text-primary)]">${line.slice(4)}</h3>`;
+      if (/^\d+\.\s/.test(line))
+        return `<li class="ml-5 list-decimal text-sm text-[var(--text-secondary)] leading-relaxed">${inline(line.replace(/^\d+\.\s/, ""))}</li>`;
+      if (line.startsWith("- "))
+        return `<li class="ml-5 list-disc text-sm text-[var(--text-secondary)] leading-relaxed">${inline(line.slice(2))}</li>`;
       if (line.trim() === "") return "";
       return `<p class="text-sm text-[var(--text-secondary)] leading-relaxed my-2">${inline(line)}</p>`;
     })
@@ -27,7 +32,10 @@ function renderMarkdown(md: string): { __html: string } {
 }
 
 function inline(s: string): string {
-  return s.replace(/\*\*(.+?)\*\*/g, '<strong class="text-[var(--text-primary)] font-semibold">$1</strong>');
+  return s.replace(
+    /\*\*(.+?)\*\*/g,
+    '<strong class="text-[var(--text-primary)] font-semibold">$1</strong>',
+  );
 }
 
 // Mirrors the loaded page's shape (header, stat row, article card) instead of
@@ -99,7 +107,9 @@ export default function BriefingDetailPage() {
             </div>
           </div>
           <Card>
-            <article dangerouslySetInnerHTML={renderMarkdown(data.briefing_md || "No content available.")} />
+            <article
+              dangerouslySetInnerHTML={renderMarkdown(data.briefing_md || "No content available.")}
+            />
           </Card>
         </>
       )}
