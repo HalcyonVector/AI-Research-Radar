@@ -1,4 +1,5 @@
 """Internal admin endpoints (spec 4.2). Bearer SECRET_KEY required."""
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -17,8 +18,11 @@ class ApiKeyCreate(BaseModel):
 
 
 def _locked_conflict(e: JobLockedError) -> HTTPException:
-    return HTTPException(409, f"{e} - CELERY_EAGER runs these in-process; wait for it to "
-                               "finish (check GET /internal/jobs/status) before retrying.")
+    return HTTPException(
+        409,
+        f"{e} - CELERY_EAGER runs these in-process; wait for it to "
+        "finish (check GET /internal/jobs/status) before retrying.",
+    )
 
 
 @router.post("/ingest/trigger")
@@ -27,6 +31,7 @@ def ingest_trigger():
     workflow calls POST /ingest/trigger/{job} once per pipeline instead (see
     that endpoint's docstring for why)."""
     from src.workers.ingestion import arxiv, huggingface, github
+
     try:
         with job_lock("ingest_trigger"):
             run_isolated(arxiv.run)
@@ -46,6 +51,7 @@ INGEST_TRIGGER_JOBS = ["arxiv", "huggingface", "github"]
 def ingest_trigger_job(job: str):
     """Run exactly one ingestion pipeline (see INGEST_TRIGGER_JOBS)."""
     from src.workers.ingestion import arxiv, huggingface, github
+
     jobs = {"arxiv": arxiv.run, "huggingface": huggingface.run, "github": github.run}
     if job not in jobs:
         raise HTTPException(404, f"unknown ingest job '{job}', expected one of {INGEST_TRIGGER_JOBS}")
@@ -73,6 +79,7 @@ def ingest_enrich():
     from src.workers.scoring import paper_scores, trend_scores, model_scores
     from src.workers.intelligence import orchestrate
     from src.workers.graph import edge_builder
+
     try:
         with job_lock("ingest_enrich"):
             run_isolated(semantic_scholar.run)
@@ -87,14 +94,31 @@ def ingest_enrich():
         raise _locked_conflict(e)
     finally:
         release_job_memory()
-    return {"status": "queued", "jobs": ["semantic_scholar", "openalex_affiliations", "social",
-                                          "paper_scores", "trend_scores", "model_scores",
-                                          "graph_edges", "intelligence_daily"]}
+    return {
+        "status": "queued",
+        "jobs": [
+            "semantic_scholar",
+            "openalex_affiliations",
+            "social",
+            "paper_scores",
+            "trend_scores",
+            "model_scores",
+            "graph_edges",
+            "intelligence_daily",
+        ],
+    }
 
 
 INGEST_ENRICH_JOBS = [
-    "ai-backfill", "semantic-scholar", "openalex", "social", "paper-scores",
-    "trend-scores", "model-scores", "graph-edges", "intelligence-daily",
+    "ai-backfill",
+    "semantic-scholar",
+    "openalex",
+    "social",
+    "paper-scores",
+    "trend-scores",
+    "model-scores",
+    "graph-edges",
+    "intelligence-daily",
 ]
 
 
@@ -112,6 +136,7 @@ def ingest_enrich_job(job: str):
     from src.workers.intelligence import orchestrate
     from src.workers.graph import edge_builder
     from src.workers.ai import backfill
+
     jobs = {
         "ai-backfill": backfill.run,
         "semantic-scholar": semantic_scholar.run,
@@ -158,6 +183,7 @@ def ingest_crawl_job(job: str, target: int | None = None):
     defaults.
     """
     from src.workers.ingestion import huggingface, github
+
     jobs = {"huggingface": huggingface.crawl, "github": github.crawl}
     if job not in jobs:
         raise HTTPException(404, f"unknown crawl job '{job}', expected one of {CRAWL_JOBS}")
@@ -182,6 +208,7 @@ def categories_backfill():
     Runs synchronously under CELERY_EAGER - expect this to take a while for a
     large corpus; safe to re-trigger if the request times out client-side."""
     from src.workers.maintenance import backfill_categories
+
     try:
         with job_lock("categories_backfill"):
             run_isolated(backfill_categories.run)
@@ -195,6 +222,7 @@ def categories_backfill():
 @router.post("/scores/recompute")
 def scores_recompute():
     from src.workers.scoring import paper_scores, trend_scores
+
     try:
         with job_lock("scores_recompute"):
             run_isolated(paper_scores.run_all)
@@ -209,6 +237,7 @@ def scores_recompute():
 @router.post("/briefing/generate")
 def briefing_generate():
     from src.workers.ai import briefing
+
     try:
         with job_lock("briefing_generate"):
             run_isolated(briefing.generate)
@@ -227,6 +256,7 @@ def intelligence_recompute():
     this endpoint - see the module docstring on why they're no longer chained
     together here."""
     from src.workers.intelligence import orchestrate
+
     try:
         with job_lock("intelligence_recompute"):
             run_isolated(orchestrate.run_daily)
@@ -238,7 +268,12 @@ def intelligence_recompute():
 
 
 WEEKLY_INTELLIGENCE_JOBS = [
-    "propagation", "genealogy", "cross-pollination", "evolution", "collaboration", "frontier",
+    "propagation",
+    "genealogy",
+    "cross-pollination",
+    "evolution",
+    "collaboration",
+    "frontier",
 ]
 
 
@@ -255,8 +290,14 @@ def intelligence_weekly_job(job: str):
     (the ingest-cron workflow now does exactly that) so each job gets its own
     request and its garbage is collected before the next one starts."""
     from src.workers.intelligence import (
-        propagation, genealogy, cross_pollination, evolution, collaboration, frontier,
+        propagation,
+        genealogy,
+        cross_pollination,
+        evolution,
+        collaboration,
+        frontier,
     )
+
     jobs = {
         "propagation": propagation.build_idea_propagation_chains,
         "genealogy": genealogy.build_research_genealogy,
@@ -300,6 +341,7 @@ def revoke_api_key(key_id: str, db: Session = Depends(get_db)):
 @router.get("/jobs/status")
 def jobs_status():
     from src.celery_app import celery_app
+
     try:
         i = celery_app.control.inspect(timeout=1)
         active = i.active() or {}
@@ -318,6 +360,7 @@ def jobs_lock_status():
     clear it."""
     from src.redis_client import redis_client
     from src.utils.joblock import LOCK_KEY
+
     try:
         holder = redis_client.get(LOCK_KEY)
         ttl = redis_client.ttl(LOCK_KEY) if holder else None
@@ -338,6 +381,7 @@ def jobs_unlock():
     completing."""
     from src.redis_client import redis_client
     from src.utils.joblock import LOCK_KEY
+
     try:
         holder = redis_client.get(LOCK_KEY)
         redis_client.delete(LOCK_KEY)

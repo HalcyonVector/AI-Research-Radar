@@ -3,6 +3,7 @@
 The Postgres checks run against DATABASE_URL (CI provides one) inside a
 transaction that is rolled back, and skip when no Postgres is reachable.
 """
+
 import os
 
 import pytest

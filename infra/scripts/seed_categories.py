@@ -1,5 +1,7 @@
 """Seed the 15 primary research categories (spec 1.4.3)."""
+
 import sys, pathlib
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "apps" / "api"))
 
 from src.database import session_scope
@@ -35,11 +37,18 @@ def main() -> None:
                 existing.icon_name = icon
                 existing.display_order = i
                 continue
-            db.add(ResearchCategory(
-                slug=slug, name=name, arxiv_categories=arxiv,
-                color_hex=color, icon_name=icon, display_order=i, is_active=True,
-                description=f"Research on {name}.",
-            ))
+            db.add(
+                ResearchCategory(
+                    slug=slug,
+                    name=name,
+                    arxiv_categories=arxiv,
+                    color_hex=color,
+                    icon_name=icon,
+                    display_order=i,
+                    is_active=True,
+                    description=f"Research on {name}.",
+                )
+            )
         db.commit()
         print(f"Seeded {len(CATEGORIES)} categories.")
     finally:

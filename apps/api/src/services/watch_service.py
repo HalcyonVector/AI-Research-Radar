@@ -1,4 +1,5 @@
 """Topic watch CRUD + digest service (feature: watches)."""
+
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, desc
 from sqlalchemy.orm import Session
@@ -19,13 +20,17 @@ def _serialize(w: TopicWatch) -> dict:
 
 
 def list_watches(db: Session, client_key: str) -> dict:
-    rows = db.execute(select(TopicWatch).where(TopicWatch.client_key == client_key)
-                      .order_by(desc(TopicWatch.created_at))).scalars().all()
+    rows = (
+        db.execute(select(TopicWatch).where(TopicWatch.client_key == client_key).order_by(desc(TopicWatch.created_at)))
+        .scalars()
+        .all()
+    )
     return {"data": [_serialize(w) for w in rows]}
 
 
-def create(db: Session, client_key: str, label: str, query: str | None = None,
-          category_slug: str | None = None) -> dict:
+def create(
+    db: Session, client_key: str, label: str, query: str | None = None, category_slug: str | None = None
+) -> dict:
     w = TopicWatch(client_key=client_key, label=label, query=query, category_slug=category_slug)
     db.add(w)
     db.commit()

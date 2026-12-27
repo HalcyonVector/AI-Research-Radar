@@ -10,6 +10,7 @@ Checks every summarized model + repo for:
 Prints a report and a few example offenders. With --fix it clears the flagged
 rows' ai_summary and re-enqueues them so the worker regenerates a fresh card.
 """
+
 import sys
 from sqlalchemy import select
 from src.database import session_scope
@@ -47,13 +48,13 @@ def _audit(db, Entity, id_attr, required, label, fix):
         reason = _is_thin(r.ai_summary, required)
         if reason:
             flagged.append((r, reason))
-    print(f"\n{label}: {total} summarized, {len(flagged)} flagged "
-          f"({round(100*len(flagged)/max(total,1),1)}%)")
+    print(f"\n{label}: {total} summarized, {len(flagged)} flagged ({round(100 * len(flagged) / max(total, 1), 1)}%)")
     for r, reason in flagged[:8]:
         print(f"   - {getattr(r, id_attr)}  [{reason}]")
     if fix and flagged:
         from src.workers.ai.model_summary import generate as gen_model
         from src.workers.ai.repo_summary import generate as gen_repo
+
         gen = gen_model if Entity is Model else gen_repo
         for r, _ in flagged:
             r.ai_summary = None

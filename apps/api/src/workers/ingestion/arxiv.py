@@ -1,4 +1,5 @@
 """arXiv ingestion pipeline (spec 5.2)."""
+
 import calendar
 import logging
 import time
@@ -26,8 +27,13 @@ STALE_AFTER = timedelta(days=5)
 
 
 def fetch_recent(category: str, max_results: int = MAX_RESULTS) -> list[dict]:
-    params = {"search_query": f"cat:{category}", "start": 0, "max_results": max_results,
-              "sortBy": "submittedDate", "sortOrder": "descending"}
+    params = {
+        "search_query": f"cat:{category}",
+        "start": 0,
+        "max_results": max_results,
+        "sortBy": "submittedDate",
+        "sortOrder": "descending",
+    }
     time.sleep(3)  # arXiv TOS
     # Fetched with requests rather than feedparser.parse(url): feedparser turns
     # a 429/503 or an HTML error page into an empty feed without raising, which
@@ -36,25 +42,30 @@ def fetch_recent(category: str, max_results: int = MAX_RESULTS) -> list[dict]:
     r.raise_for_status()
     feed = feedparser.parse(r.text)
     if not feed.entries:
-        raise RuntimeError(f"arXiv returned no entries for {category} (HTTP {r.status_code}, "
-                           f"{len(r.text)} bytes): {r.text[:200]!r}")
+        raise RuntimeError(
+            f"arXiv returned no entries for {category} (HTTP {r.status_code}, {len(r.text)} bytes): {r.text[:200]!r}"
+        )
     out = []
     for e in feed.entries:
         raw_id = e.get("id", "")
         arxiv_id = raw_id.split("/abs/")[-1].split("v")[0] if "/abs/" in raw_id else raw_id
-        out.append({
-            "arxiv_id": arxiv_id,
-            "title": normalize_whitespace(e.get("title", "")),
-            "abstract": normalize_whitespace(e.get("summary", "")),
-            "published": e.get("published_parsed"),
-            "updated": e.get("updated_parsed"),
-            "authors": [a.get("name") for a in e.get("authors", [])],
-            "pdf_url": next((link.get("href") for link in e.get("links", []) if link.get("type") == "application/pdf"), None),
-            "html_url": raw_id,
-            "categories": [t.get("term") for t in e.get("tags", [])],
-            "comment": e.get("arxiv_comment"),
-            "doi": e.get("arxiv_doi"),
-        })
+        out.append(
+            {
+                "arxiv_id": arxiv_id,
+                "title": normalize_whitespace(e.get("title", "")),
+                "abstract": normalize_whitespace(e.get("summary", "")),
+                "published": e.get("published_parsed"),
+                "updated": e.get("updated_parsed"),
+                "authors": [a.get("name") for a in e.get("authors", [])],
+                "pdf_url": next(
+                    (link.get("href") for link in e.get("links", []) if link.get("type") == "application/pdf"), None
+                ),
+                "html_url": raw_id,
+                "categories": [t.get("term") for t in e.get("tags", [])],
+                "comment": e.get("arxiv_comment"),
+                "doi": e.get("arxiv_doi"),
+            }
+        )
     return out
 
 
@@ -95,24 +106,31 @@ def run(self, max_results: int = MAX_RESULTS):
                     break
                 except Exception as exc:
                     if attempt == 2:
-                        print(f"::warning::arxiv.run: giving up on {category} after 3 attempts: {exc}",
-                              flush=True)
+                        print(f"::warning::arxiv.run: giving up on {category} after 3 attempts: {exc}", flush=True)
                         papers = []
                         failed.append(category)
                         break
-                    time.sleep(min(10 * 2 ** attempt, 60))
+                    time.sleep(min(10 * 2**attempt, 60))
             ids = [pd["arxiv_id"] for pd in papers if pd["arxiv_id"]]
-            existing = set(db.execute(select(Paper.arxiv_id).where(Paper.arxiv_id.in_(ids))).scalars()) if ids else set()
+            existing = (
+                set(db.execute(select(Paper.arxiv_id).where(Paper.arxiv_id.in_(ids))).scalars()) if ids else set()
+            )
             for pd in papers:
                 if not pd["arxiv_id"] or pd["arxiv_id"] in existing:
                     continue
                 existing.add(pd["arxiv_id"])  # same paper is often cross-listed in several categories
                 cat = category_for_arxiv(db, pd["categories"], pd["title"], pd["abstract"], cats=cats)
                 paper = Paper(
-                    arxiv_id=pd["arxiv_id"], title=pd["title"], abstract=pd["abstract"] or pd["title"],
-                    published_at=_parse_dt(pd["published"]), updated_at_source=_parse_dt(pd["updated"]),
-                    source="arxiv", pdf_url=pd["pdf_url"], html_url=pd["html_url"],
-                    comment=pd["comment"], doi=pd["doi"],
+                    arxiv_id=pd["arxiv_id"],
+                    title=pd["title"],
+                    abstract=pd["abstract"] or pd["title"],
+                    published_at=_parse_dt(pd["published"]),
+                    updated_at_source=_parse_dt(pd["updated"]),
+                    source="arxiv",
+                    pdf_url=pd["pdf_url"],
+                    html_url=pd["html_url"],
+                    comment=pd["comment"],
+                    doi=pd["doi"],
                     primary_category_id=cat.id if cat else None,
                 )
                 db.add(paper)
@@ -131,8 +149,9 @@ def run(self, max_results: int = MAX_RESULTS):
             raise RuntimeError(f"arXiv fetch failed for every category ({ingested} ingested)")
         newest = db.scalar(select(func.max(Paper.published_at)).where(Paper.source == "arxiv"))
         if newest is None or datetime.now(timezone.utc) - newest > STALE_AFTER:
-            raise RuntimeError(f"newest arXiv paper is from {newest}; ingest looks stale "
-                               f"(failed categories: {failed or 'none'})")
+            raise RuntimeError(
+                f"newest arXiv paper is from {newest}; ingest looks stale (failed categories: {failed or 'none'})"
+            )
         return {"ingested": ingested, "failed_categories": failed}
     finally:
         db.close()

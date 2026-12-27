@@ -1,4 +1,5 @@
 """Structured LLM prompt templates (spec 1.4.2, 1.4.5, 1.4.8.5, 1.4.8.10)."""
+
 from src.ai.vocabulary import CONCEPT_VOCABULARY
 
 SUMMARY_PROMPT = """You are a research analyst. Analyze this AI paper and return ONLY valid JSON.

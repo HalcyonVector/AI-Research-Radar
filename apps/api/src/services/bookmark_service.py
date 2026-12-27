@@ -1,4 +1,5 @@
 """Bookmark CRUD service (feature: bookmarks)."""
+
 from sqlalchemy import select, desc
 from sqlalchemy.orm import Session
 
@@ -16,8 +17,11 @@ def _serialize(b: Bookmark) -> dict:
 
 
 def list_bookmarks(db: Session, client_key: str) -> dict:
-    rows = db.execute(select(Bookmark).where(Bookmark.client_key == client_key)
-                      .order_by(desc(Bookmark.created_at))).scalars().all()
+    rows = (
+        db.execute(select(Bookmark).where(Bookmark.client_key == client_key).order_by(desc(Bookmark.created_at)))
+        .scalars()
+        .all()
+    )
     return {"data": [_serialize(b) for b in rows]}
 
 
@@ -25,7 +29,8 @@ def create(db: Session, client_key: str, entity_type: str, entity_id: str, note:
     existing = db.execute(
         select(Bookmark).where(
             Bookmark.client_key == client_key,
-            Bookmark.entity_type == entity_type, Bookmark.entity_id == entity_id,
+            Bookmark.entity_type == entity_type,
+            Bookmark.entity_id == entity_id,
         )
     ).scalar_one_or_none()
     if existing:

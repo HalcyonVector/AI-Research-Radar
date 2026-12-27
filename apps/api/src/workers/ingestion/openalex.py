@@ -13,6 +13,7 @@ Since ~Dec 2022 arXiv auto-assigns every paper a DOI of the form
 10.48550/arXiv.<id>, which OpenAlex indexes directly. Older papers usually
 lack that DOI in OpenAlex, so we fall back to a title search.
 """
+
 import time
 from datetime import datetime, timezone
 
@@ -88,9 +89,7 @@ def extract_authorships(work: dict) -> list[dict]:
 
 def get_or_create_org(db, display_name: str, country_code: str | None) -> Organization:
     norm = normalize_name(display_name)
-    org = db.execute(
-        select(Organization).where(Organization.name_normalized == norm)
-    ).scalar_one_or_none()
+    org = db.execute(select(Organization).where(Organization.name_normalized == norm)).scalar_one_or_none()
     if org:
         return org
     org = Organization(
@@ -131,15 +130,12 @@ def enrich_paper(db, paper: Paper) -> int:
     if not work:
         return 0
 
-    pa_rows = db.execute(
-        select(PaperAuthor).where(PaperAuthor.paper_id == paper.id)
-    ).scalars().all()
+    pa_rows = db.execute(select(PaperAuthor).where(PaperAuthor.paper_id == paper.id)).scalars().all()
     if not pa_rows:
         return 0
     authors_by_id = {
-        a.id: a for a in db.execute(
-            select(Author).where(Author.id.in_([pa.author_id for pa in pa_rows]))
-        ).scalars().all()
+        a.id: a
+        for a in db.execute(select(Author).where(Author.id.in_([pa.author_id for pa in pa_rows]))).scalars().all()
     }
 
     matched = 0
@@ -169,16 +165,12 @@ def _refresh_denormalized_counts(db, org_ids: set, author_ids: set) -> None:
             .limit(1)
         ).scalar_one_or_none()
         if latest:
-            db.execute(
-                Author.__table__.update().where(Author.id == author_id).values(primary_org_id=latest)
-            )
+            db.execute(Author.__table__.update().where(Author.id == author_id).values(primary_org_id=latest))
     for org_id in org_ids:
-        count = db.scalar(
-            select(func.count(func.distinct(PaperAuthor.paper_id))).where(PaperAuthor.org_id == org_id)
-        ) or 0
-        db.execute(
-            Organization.__table__.update().where(Organization.id == org_id).values(paper_count=count)
+        count = (
+            db.scalar(select(func.count(func.distinct(PaperAuthor.paper_id))).where(PaperAuthor.org_id == org_id)) or 0
         )
+        db.execute(Organization.__table__.update().where(Organization.id == org_id).values(paper_count=count))
 
 
 @celery_app.task(name="workers.ingestion.openalex.run", bind=True, max_retries=3)
@@ -188,12 +180,16 @@ def run(self, limit: int = LIMIT):
     processed, matched_total = 0, 0
     touched_orgs, touched_authors = set(), set()
     try:
-        papers = db.execute(
-            select(Paper)
-            .where(Paper.affiliations_enriched_at.is_(None))
-            .order_by(Paper.published_at.desc())
-            .limit(limit)
-        ).scalars().all()
+        papers = (
+            db.execute(
+                select(Paper)
+                .where(Paper.affiliations_enriched_at.is_(None))
+                .order_by(Paper.published_at.desc())
+                .limit(limit)
+            )
+            .scalars()
+            .all()
+        )
 
         for paper in papers:
             matched = enrich_paper(db, paper)
@@ -201,8 +197,9 @@ def run(self, limit: int = LIMIT):
             processed += 1
             if matched:
                 rows = db.execute(
-                    select(PaperAuthor.org_id, PaperAuthor.author_id)
-                    .where(PaperAuthor.paper_id == paper.id, PaperAuthor.org_id.isnot(None))
+                    select(PaperAuthor.org_id, PaperAuthor.author_id).where(
+                        PaperAuthor.paper_id == paper.id, PaperAuthor.org_id.isnot(None)
+                    )
                 ).all()
                 for org_id, author_id in rows:
                     touched_orgs.add(org_id)

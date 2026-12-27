@@ -11,6 +11,7 @@ Revision ID: 0008
 Revises: 0007
 Create Date: 2026-11-16
 """
+
 from alembic import op
 
 revision = "0008"

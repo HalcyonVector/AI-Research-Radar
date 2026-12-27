@@ -1,4 +1,5 @@
 """Refresh materialized views (spec 5.7)."""
+
 from sqlalchemy import text
 from src.celery_app import celery_app
 from src.database import session_scope

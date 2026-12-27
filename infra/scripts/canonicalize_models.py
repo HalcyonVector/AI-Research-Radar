@@ -9,6 +9,7 @@ Non-destructive: it only reads and reports. Many HF entries are re-uploads of th
 same base model in different formats (GGUF/AWQ/GPTQ/quant bits). This groups them
 by inferred base name so you can see how much of the tracked set is derivative.
 """
+
 import re
 import sys
 from collections import defaultdict
@@ -18,9 +19,29 @@ from src.models import Model
 
 # format / quantization markers that indicate a derivative upload
 DERIV_MARKERS = [
-    "gguf", "ggml", "awq", "gptq", "exl2", "mlx", "bnb", "onnx", "openvino",
-    "int4", "int8", "fp16", "fp8", "4bit", "8bit", "2bit", "3bit", "5bit", "6bit",
-    "-dpo", "-lora", "-qlora", "adapter",
+    "gguf",
+    "ggml",
+    "awq",
+    "gptq",
+    "exl2",
+    "mlx",
+    "bnb",
+    "onnx",
+    "openvino",
+    "int4",
+    "int8",
+    "fp16",
+    "fp8",
+    "4bit",
+    "8bit",
+    "2bit",
+    "3bit",
+    "5bit",
+    "6bit",
+    "-dpo",
+    "-lora",
+    "-qlora",
+    "adapter",
 ]
 QUANT_TOKEN = re.compile(r"\b(q[2-8]([_\-]?[0-9])?([_\-]?[kmsl])*)\b", re.I)
 
@@ -69,7 +90,7 @@ def main():
         return
 
     print(f"Models total:        {total}")
-    print(f"Derivative variants: {derivs}  ({round(100*derivs/max(total,1),1)}%)")
+    print(f"Derivative variants: {derivs}  ({round(100 * derivs / max(total, 1), 1)}%)")
     print(f"Distinct base names among derivatives: {len(families)}")
     print("\nTop base families by variant count:")
     for base, cnt in sorted(families.items(), key=lambda x: -x[1])[:20]:

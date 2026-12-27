@@ -1,4 +1,5 @@
 """AI summary generation (spec 5.5) — provider-agnostic (Ollama/Gemini)."""
+
 import json
 import logging
 import requests
@@ -12,8 +13,14 @@ from src.config import settings
 
 logger = logging.getLogger(__name__)
 
-REQUIRED = {"core_contribution", "key_innovation", "problem_solved",
-            "practical_applications", "limitations", "significance"}
+REQUIRED = {
+    "core_contribution",
+    "key_innovation",
+    "problem_solved",
+    "practical_applications",
+    "limitations",
+    "significance",
+}
 
 
 @celery_app.task(name="workers.ai.summary.generate", bind=True, max_retries=3)
@@ -42,10 +49,8 @@ def generate(self, paper_id: str):
             paper.ai_summary_model = model_name(settings.openai_model_heavy)
             db.commit()
             return {"ok": True}
-        except (json.JSONDecodeError, ValueError, LLMError,
-                requests.exceptions.RequestException) as e:
-            logger.warning("summary.generate: failed for paper %s, will retry next ingestion pass: %s",
-                           paper_id, e)
+        except (json.JSONDecodeError, ValueError, LLMError, requests.exceptions.RequestException) as e:
+            logger.warning("summary.generate: failed for paper %s, will retry next ingestion pass: %s", paper_id, e)
             return {"failed": True, "error": str(e)}
     finally:
         db.close()

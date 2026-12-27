@@ -1,4 +1,5 @@
 """Application configuration via Pydantic settings."""
+
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -42,8 +43,8 @@ class Settings(BaseSettings):
     # Per-lane provider routing. Blank => fall back to the legacy global AI_MODE.
     #   light lane = model/repo cards  -> set "ollama" to run locally (no rate limit)
     #   heavy lane = papers + Layer-3  -> "openai" (Groq) with optional 2nd-provider failover
-    light_provider: str = ""   # "ollama" | "openai" | "cloud"
-    heavy_provider: str = ""   # "ollama" | "openai" | "cloud"
+    light_provider: str = ""  # "ollama" | "openai" | "cloud"
+    heavy_provider: str = ""  # "ollama" | "openai" | "cloud"
 
     # Optional 2nd OpenAI-compatible provider, used as failover for the cloud lanes
     # (e.g. Cerebras or OpenRouter free tier so a Groq daily cap doesn't stall papers).

@@ -10,6 +10,7 @@ current ~120-repo plateau. GitHub's Search API has its own (stricter) rate
 limit — 30 req/min authenticated, 10 req/min unauthenticated — so pagination
 sleeps between pages accordingly.
 """
+
 import logging
 import time
 from datetime import datetime, timedelta, timezone
@@ -74,7 +75,8 @@ def search_repos(query: str, per_page=PER_PAGE, page: int = 1) -> list[dict]:
     r = requests.get(
         GH_SEARCH,
         params={"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page},
-        headers=_headers(), timeout=60,
+        headers=_headers(),
+        timeout=60,
     )
     if r.status_code == 403:
         raise RuntimeError("rate limited")
@@ -115,16 +117,29 @@ def _link_paper(db, repo: Repository, arxiv_id: str) -> bool:
         return False
     repo.linked_paper_id = repo.linked_paper_id or p.id
     repo.is_research_impl = True
-    edge = db.execute(select(KnowledgeGraphEdge).where(
-        KnowledgeGraphEdge.source_type == "repo", KnowledgeGraphEdge.source_id == repo.id,
-        KnowledgeGraphEdge.target_type == "paper", KnowledgeGraphEdge.target_id == p.id,
-        KnowledgeGraphEdge.relation == "implements")).scalar_one_or_none()
+    edge = db.execute(
+        select(KnowledgeGraphEdge).where(
+            KnowledgeGraphEdge.source_type == "repo",
+            KnowledgeGraphEdge.source_id == repo.id,
+            KnowledgeGraphEdge.target_type == "paper",
+            KnowledgeGraphEdge.target_id == p.id,
+            KnowledgeGraphEdge.relation == "implements",
+        )
+    ).scalar_one_or_none()
     if edge:
         return False
     # only increment on a genuinely new repo->paper link - run() re-scans the
     # same repos every run, so this is what keeps the counter from drifting up.
-    db.add(KnowledgeGraphEdge(source_type="repo", source_id=repo.id,
-           target_type="paper", target_id=p.id, relation="implements", source="github"))
+    db.add(
+        KnowledgeGraphEdge(
+            source_type="repo",
+            source_id=repo.id,
+            target_type="paper",
+            target_id=p.id,
+            relation="implements",
+            source="github",
+        )
+    )
     p.github_impl_count = (p.github_impl_count or 0) + 1
     return True
 
@@ -142,15 +157,20 @@ def link_from_readmes(db, limit: int = README_CHECKS_PER_RUN) -> int:
     Checks unlinked repos in random order (no per-repo marker, so later runs
     cover the rest and pick up papers ingested after a repo was first seen)."""
     linked_repo_ids = select(KnowledgeGraphEdge.source_id).where(
-        KnowledgeGraphEdge.source_type == "repo", KnowledgeGraphEdge.relation == "implements")
-    repos = db.execute(select(Repository).where(Repository.id.notin_(linked_repo_ids))
-                       .order_by(func.random()).limit(limit)).scalars().all()
+        KnowledgeGraphEdge.source_type == "repo", KnowledgeGraphEdge.relation == "implements"
+    )
+    repos = (
+        db.execute(select(Repository).where(Repository.id.notin_(linked_repo_ids)).order_by(func.random()).limit(limit))
+        .scalars()
+        .all()
+    )
     headers = {**_headers(), "Accept": "application/vnd.github.raw"}
     links = 0
     for repo in repos:
         try:
-            r = requests.get(f"https://api.github.com/repos/{repo.github_full_name}/readme",
-                             headers=headers, timeout=30)
+            r = requests.get(
+                f"https://api.github.com/repos/{repo.github_full_name}/readme", headers=headers, timeout=30
+            )
         except requests.RequestException:
             continue
         if r.status_code == 403:  # rate limited: the rest waits for the next run
@@ -191,7 +211,7 @@ def run(self):
                         logger.warning("github.run: giving up on query %r after 3 attempts: %s", query, exc)
                         repos = []
                         break
-                    time.sleep(min(5 * 2 ** attempt, 60))
+                    time.sleep(min(5 * 2**attempt, 60))
             for rd in repos:
                 if upsert_repo(db, rd):
                     upserted += 1
@@ -235,11 +255,12 @@ def crawl(self, target_per_query: int = 500, queries: list[str] | None = None):
                         break
                     except Exception as exc:
                         if attempt == 2:
-                            logger.warning("github.crawl: giving up on %r page %d after 3 attempts: %s",
-                                           query, page, exc)
+                            logger.warning(
+                                "github.crawl: giving up on %r page %d after 3 attempts: %s", query, page, exc
+                            )
                             repos = []
                             break
-                        time.sleep(min(5 * 2 ** attempt, 60))
+                        time.sleep(min(5 * 2**attempt, 60))
                 if not repos:
                     break
                 for rd in repos:

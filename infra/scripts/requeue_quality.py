@@ -9,6 +9,7 @@ Redis, then re-enqueues summaries ONLY for models that clear the quality gate
 (downloads >= SUMMARY_MIN_DOWNLOADS or likes >= SUMMARY_MIN_LIKES). Nothing is
 deleted from the database; low-traction models stay tracked, just un-summarized.
 """
+
 import redis
 from sqlalchemy import select, or_
 from src.config import settings
@@ -25,21 +26,25 @@ def main():
 
     db = session_scope()
     try:
-        ids = [str(x) for (x,) in db.execute(
-            select(Model.id).where(
-                Model.ai_summary.is_(None),
-                or_(Model.downloads_total >= SUMMARY_MIN_DOWNLOADS,
-                    Model.likes >= SUMMARY_MIN_LIKES),
-            )
-        ).all()]
+        ids = [
+            str(x)
+            for (x,) in db.execute(
+                select(Model.id).where(
+                    Model.ai_summary.is_(None),
+                    or_(Model.downloads_total >= SUMMARY_MIN_DOWNLOADS, Model.likes >= SUMMARY_MIN_LIKES),
+                )
+            ).all()
+        ]
     finally:
         db.close()
 
     from src.workers.ai.model_summary import generate as gen
+
     for mid in ids:
         gen.delay(mid)
-    print(f"re-enqueued {len(ids)} quality models "
-          f"(downloads >= {SUMMARY_MIN_DOWNLOADS} or likes >= {SUMMARY_MIN_LIKES})")
+    print(
+        f"re-enqueued {len(ids)} quality models (downloads >= {SUMMARY_MIN_DOWNLOADS} or likes >= {SUMMARY_MIN_LIKES})"
+    )
     print("Watch: docker compose logs -f worker-ai   |   progress: ..\\scripts\\progress.ps1")
 
 

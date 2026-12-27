@@ -23,11 +23,33 @@ def search(db: Session, q: str, types="papers,models,repos", limit=10) -> dict:
     if "papers" in wanted:
         results["papers"] = _search_papers(db, q, limit)
     if "models" in wanted:
-        rows = db.execute(select(Model).where(Model.name.ilike(f"%{q}%")).order_by(desc(Model.downloads_7d)).limit(limit)).scalars().all()
-        results["models"] = [{"id": str(m.id), "title": m.name, "highlight": m.hf_model_id, "score": 0.7, "type": "model"} for m in rows]
+        rows = (
+            db.execute(select(Model).where(Model.name.ilike(f"%{q}%")).order_by(desc(Model.downloads_7d)).limit(limit))
+            .scalars()
+            .all()
+        )
+        results["models"] = [
+            {"id": str(m.id), "title": m.name, "highlight": m.hf_model_id, "score": 0.7, "type": "model"} for m in rows
+        ]
     if "repos" in wanted:
-        rows = db.execute(select(Repository).where(Repository.name.ilike(f"%{q}%")).order_by(desc(Repository.stars)).limit(limit)).scalars().all()
-        results["repos"] = [{"id": str(r.id), "title": r.github_full_name, "highlight": r.description or "", "score": 0.6, "type": "repo", "ai_summary": r.ai_summary} for r in rows]
+        rows = (
+            db.execute(
+                select(Repository).where(Repository.name.ilike(f"%{q}%")).order_by(desc(Repository.stars)).limit(limit)
+            )
+            .scalars()
+            .all()
+        )
+        results["repos"] = [
+            {
+                "id": str(r.id),
+                "title": r.github_full_name,
+                "highlight": r.description or "",
+                "score": 0.6,
+                "type": "repo",
+                "ai_summary": r.ai_summary,
+            }
+            for r in rows
+        ]
 
     return {"query": q, "results": results, "latency_ms": int((time.time() - start) * 1000)}
 
@@ -53,8 +75,16 @@ def _vector_hits(db: Session, q: str, limit: int) -> list[dict]:
         "FROM papers WHERE abstract_embedding IS NOT NULL "
         "ORDER BY abstract_embedding <=> CAST(:emb AS vector) LIMIT :lim"
     )
-    return [{"id": str(r[0]), "title": r[1], "highlight": (r[2] or "")[:200], "score": round(float(r[3]), 3),
-             "type": "paper"} for r in db.execute(stmt, {"emb": str(emb), "lim": limit})]
+    return [
+        {
+            "id": str(r[0]),
+            "title": r[1],
+            "highlight": (r[2] or "")[:200],
+            "score": round(float(r[3]), 3),
+            "type": "paper",
+        }
+        for r in db.execute(stmt, {"emb": str(emb), "lim": limit})
+    ]
 
 
 def _keyword_hits(db: Session, q: str, limit: int) -> list[dict]:
@@ -65,8 +95,16 @@ def _keyword_hits(db: Session, q: str, limit: int) -> list[dict]:
         "WHERE to_tsvector('english', title || ' ' || abstract) @@ query "
         "ORDER BY rank DESC, composite_score DESC LIMIT :lim"
     )
-    return [{"id": str(r[0]), "title": r[1], "highlight": (r[2] or "")[:200], "score": round(float(r[3]), 3),
-             "type": "paper"} for r in db.execute(stmt, {"q": q, "lim": limit})]
+    return [
+        {
+            "id": str(r[0]),
+            "title": r[1],
+            "highlight": (r[2] or "")[:200],
+            "score": round(float(r[3]), 3),
+            "type": "paper",
+        }
+        for r in db.execute(stmt, {"q": q, "lim": limit})
+    ]
 
 
 def _search_papers(db: Session, q: str, limit: int) -> list[dict]:

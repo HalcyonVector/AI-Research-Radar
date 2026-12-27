@@ -1,4 +1,5 @@
 """Scoring formulas (spec 3.3 + Layer 3 1.4.8.3/1.4.8.8). Pure functions, unit-tested."""
+
 import math
 
 
@@ -41,23 +42,39 @@ def composite_score(impact: float, momentum: float, innovation: float) -> float:
     return round(impact * 0.40 + momentum * 0.35 + innovation * 0.25, 2)
 
 
-def emerging_breakthrough_score(citation_count: int, impl_growth: float, discussion_growth: float,
-                                related_work_growth: float, hf_growth: float) -> float:
+def emerging_breakthrough_score(
+    citation_count: int, impl_growth: float, discussion_growth: float, related_work_growth: float, hf_growth: float
+) -> float:
     """Spec 1.4.8.3. Growth inputs are already normalized 0-1."""
     if citation_count > 150:
         return 0.0
     low_citation_bonus = 1.0 - min(citation_count / 150, 1.0)
-    raw = (impl_growth * 30 + discussion_growth * 25 + related_work_growth * 25 + hf_growth * 20)
-    raw *= (0.5 + 0.5 * low_citation_bonus)
+    raw = impl_growth * 30 + discussion_growth * 25 + related_work_growth * 25 + hf_growth * 20
+    raw *= 0.5 + 0.5 * low_citation_bonus
     return round(min(raw, 100.0), 2)
 
 
-def influence_score(citation_velocity: float, impl_count: float, hf_model_count: float,
-                    discussion: float, derivative_papers: float, cross_domain: float) -> float:
+def influence_score(
+    citation_velocity: float,
+    impl_count: float,
+    hf_model_count: float,
+    discussion: float,
+    derivative_papers: float,
+    cross_domain: float,
+) -> float:
     """Spec 1.4.8.8. All inputs already normalized 0-1."""
-    return round(min(
-        citation_velocity * 25 + impl_count * 20 + hf_model_count * 15
-        + discussion * 15 + derivative_papers * 15 + cross_domain * 10, 100.0), 2)
+    return round(
+        min(
+            citation_velocity * 25
+            + impl_count * 20
+            + hf_model_count * 15
+            + discussion * 15
+            + derivative_papers * 15
+            + cross_domain * 10,
+            100.0,
+        ),
+        2,
+    )
 
 
 def growth_score(papers_this_week: float, papers_last_week: float) -> float:

@@ -10,6 +10,7 @@ Revision ID: 0005
 Revises: 0004
 Create Date: 2026-07-07
 """
+
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy import inspect
@@ -39,8 +40,7 @@ def upgrade() -> None:
     if not _has_column("paper_authors", "org_id"):
         op.add_column(
             "paper_authors",
-            sa.Column("org_id", postgresql.UUID(as_uuid=True),
-                      sa.ForeignKey("organizations.id"), nullable=True),
+            sa.Column("org_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("organizations.id"), nullable=True),
         )
     if not _has_column("paper_authors", "org_raw"):
         op.add_column("paper_authors", sa.Column("org_raw", sa.Text(), nullable=True))

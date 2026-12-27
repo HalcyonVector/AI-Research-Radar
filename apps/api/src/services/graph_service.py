@@ -1,4 +1,5 @@
 """Knowledge graph traversal (spec 1.4.7, 4.2)."""
+
 from sqlalchemy import select, or_, and_
 from sqlalchemy.orm import Session
 from src.models import KnowledgeGraphEdge, Paper, Author, Organization, Model, Repository, ResearchCategory
@@ -79,21 +80,34 @@ def traverse(db: Session, center_type: str, center_id: str, depth=2, edge_types=
                 seen_nodes[node["id"]] = node
             if d >= depth:
                 continue
-            stmt = select(KnowledgeGraphEdge).where(
-                or_(
-                    and_(KnowledgeGraphEdge.source_type == ntype, KnowledgeGraphEdge.source_id == nid),
-                    and_(KnowledgeGraphEdge.target_type == ntype, KnowledgeGraphEdge.target_id == nid),
+            stmt = (
+                select(KnowledgeGraphEdge)
+                .where(
+                    or_(
+                        and_(KnowledgeGraphEdge.source_type == ntype, KnowledgeGraphEdge.source_id == nid),
+                        and_(KnowledgeGraphEdge.target_type == ntype, KnowledgeGraphEdge.target_id == nid),
+                    )
                 )
-            ).where(KnowledgeGraphEdge.relation.notin_(CHAIN_RELATIONS)).limit(60)
+                .where(KnowledgeGraphEdge.relation.notin_(CHAIN_RELATIONS))
+                .limit(60)
+            )
             if edge_types:
                 stmt = stmt.where(KnowledgeGraphEdge.relation.in_(edge_types))
             for e in db.execute(stmt).scalars().all():
-                edges.append({"source": str(e.source_id), "target": str(e.target_id),
-                              "relation": e.relation, "weight": e.weight})
-                other = (e.target_type, str(e.target_id)) if str(e.source_id) == nid else (e.source_type, str(e.source_id))
+                edges.append(
+                    {"source": str(e.source_id), "target": str(e.target_id), "relation": e.relation, "weight": e.weight}
+                )
+                other = (
+                    (e.target_type, str(e.target_id)) if str(e.source_id) == nid else (e.source_type, str(e.source_id))
+                )
                 next_frontier.append(other)
         frontier = next_frontier
         d += 1
 
-    return {"nodes": list(seen_nodes.values()), "edges": edges,
-            "center_id": str(center_id), "node_count": len(seen_nodes), "edge_count": len(edges)}
+    return {
+        "nodes": list(seen_nodes.values()),
+        "edges": edges,
+        "center_id": str(center_id),
+        "node_count": len(seen_nodes),
+        "edge_count": len(edges),
+    }

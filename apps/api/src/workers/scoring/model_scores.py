@@ -1,4 +1,5 @@
 """Model popularity/growth scoring (spec 1.4.4)."""
+
 import math
 from datetime import timedelta
 from sqlalchemy import func, select, update
@@ -34,8 +35,18 @@ def run(limit: int | None = None, batch: int = 5000):
     try:
         last_id = None
         while True:
-            q = select(Model.id, Model.downloads_total, Model.downloads_7d, Model.downloads_30d,
-                       Model.growth_score, Model.popularity_score).order_by(Model.id).limit(batch)
+            q = (
+                select(
+                    Model.id,
+                    Model.downloads_total,
+                    Model.downloads_7d,
+                    Model.downloads_30d,
+                    Model.growth_score,
+                    Model.popularity_score,
+                )
+                .order_by(Model.id)
+                .limit(batch)
+            )
             if last_id is not None:
                 q = q.where(Model.id > last_id)
             rows = db.execute(q).all()
@@ -43,15 +54,23 @@ def run(limit: int | None = None, batch: int = 5000):
                 break
             last_id = rows[-1].id
 
-            rn = func.row_number().over(partition_by=ModelDownloadHistory.model_id,
-                                        order_by=ModelDownloadHistory.recorded_at.desc()).label("rn")
-            ranked = (select(ModelDownloadHistory.id, rn)
-                      .where(ModelDownloadHistory.model_id.in_([r.id for r in rows])).subquery())
+            rn = (
+                func.row_number()
+                .over(partition_by=ModelDownloadHistory.model_id, order_by=ModelDownloadHistory.recorded_at.desc())
+                .label("rn")
+            )
+            ranked = (
+                select(ModelDownloadHistory.id, rn)
+                .where(ModelDownloadHistory.model_id.in_([r.id for r in rows]))
+                .subquery()
+            )
             hist_by_model: dict = {}
-            for h in db.execute(select(ModelDownloadHistory).join(ranked, ranked.c.id == ModelDownloadHistory.id)
-                                .where(ranked.c.rn <= 31)
-                                .order_by(ModelDownloadHistory.model_id, ModelDownloadHistory.recorded_at.desc())
-                                ).scalars():
+            for h in db.execute(
+                select(ModelDownloadHistory)
+                .join(ranked, ranked.c.id == ModelDownloadHistory.id)
+                .where(ranked.c.rn <= 31)
+                .order_by(ModelDownloadHistory.model_id, ModelDownloadHistory.recorded_at.desc())
+            ).scalars():
                 hist_by_model.setdefault(h.model_id, []).append(h)
 
             changes = []

@@ -1,4 +1,5 @@
 """Research Storytelling narratives (spec 1.4.8.10)."""
+
 import logging
 import re
 from datetime import date, timedelta, datetime, timezone
@@ -49,27 +50,47 @@ def generate_research_narrative(self, scope: str = "global", scope_ref: str | No
             return {"skipped": "no papers"}
         papers_ctx = "; ".join(f"[[paper:{p.id}]] {p.title[:60]}" for p in shift_papers)
         try:
-            res = complete_json(NARRATIVE_PROMPT.format(
-                scope=scope, scope_ref=scope_ref or "", period_start=period_start, period_end=period_end,
-                shift_papers=papers_ctx, category_deltas="see radar", transitions="see evolution"),
-                model=settings.openai_model_heavy)
+            res = complete_json(
+                NARRATIVE_PROMPT.format(
+                    scope=scope,
+                    scope_ref=scope_ref or "",
+                    period_start=period_start,
+                    period_end=period_end,
+                    shift_papers=papers_ctx,
+                    category_deltas="see radar",
+                    transitions="see evolution",
+                ),
+                model=settings.openai_model_heavy,
+            )
             text = res.get("narrative_text", "")
         except Exception:
-            logger.exception("narrative generation failed for scope=%s scope_ref=%s - using fallback text",
-                             scope, scope_ref)
+            logger.exception(
+                "narrative generation failed for scope=%s scope_ref=%s - using fallback text", scope, scope_ref
+            )
             span_days = (period_end - period_start).days
             span = f"{span_days} days" if span_days < 60 else f"{round(span_days / 30)} months"
-            text = (f"Over the last {span}, activity concentrated around "
-                    f"[[paper:{shift_papers[0].id}]] and related work, with rising implementations and momentum.")
+            text = (
+                f"Over the last {span}, activity concentrated around "
+                f"[[paper:{shift_papers[0].id}]] and related work, with rising implementations and momentum."
+            )
         valid_ids = {str(p.id) for p in shift_papers}
         referenced = [rid for rid in UUID_RE.findall(text) if rid in valid_ids]
         # drop references that don't resolve
         for rid in UUID_RE.findall(text):
             if rid not in valid_ids:
                 text = text.replace(f"[[paper:{rid}]]", "")
-        db.add(ResearchNarrative(scope=scope, scope_ref=scope_ref, period_start=period_start, period_end=period_end,
-               narrative_text=text.strip(), referenced_entities=[__import__("uuid").UUID(r) for r in referenced] or [shift_papers[0].id],
-               generated_at=datetime.now(timezone.utc), model_used=model_name(settings.openai_model_heavy)))
+        db.add(
+            ResearchNarrative(
+                scope=scope,
+                scope_ref=scope_ref,
+                period_start=period_start,
+                period_end=period_end,
+                narrative_text=text.strip(),
+                referenced_entities=[__import__("uuid").UUID(r) for r in referenced] or [shift_papers[0].id],
+                generated_at=datetime.now(timezone.utc),
+                model_used=model_name(settings.openai_model_heavy),
+            )
+        )
         db.commit()
         return {"ok": True, "scope": scope, "scope_ref": scope_ref}
     finally:

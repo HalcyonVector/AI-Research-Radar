@@ -22,6 +22,7 @@ large corpus (arXiv's TOS requires a 3s delay between each 100-paper batch).
 Safe to re-run / re-trigger if it times out client-side — already-correct
 papers are left untouched either way.
 """
+
 import time
 import logging
 import feedparser
@@ -99,9 +100,13 @@ def run() -> dict:
                     continue
 
                 p.primary_category_id = new_cat.id
-                old_rows = db.execute(
-                    select(PaperCategory).where(PaperCategory.paper_id == p.id, PaperCategory.is_primary.is_(True))
-                ).scalars().all()
+                old_rows = (
+                    db.execute(
+                        select(PaperCategory).where(PaperCategory.paper_id == p.id, PaperCategory.is_primary.is_(True))
+                    )
+                    .scalars()
+                    .all()
+                )
                 for row in old_rows:
                     db.delete(row)
                 db.add(PaperCategory(paper_id=p.id, category_id=new_cat.id, is_primary=True, source="backfill"))
@@ -109,8 +114,7 @@ def run() -> dict:
 
             db.commit()
             db.expunge_all()
-            logger.info("backfill_categories: %d/%d checked, %d recategorized so far",
-                       checked, total, changed)
+            logger.info("backfill_categories: %d/%d checked, %d recategorized so far", checked, total, changed)
 
         result = {"checked": checked, "recategorized": changed, "failed_batches": failed_batches}
         logger.info("backfill_categories: done - %s", result)

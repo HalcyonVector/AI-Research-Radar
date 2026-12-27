@@ -3,6 +3,7 @@
 Requests presenting a valid X-API-Key header get an elevated rate tier and are
 bucketed by the key prefix. The API stays publicly readable without a key.
 """
+
 import time
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -21,6 +22,7 @@ def _api_key_identity(request: Request) -> tuple[str, int] | None:
     try:
         from src.database import session_scope
         from src.services import apikey_service
+
         db = session_scope()
         try:
             if apikey_service.verify(db, presented):
@@ -60,7 +62,12 @@ async def rate_limit_middleware(request: Request, call_next):
     if over:
         return JSONResponse(
             status_code=429,
-            content={"type": "https://radar.ai/errors/rate-limit", "title": "Too Many Requests",
-                     "status": 429, "detail": "Rate limit exceeded", "instance": path},
+            content={
+                "type": "https://radar.ai/errors/rate-limit",
+                "title": "Too Many Requests",
+                "status": 429,
+                "detail": "Rate limit exceeded",
+                "instance": path,
+            },
         )
     return await call_next(request)

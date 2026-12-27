@@ -8,6 +8,7 @@ ingest (or a model/rate-limit failure) existing rows can be left without a
 summary. This backfills them. Safe to run repeatedly — the summary task skips
 papers that already have ai_summary.
 """
+
 from sqlalchemy import select
 
 from src.database import session_scope
@@ -40,6 +41,7 @@ def main() -> None:
     # models in the shared ai.summaries FIFO queue (repos would otherwise sit at 0
     # until every model finished).
     from itertools import zip_longest
+
     for mid, rid in zip_longest(missing_model_summary, missing_repo_summary):
         if rid is not None:
             gen_repo_sum.delay(rid)

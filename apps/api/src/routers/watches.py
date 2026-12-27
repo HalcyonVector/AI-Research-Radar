@@ -1,4 +1,5 @@
 """Topic watch endpoints (feature: watches)."""
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -27,14 +28,12 @@ def unread_counts(db: Session = Depends(get_db), client_key: str = Depends(get_c
 
 
 @router.post("")
-def create_watch(body: WatchCreate, db: Session = Depends(get_db),
-                 client_key: str = Depends(get_client_key)):
+def create_watch(body: WatchCreate, db: Session = Depends(get_db), client_key: str = Depends(get_client_key)):
     return watch_service.create(db, client_key, body.label, body.query, body.category_slug)
 
 
 @router.delete("/{watch_id}")
-def delete_watch(watch_id: str, db: Session = Depends(get_db),
-                 client_key: str = Depends(get_client_key)):
+def delete_watch(watch_id: str, db: Session = Depends(get_db), client_key: str = Depends(get_client_key)):
     if not watch_service.delete(db, client_key, watch_id):
         raise HTTPException(404, "Watch not found")
     return {"status": "deleted", "id": watch_id}

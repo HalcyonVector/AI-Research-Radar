@@ -14,6 +14,7 @@ Fails open on Redis errors (matches src.middleware.rate_limit) - a transient
 Redis outage shouldn't block ingestion outright, since Redis is only being
 used here as a best-effort guard, not a correctness requirement.
 """
+
 import logging
 import uuid
 from contextlib import contextmanager

@@ -16,6 +16,7 @@ Budget per 30-day month at the defaults below (4 runs/day):
               model/repo cards/day
 SUMMARY_SPACING_S keeps each lane under the free ~8K tokens/minute cap.
 """
+
 import logging
 import time
 
@@ -33,11 +34,11 @@ logger = logging.getLogger(__name__)
 
 EMBED_PER_RUN = 200
 EMBED_BATCH = 50
-EMBED_SPACING_S = 20     # keeps a 50-abstract batch well under the free tokens-per-minute cap
+EMBED_SPACING_S = 20  # keeps a 50-abstract batch well under the free tokens-per-minute cap
 PAPER_SUMMARIES_PER_RUN = 15
 MODEL_SUMMARIES_PER_RUN = 25
 REPO_SUMMARIES_PER_RUN = 15
-SUMMARY_SPACING_S = 15   # ~4 calls/min x ~1.5K tokens, under the free ~8K TPM cap
+SUMMARY_SPACING_S = 15  # ~4 calls/min x ~1.5K tokens, under the free ~8K TPM cap
 # The workflow kills a job at 25 min; stop starting new summaries well before
 # that so a slow provider ends the run cleanly instead of failing it.
 RUN_DEADLINE_S = 18 * 60
@@ -48,14 +49,19 @@ def _embed_missing(db) -> int:
     # Retention clears embeddings once a paper is past EMBED_KEEP, so only
     # embed papers inside that window, or it would put them straight back.
     cutoff = datetime.now(timezone.utc) - timedelta(days=EMBED_KEEP_DAYS)
-    papers = db.execute(
-        select(Paper).where(Paper.abstract_embedding.is_(None),
-                            or_(Paper.published_at >= cutoff, Paper.ingested_at >= cutoff))
-        .order_by(Paper.published_at.desc()).limit(EMBED_PER_RUN)
-    ).scalars().all()
+    papers = (
+        db.execute(
+            select(Paper)
+            .where(Paper.abstract_embedding.is_(None), or_(Paper.published_at >= cutoff, Paper.ingested_at >= cutoff))
+            .order_by(Paper.published_at.desc())
+            .limit(EMBED_PER_RUN)
+        )
+        .scalars()
+        .all()
+    )
     done = 0
     for i in range(0, len(papers), EMBED_BATCH):
-        batch = papers[i:i + EMBED_BATCH]
+        batch = papers[i : i + EMBED_BATCH]
         if i:
             time.sleep(EMBED_SPACING_S)
         try:
@@ -74,8 +80,11 @@ def _summarize(label, generate, ids) -> int:
     done = failed_in_a_row = 0
     for i, rid in enumerate(ids):
         if time.monotonic() - _started > RUN_DEADLINE_S:
-            print(f"::warning::backfill: out of time, leaving the remaining {label} summaries "
-                  f"for the next run ({done} done)", flush=True)
+            print(
+                f"::warning::backfill: out of time, leaving the remaining {label} summaries "
+                f"for the next run ({done} done)",
+                flush=True,
+            )
             break
         if i:
             time.sleep(SUMMARY_SPACING_S)
@@ -87,39 +96,64 @@ def _summarize(label, generate, ids) -> int:
             if failed_in_a_row >= 2:  # quota/model/key problem, not a bad row: don't burn the run on it
                 # print, not logger: these must show in the Actions log, where a
                 # rate-limited run used to look like 25 silent minutes.
-                print(f"::warning::backfill: 2 {label} summaries failed in a row, "
-                      f"stopping them for this run ({done} done)", flush=True)
+                print(
+                    f"::warning::backfill: 2 {label} summaries failed in a row, "
+                    f"stopping them for this run ({done} done)",
+                    flush=True,
+                )
                 break
     return done
 
 
 def _summarize_papers(db) -> int:
     from src.workers.ai.summary import generate
-    ids = db.execute(
-        select(Paper.id).where(Paper.ai_summary.is_(None))
-        .order_by(Paper.composite_score.desc(), Paper.published_at.desc()).limit(PAPER_SUMMARIES_PER_RUN)
-    ).scalars().all()
+
+    ids = (
+        db.execute(
+            select(Paper.id)
+            .where(Paper.ai_summary.is_(None))
+            .order_by(Paper.composite_score.desc(), Paper.published_at.desc())
+            .limit(PAPER_SUMMARIES_PER_RUN)
+        )
+        .scalars()
+        .all()
+    )
     return _summarize("paper", generate, ids)
 
 
 def _summarize_models(db) -> int:
     from src.workers.ai.model_summary import generate
     from src.workers.ingestion.huggingface import SUMMARY_MIN_DOWNLOADS, SUMMARY_MIN_LIKES
-    ids = db.execute(
-        select(Model.id).where(
-            Model.ai_summary.is_(None),
-            or_(Model.downloads_total >= SUMMARY_MIN_DOWNLOADS, Model.likes >= SUMMARY_MIN_LIKES))
-        .order_by(Model.downloads_total.desc()).limit(MODEL_SUMMARIES_PER_RUN)
-    ).scalars().all()
+
+    ids = (
+        db.execute(
+            select(Model.id)
+            .where(
+                Model.ai_summary.is_(None),
+                or_(Model.downloads_total >= SUMMARY_MIN_DOWNLOADS, Model.likes >= SUMMARY_MIN_LIKES),
+            )
+            .order_by(Model.downloads_total.desc())
+            .limit(MODEL_SUMMARIES_PER_RUN)
+        )
+        .scalars()
+        .all()
+    )
     return _summarize("model", generate, ids)
 
 
 def _summarize_repos(db) -> int:
     from src.workers.ai.repo_summary import generate
-    ids = db.execute(
-        select(Repository.id).where(Repository.ai_summary.is_(None))
-        .order_by(Repository.stars.desc()).limit(REPO_SUMMARIES_PER_RUN)
-    ).scalars().all()
+
+    ids = (
+        db.execute(
+            select(Repository.id)
+            .where(Repository.ai_summary.is_(None))
+            .order_by(Repository.stars.desc())
+            .limit(REPO_SUMMARIES_PER_RUN)
+        )
+        .scalars()
+        .all()
+    )
     return _summarize("repo", generate, ids)
 
 
@@ -129,10 +163,12 @@ def run():
     _started = time.monotonic()
     db = session_scope()
     try:
-        out = {"embedded": _embed_missing(db),
-               "papers_summarized": _summarize_papers(db),
-               "models_summarized": _summarize_models(db),
-               "repos_summarized": _summarize_repos(db)}
+        out = {
+            "embedded": _embed_missing(db),
+            "papers_summarized": _summarize_papers(db),
+            "models_summarized": _summarize_models(db),
+            "repos_summarized": _summarize_repos(db),
+        }
         logger.info("backfill: %s", out)
         return out
     finally:

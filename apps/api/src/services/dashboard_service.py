@@ -23,20 +23,31 @@ def dashboard(db: Session) -> dict:
     # Last 30 days: all-time ranking was mostly months-old papers, and global
     # citation counts from Semantic Scholar push old papers up further.
     month_ago = datetime.now(timezone.utc) - timedelta(days=30)
-    trending = db.execute(select(Paper).options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
-                          .where(Paper.published_at >= month_ago)
-                          .order_by(desc(Paper.composite_score)).limit(10)).scalars().all()
+    trending = (
+        db.execute(
+            select(Paper)
+            .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
+            .where(Paper.published_at >= month_ago)
+            .order_by(desc(Paper.composite_score))
+            .limit(10)
+        )
+        .scalars()
+        .all()
+    )
     breakout = breakout_models(db, 6)
     emerging = list_trends(db)["data"][:5]
 
     giants = db.execute(
-        select(PaperIntelligenceScores, Paper).join(Paper, Paper.id == PaperIntelligenceScores.paper_id)
+        select(PaperIntelligenceScores, Paper)
+        .join(Paper, Paper.id == PaperIntelligenceScores.paper_id)
         .where(PaperIntelligenceScores.emerging_breakthrough_score > 0)
-        .order_by(desc(PaperIntelligenceScores.emerging_breakthrough_score)).limit(5)
+        .order_by(desc(PaperIntelligenceScores.emerging_breakthrough_score))
+        .limit(5)
     ).all()
 
-    latest = db.execute(select(WeeklyReport).where(WeeklyReport.is_published.is_(True))
-                        .order_by(desc(WeeklyReport.week_start)).limit(1)).scalar_one_or_none()
+    latest = db.execute(
+        select(WeeklyReport).where(WeeklyReport.is_published.is_(True)).order_by(desc(WeeklyReport.week_start)).limit(1)
+    ).scalar_one_or_none()
 
     # heatmap: papers per category over last 8 weeks. Skip weeks that fall entirely
     # before the earliest paper we've ever ingested — otherwise a young dataset
@@ -51,8 +62,11 @@ def dashboard(db: Session) -> dict:
     day = func.date(Paper.published_at)
     per_day = db.execute(
         select(Paper.primary_category_id, day, func.count())
-        .where(Paper.primary_category_id.in_([c.id for c in cats]),
-               Paper.published_at >= window_start, Paper.published_at < today)
+        .where(
+            Paper.primary_category_id.in_([c.id for c in cats]),
+            Paper.published_at >= window_start,
+            Paper.published_at < today,
+        )
         .group_by(Paper.primary_category_id, day)
     ).all()
     counts: dict = {}
@@ -75,18 +89,20 @@ def dashboard(db: Session) -> dict:
         "repos": db.scalar(select(func.count()).select_from(Repository).where(Repository.ingested_at >= week_ago)) or 0,
         # Replaces an all-time count of breakthrough_score > 0, which covered
         # nearly every paper and so said nothing.
-        "summarized": db.scalar(select(func.count()).select_from(Paper)
-                                .where(Paper.ai_summary_generated_at >= week_ago)) or 0,
+        "summarized": db.scalar(
+            select(func.count()).select_from(Paper).where(Paper.ai_summary_generated_at >= week_ago)
+        )
+        or 0,
     }
-    recent_models = db.execute(
-        select(Model).where(Model.ai_summary.isnot(None))
-        .order_by(desc(Model.ingested_at)).limit(5)
-    ).scalars().all()
+    recent_models = (
+        db.execute(select(Model).where(Model.ai_summary.isnot(None)).order_by(desc(Model.ingested_at)).limit(5))
+        .scalars()
+        .all()
+    )
 
     # Freshness: when each source last delivered data, so a silently broken
     # ingest shows on the page instead of going unnoticed for days.
-    paper_ingested, newest_paper = db.execute(
-        select(func.max(Paper.ingested_at), func.max(Paper.published_at))).one()
+    paper_ingested, newest_paper = db.execute(select(func.max(Paper.ingested_at), func.max(Paper.published_at))).one()
     freshness = {
         "papers_ingested_at": _iso(paper_ingested),
         "newest_paper_published_at": _iso(newest_paper),
@@ -104,15 +120,28 @@ def dashboard(db: Session) -> dict:
         "breakout_models": [S.model_item(m) for m in breakout],
         "stats": stats,
         "recently_added_models": [S.model_item(m) for m in recent_models],
-        "sleeping_giants": [{
-            "paper": {"id": str(p.id), "arxiv_id": p.arxiv_id, "title": p.title, "citation_count": p.citation_count},
-            "emerging_breakthrough_score": s.emerging_breakthrough_score,
-            "breakthrough_driver": s.breakthrough_driver, "ai_rationale": s.ai_rationale,
-        } for s, p in giants],
+        "sleeping_giants": [
+            {
+                "paper": {
+                    "id": str(p.id),
+                    "arxiv_id": p.arxiv_id,
+                    "title": p.title,
+                    "citation_count": p.citation_count,
+                },
+                "emerging_breakthrough_score": s.emerging_breakthrough_score,
+                "breakthrough_driver": s.breakthrough_driver,
+                "ai_rationale": s.ai_rationale,
+            }
+            for s, p in giants
+        ],
         "latest_briefing_preview": (
-            {"week_start": latest.week_start.isoformat(), "title": _briefing_title(latest),
-             "excerpt": (latest.briefing_md or "")[:400]}
-            if latest else None
+            {
+                "week_start": latest.week_start.isoformat(),
+                "title": _briefing_title(latest),
+                "excerpt": (latest.briefing_md or "")[:400],
+            }
+            if latest
+            else None
         ),
         "heatmap_data": heatmap,
     }
@@ -123,18 +152,29 @@ def whats_new(db: Session, days: int = 1) -> dict:
     papers, models, and repos. Powers a 'what's new since your last visit' view."""
     since = datetime.now(timezone.utc) - timedelta(days=days)
 
-    papers = db.execute(
-        select(Paper).options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
-        .where(Paper.created_at >= since).order_by(desc(Paper.created_at)).limit(20)
-    ).scalars().all()
-    models = db.execute(
-        select(Model).where(Model.ingested_at >= since)
-        .order_by(desc(Model.ingested_at)).limit(20)
-    ).scalars().all()
-    repos = db.execute(
-        select(Repository).where(Repository.ingested_at >= since)
-        .order_by(desc(Repository.ingested_at)).limit(20)
-    ).scalars().all()
+    papers = (
+        db.execute(
+            select(Paper)
+            .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
+            .where(Paper.created_at >= since)
+            .order_by(desc(Paper.created_at))
+            .limit(20)
+        )
+        .scalars()
+        .all()
+    )
+    models = (
+        db.execute(select(Model).where(Model.ingested_at >= since).order_by(desc(Model.ingested_at)).limit(20))
+        .scalars()
+        .all()
+    )
+    repos = (
+        db.execute(
+            select(Repository).where(Repository.ingested_at >= since).order_by(desc(Repository.ingested_at)).limit(20)
+        )
+        .scalars()
+        .all()
+    )
 
     def _count(model, col):
         return db.scalar(select(func.count()).select_from(model).where(col >= since)) or 0
@@ -149,9 +189,15 @@ def whats_new(db: Session, days: int = 1) -> dict:
         },
         "papers": [S.paper_list_item(p) for p in papers],
         "models": [S.model_item(m) for m in models],
-        "repos": [{
-            "id": str(r.id), "github_full_name": r.github_full_name, "name": r.name,
-            "stars": r.stars, "primary_language": r.primary_language,
-            "has_ai_summary": r.ai_summary is not None,
-        } for r in repos],
+        "repos": [
+            {
+                "id": str(r.id),
+                "github_full_name": r.github_full_name,
+                "name": r.name,
+                "stars": r.stars,
+                "primary_language": r.primary_language,
+                "has_ai_summary": r.ai_summary is not None,
+            }
+            for r in repos
+        ],
     }

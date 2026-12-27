@@ -1,4 +1,5 @@
 """Embedding provider. Local sentence-transformers (default, free) or Gemini/OpenAI."""
+
 from src.config import settings
 
 _local_model = None
@@ -8,6 +9,7 @@ def _get_local():
     global _local_model
     if _local_model is None:
         from sentence_transformers import SentenceTransformer
+
         _local_model = SentenceTransformer(settings.embedding_model_local)
     return _local_model
 
@@ -41,17 +43,21 @@ def _embed_gemini(texts: list[str]) -> list[list[float]]:
     truncated vectors aren't unit-length, so they're re-normalized here."""
     import math
     from src.ai.llm import _post_with_retry
+
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{GEMINI_EMBED_MODEL}:batchEmbedContents?key={settings.gemini_api_key}"
     )
     out = []
     for i in range(0, len(texts), GEMINI_BATCH):
-        reqs = [{
-            "model": f"models/{GEMINI_EMBED_MODEL}",
-            "content": {"parts": [{"text": t[:8000]}]},
-            "outputDimensionality": settings.embedding_dim,
-        } for t in texts[i:i + GEMINI_BATCH]]
+        reqs = [
+            {
+                "model": f"models/{GEMINI_EMBED_MODEL}",
+                "content": {"parts": [{"text": t[:8000]}]},
+                "outputDimensionality": settings.embedding_dim,
+            }
+            for t in texts[i : i + GEMINI_BATCH]
+        ]
         r = _post_with_retry(url, json={"requests": reqs}, timeout=120, max_retries=3)
         for e in r.json()["embeddings"]:
             v = e["values"]

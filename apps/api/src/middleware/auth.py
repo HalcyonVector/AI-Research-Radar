@@ -1,4 +1,5 @@
 """Bearer-token auth for internal/admin endpoints (spec 4.3)."""
+
 from fastapi import Header, HTTPException, status
 from src.config import settings
 

@@ -4,6 +4,7 @@ Discovers Hacker News (via Algolia) and Reddit discussions for recent papers and
 records them as SocialMention rows. Keeps the denormalised
 `papers.social_mentions` counter fresh. Best-effort with graceful error handling.
 """
+
 import time
 from datetime import datetime, timezone
 import requests
@@ -30,8 +31,7 @@ def _hn_search(query: str) -> list[dict]:
 
 
 def _reddit_search(query: str) -> list[dict]:
-    r = requests.get(REDDIT_URL, params={"q": query, "limit": 10},
-                     headers={"User-Agent": REDDIT_UA}, timeout=45)
+    r = requests.get(REDDIT_URL, params={"q": query, "limit": 10}, headers={"User-Agent": REDDIT_UA}, timeout=45)
     r.raise_for_status()
     children = r.json().get("data", {}).get("children", [])
     return [c.get("data", {}) for c in children]
@@ -40,13 +40,16 @@ def _reddit_search(query: str) -> list[dict]:
 def _has_mention(db, paper_id, platform: str, external_id: str | None) -> bool:
     if not external_id:
         return False
-    return db.execute(
-        select(SocialMention).where(
-            SocialMention.paper_id == paper_id,
-            SocialMention.platform == platform,
-            SocialMention.external_id == external_id,
-        )
-    ).scalar_one_or_none() is not None
+    return (
+        db.execute(
+            select(SocialMention).where(
+                SocialMention.paper_id == paper_id,
+                SocialMention.platform == platform,
+                SocialMention.external_id == external_id,
+            )
+        ).scalar_one_or_none()
+        is not None
+    )
 
 
 @celery_app.task(name="workers.ingestion.social.run", bind=True, max_retries=3)
@@ -54,11 +57,7 @@ def run(self, limit: int = LIMIT):
     processed, inserted = 0, 0
     db = session_scope()
     try:
-        papers = db.execute(
-            select(Paper)
-            .order_by(desc(Paper.published_at))
-            .limit(limit)
-        ).scalars().all()
+        papers = db.execute(select(Paper).order_by(desc(Paper.published_at)).limit(limit)).scalars().all()
 
         for paper in papers:
             # --- Hacker News (Algolia) ---
@@ -81,16 +80,18 @@ def run(self, limit: int = LIMIT):
                         mentioned_at = datetime.fromisoformat(created.replace("Z", "+00:00"))
                     except Exception:
                         mentioned_at = None
-                db.add(SocialMention(
-                    paper_id=paper.id,
-                    platform="hn",
-                    external_id=ext_id,
-                    url=f"https://news.ycombinator.com/item?id={ext_id}" if ext_id else h.get("url"),
-                    title=h.get("title"),
-                    score=h.get("points") or 0,
-                    comment_count=h.get("num_comments") or 0,
-                    mentioned_at=mentioned_at,
-                ))
+                db.add(
+                    SocialMention(
+                        paper_id=paper.id,
+                        platform="hn",
+                        external_id=ext_id,
+                        url=f"https://news.ycombinator.com/item?id={ext_id}" if ext_id else h.get("url"),
+                        title=h.get("title"),
+                        score=h.get("points") or 0,
+                        comment_count=h.get("num_comments") or 0,
+                        mentioned_at=mentioned_at,
+                    )
+                )
                 inserted += 1
             time.sleep(SLEEP)
 
@@ -113,24 +114,27 @@ def run(self, limit: int = LIMIT):
                     except Exception:
                         mentioned_at = None
                 permalink = h.get("permalink")
-                db.add(SocialMention(
-                    paper_id=paper.id,
-                    platform="reddit",
-                    external_id=ext_id,
-                    url=f"https://www.reddit.com{permalink}" if permalink else h.get("url"),
-                    title=h.get("title"),
-                    score=h.get("score") or 0,
-                    comment_count=h.get("num_comments") or 0,
-                    mentioned_at=mentioned_at,
-                ))
+                db.add(
+                    SocialMention(
+                        paper_id=paper.id,
+                        platform="reddit",
+                        external_id=ext_id,
+                        url=f"https://www.reddit.com{permalink}" if permalink else h.get("url"),
+                        title=h.get("title"),
+                        score=h.get("score") or 0,
+                        comment_count=h.get("num_comments") or 0,
+                        mentioned_at=mentioned_at,
+                    )
+                )
                 inserted += 1
             time.sleep(SLEEP)
 
             db.flush()
             # refresh denormalised counter
-            paper.social_mentions = db.scalar(
-                select(func.count()).select_from(SocialMention).where(SocialMention.paper_id == paper.id)
-            ) or 0
+            paper.social_mentions = (
+                db.scalar(select(func.count()).select_from(SocialMention).where(SocialMention.paper_id == paper.id))
+                or 0
+            )
             processed += 1
             if processed % 10 == 0:
                 db.commit()

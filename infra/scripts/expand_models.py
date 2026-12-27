@@ -14,6 +14,7 @@ On a CELERY_EAGER deployment (no separate worker, e.g. Render free tier), this
 runs synchronously in whatever process invokes it instead of enqueuing — run it
 as a one-off shell/job against the API container, not as part of a web request.
 """
+
 import sys
 from src.workers.ingestion.huggingface import crawl
 

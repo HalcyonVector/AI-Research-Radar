@@ -1,4 +1,5 @@
 """Shared ingestion helpers."""
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from src.models import Author, Organization, ResearchCategory
@@ -27,8 +28,10 @@ def get_or_create_authors(db: Session, names: list[str]) -> list[Author]:
             wanted[norm] = n.strip()
     if not wanted:
         return []
-    found = {a.name_normalized: a for a in db.execute(
-        select(Author).where(Author.name_normalized.in_(list(wanted)))).scalars()}
+    found = {
+        a.name_normalized: a
+        for a in db.execute(select(Author).where(Author.name_normalized.in_(list(wanted)))).scalars()
+    }
     for norm, name in wanted.items():
         if norm not in found:
             found[norm] = Author(name=name, name_normalized=norm)
@@ -83,42 +86,102 @@ def get_or_create_org(db: Session, name: str) -> Organization:
 # before ai-agents, so a paper that also uses agent language (nearly all
 # multi-agent papers do) isn't stolen by the broader, generic-cs.AI bucket.
 KEYWORD_OVERRIDES: list[tuple[str, list[str], list[str]]] = [
-    ("multi-agent-systems", ["cs.MA"], [
-        "multi-agent", "multi agent", "multiagent", "multiple agents",
-        "agent coordination", "cooperative agents", "competing agents",
-        "swarm of agents", "decentralized agents", "collaborative agents",
-    ]),
-    ("mcp-ecosystem", ["cs.AI", "cs.SE"], [
-        # no bare "mcp" - too fragile as a standalone token (false-positives
-        # on any incidental appearance of the substring); every phrase here
-        # is specific enough that a false match would be very unlikely.
-        "model context protocol", "mcp server", "mcp client", "mcp tool",
-        "mcp-based", "tool-calling protocol",
-    ]),
-    ("reinforcement-learning", ["cs.LG"], [
-        "reinforcement learning", "policy gradient", "reward model",
-        "q-learning", "actor-critic", "rlhf", "proximal policy optimization",
-        "markov decision process", "reward shaping",
-    ]),
-    ("synthetic-data", ["cs.LG"], [
-        "synthetic data", "synthetic dataset", "synthetic datasets",
-        "data synthesis", "synthetically generated",
-    ]),
-    ("evaluation-frameworks", ["cs.AI", "cs.LG"], [
-        "evaluation framework", "evaluation benchmark", "benchmark suite",
-        "evaluation protocol", "evaluation methodology", "evaluation suite",
-    ]),
-    ("ai-agents", ["cs.AI"], [
-        "llm agent", "autonomous agent", "ai agent", "agentic workflow",
-        "agentic system", "tool-use agent", "tool-calling agent",
-        "function-calling agent", "react agent", "planning agent",
-        "conversational agent", "agent framework", "tool-augmented agent",
-    ]),
+    (
+        "multi-agent-systems",
+        ["cs.MA"],
+        [
+            "multi-agent",
+            "multi agent",
+            "multiagent",
+            "multiple agents",
+            "agent coordination",
+            "cooperative agents",
+            "competing agents",
+            "swarm of agents",
+            "decentralized agents",
+            "collaborative agents",
+        ],
+    ),
+    (
+        "mcp-ecosystem",
+        ["cs.AI", "cs.SE"],
+        [
+            # no bare "mcp" - too fragile as a standalone token (false-positives
+            # on any incidental appearance of the substring); every phrase here
+            # is specific enough that a false match would be very unlikely.
+            "model context protocol",
+            "mcp server",
+            "mcp client",
+            "mcp tool",
+            "mcp-based",
+            "tool-calling protocol",
+        ],
+    ),
+    (
+        "reinforcement-learning",
+        ["cs.LG"],
+        [
+            "reinforcement learning",
+            "policy gradient",
+            "reward model",
+            "q-learning",
+            "actor-critic",
+            "rlhf",
+            "proximal policy optimization",
+            "markov decision process",
+            "reward shaping",
+        ],
+    ),
+    (
+        "synthetic-data",
+        ["cs.LG"],
+        [
+            "synthetic data",
+            "synthetic dataset",
+            "synthetic datasets",
+            "data synthesis",
+            "synthetically generated",
+        ],
+    ),
+    (
+        "evaluation-frameworks",
+        ["cs.AI", "cs.LG"],
+        [
+            "evaluation framework",
+            "evaluation benchmark",
+            "benchmark suite",
+            "evaluation protocol",
+            "evaluation methodology",
+            "evaluation suite",
+        ],
+    ),
+    (
+        "ai-agents",
+        ["cs.AI"],
+        [
+            "llm agent",
+            "autonomous agent",
+            "ai agent",
+            "agentic workflow",
+            "agentic system",
+            "tool-use agent",
+            "tool-calling agent",
+            "function-calling agent",
+            "react agent",
+            "planning agent",
+            "conversational agent",
+            "agent framework",
+            "tool-augmented agent",
+        ],
+    ),
 ]
 
 
 def category_for_arxiv(
-    db: Session, arxiv_cats: list[str], title: str = "", abstract: str = "",
+    db: Session,
+    arxiv_cats: list[str],
+    title: str = "",
+    abstract: str = "",
     cats: list[ResearchCategory] | None = None,
 ) -> ResearchCategory | None:
     """Map a paper's arXiv categories to the best-matching research category.

@@ -1,4 +1,5 @@
 """SQLAlchemy ORM models."""
+
 from src.models.paper import Paper, PaperAuthor, PaperCategory, PaperMetricsHistory
 from src.models.author import Author
 from src.models.organization import Organization
@@ -21,11 +22,28 @@ from src.models.topic_watch import TopicWatch
 from src.models.api_key import ApiKey
 
 __all__ = [
-    "Paper", "PaperAuthor", "PaperCategory", "PaperMetricsHistory", "Author",
-    "Organization", "ResearchCategory", "Model", "ModelDownloadHistory",
-    "Repository", "Citation", "TrendSnapshot", "WeeklyReport",
-    "KnowledgeGraphEdge", "SocialMention", "PaperConceptComposition",
-    "PaperIntelligenceScores", "EvolutionTimelineEvent", "CollaborationCluster",
-    "FrontierPrediction", "ResearchNarrative",
-    "Bookmark", "TopicWatch", "ApiKey",
+    "Paper",
+    "PaperAuthor",
+    "PaperCategory",
+    "PaperMetricsHistory",
+    "Author",
+    "Organization",
+    "ResearchCategory",
+    "Model",
+    "ModelDownloadHistory",
+    "Repository",
+    "Citation",
+    "TrendSnapshot",
+    "WeeklyReport",
+    "KnowledgeGraphEdge",
+    "SocialMention",
+    "PaperConceptComposition",
+    "PaperIntelligenceScores",
+    "EvolutionTimelineEvent",
+    "CollaborationCluster",
+    "FrontierPrediction",
+    "ResearchNarrative",
+    "Bookmark",
+    "TopicWatch",
+    "ApiKey",
 ]

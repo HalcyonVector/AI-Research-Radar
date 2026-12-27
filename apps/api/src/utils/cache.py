@@ -1,4 +1,5 @@
 """Redis cache helpers with graceful degradation."""
+
 import json
 import functools
 from src.redis_client import redis_client
@@ -28,12 +29,19 @@ def cached(prefix: str, ttl: int = 300):
     def deco(fn):
         @functools.wraps(fn)
         def wrap(*args, **kwargs):
-            key = f"{prefix}:" + ":".join(str(a) for a in args) + ":" + ":".join(f"{k}={v}" for k, v in sorted(kwargs.items()))
+            key = (
+                f"{prefix}:"
+                + ":".join(str(a) for a in args)
+                + ":"
+                + ":".join(f"{k}={v}" for k, v in sorted(kwargs.items()))
+            )
             hit = cache_get(key)
             if hit is not None:
                 return hit
             res = fn(*args, **kwargs)
             cache_set(key, res, ttl)
             return res
+
         return wrap
+
     return deco

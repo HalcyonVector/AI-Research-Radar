@@ -19,6 +19,7 @@ retries; the rest are picked up by later runs.
 Newly announced papers take a while to appear in Semantic Scholar; until then
 they come back as null and are simply retried next run.
 """
+
 import random
 import time
 
@@ -41,8 +42,13 @@ RETRY_WAITS_S = (15, 30, 60)  # the shared unauthenticated pool 429s often
 def _fetch_batch(arxiv_ids: list[str]) -> list[dict | None]:
     for wait in (*RETRY_WAITS_S, None):
         headers = {"x-api-key": settings.semantic_scholar_api_key} if settings.semantic_scholar_api_key else {}
-        r = requests.post(BATCH_URL, params={"fields": FIELDS}, headers=headers,
-                          json={"ids": [f"arXiv:{a}" for a in arxiv_ids]}, timeout=120)
+        r = requests.post(
+            BATCH_URL,
+            params={"fields": FIELDS},
+            headers=headers,
+            json={"ids": [f"arXiv:{a}" for a in arxiv_ids]},
+            timeout=120,
+        )
         if r.status_code == 429 and wait is not None:
             time.sleep(wait)
             continue
@@ -71,7 +77,7 @@ def run(self, limit: int = MAX_PAPERS):
         starts = list(range(0, len(rows), BATCH))
         random.shuffle(starts)
         for n, i in enumerate(starts):
-            chunk = rows[i:i + BATCH]
+            chunk = rows[i : i + BATCH]
             if n:
                 time.sleep(SPACING_S)
             try:
@@ -103,7 +109,12 @@ def run(self, limit: int = MAX_PAPERS):
         batches = len(starts)
         if batches and len(failed) == batches:
             raise RuntimeError(f"Semantic Scholar: all {batches} batch requests failed")
-        return {"papers": len(rows), "found": found, "counts_updated": updated,
-                "citations_inserted": inserted, "failed_batches": failed}
+        return {
+            "papers": len(rows),
+            "found": found,
+            "counts_updated": updated,
+            "citations_inserted": inserted,
+            "failed_batches": failed,
+        }
     finally:
         db.close()

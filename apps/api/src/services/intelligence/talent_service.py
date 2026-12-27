@@ -8,6 +8,7 @@ volume this is computed on the fly rather than materialized — cheap enough
 for the paper/author counts this ingests today; revisit with a nightly
 worker + table if that stops being true.
 """
+
 from datetime import datetime, timezone
 from uuid import UUID
 from sqlalchemy import select
@@ -17,13 +18,17 @@ from src.models import Author, Paper, PaperAuthor
 
 
 def _affiliated_papers_for_author(db: Session, author_id) -> list[PaperAuthor]:
-    return db.execute(
-        select(PaperAuthor)
-        .options(selectinload(PaperAuthor.paper), selectinload(PaperAuthor.org))
-        .join(Paper, Paper.id == PaperAuthor.paper_id)
-        .where(PaperAuthor.author_id == author_id, PaperAuthor.org_id.isnot(None))
-        .order_by(Paper.published_at.asc())
-    ).scalars().all()
+    return (
+        db.execute(
+            select(PaperAuthor)
+            .options(selectinload(PaperAuthor.paper), selectinload(PaperAuthor.org))
+            .join(Paper, Paper.id == PaperAuthor.paper_id)
+            .where(PaperAuthor.author_id == author_id, PaperAuthor.org_id.isnot(None))
+            .order_by(Paper.published_at.asc())
+        )
+        .scalars()
+        .all()
+    )
 
 
 def recent_moves(db: Session, limit: int = 20, org_id: str | None = None) -> dict:
@@ -32,9 +37,8 @@ def recent_moves(db: Session, limit: int = 20, org_id: str | None = None) -> dic
     # Candidate authors: anyone with at least one affiliated paper. Authors with
     # only a single distinct org get filtered out just below (no move to report).
     author_ids = [
-        row[0] for row in db.execute(
-            select(PaperAuthor.author_id).where(PaperAuthor.org_id.isnot(None)).distinct()
-        ).all()
+        row[0]
+        for row in db.execute(select(PaperAuthor.author_id).where(PaperAuthor.org_id.isnot(None)).distinct()).all()
     ]
 
     moves = []
@@ -50,24 +54,24 @@ def recent_moves(db: Session, limit: int = 20, org_id: str | None = None) -> dic
             if org_id and str(prev.org_id) != org_id and str(curr.org_id) != org_id:
                 continue
             touched_author_ids.add(author_id)
-            moves.append({
-                "author_id": str(author_id),
-                "from_org": {"id": str(prev.org.id), "name": prev.org.name} if prev.org else None,
-                "to_org": {"id": str(curr.org.id), "name": curr.org.name} if curr.org else None,
-                "moved_around": curr.paper.published_at.isoformat() if curr.paper.published_at else None,
-                "via_paper": {
-                    "id": str(curr.paper.id),
-                    "arxiv_id": curr.paper.arxiv_id,
-                    "title": curr.paper.title,
-                },
-            })
+            moves.append(
+                {
+                    "author_id": str(author_id),
+                    "from_org": {"id": str(prev.org.id), "name": prev.org.name} if prev.org else None,
+                    "to_org": {"id": str(curr.org.id), "name": curr.org.name} if curr.org else None,
+                    "moved_around": curr.paper.published_at.isoformat() if curr.paper.published_at else None,
+                    "via_paper": {
+                        "id": str(curr.paper.id),
+                        "arxiv_id": curr.paper.arxiv_id,
+                        "title": curr.paper.title,
+                    },
+                }
+            )
 
     authors_by_id = {}
     if touched_author_ids:
         authors_by_id = {
-            a.id: a.name for a in db.execute(
-                select(Author).where(Author.id.in_(touched_author_ids))
-            ).scalars().all()
+            a.id: a.name for a in db.execute(select(Author).where(Author.id.in_(touched_author_ids))).scalars().all()
         }
     for m in moves:
         m["author_name"] = authors_by_id.get(UUID(m["author_id"]))

@@ -1,4 +1,5 @@
 """Cross-Pollination — carrier concepts across categories (spec 1.4.8.4)."""
+
 import uuid
 
 from sqlalchemy import select, func
@@ -31,10 +32,22 @@ def detect_cross_pollination():
                 continue
             arrivals.sort(key=lambda x: x[1])
             for i, (slug, first) in enumerate(arrivals):
-                db.add(KnowledgeGraphEdge(source_type="category", source_id=_zero(), target_type="category",
-                       target_id=_arrival_id(concept, slug), relation="cross_pollinates", source="intelligence",
-                       properties={"concept": concept, "category": slug, "step": i + 1,
-                                   "arrival_date": first.date().isoformat() if first else None}))
+                db.add(
+                    KnowledgeGraphEdge(
+                        source_type="category",
+                        source_id=_zero(),
+                        target_type="category",
+                        target_id=_arrival_id(concept, slug),
+                        relation="cross_pollinates",
+                        source="intelligence",
+                        properties={
+                            "concept": concept,
+                            "category": slug,
+                            "step": i + 1,
+                            "arrival_date": first.date().isoformat() if first else None,
+                        },
+                    )
+                )
             built += 1
         db.commit()
         return {"carrier_concepts": built}

@@ -1,4 +1,5 @@
 """Emerging Breakthrough + Influence scores (spec 1.4.8.3, 1.4.8.8)."""
+
 from datetime import datetime, timezone
 from sqlalchemy import func, select
 from src.celery_app import celery_app
@@ -27,15 +28,25 @@ def compute_breakthrough_scores(limit: int = 2000):
         ids = [p.id for p in papers]
         # Everything the loop needs, in 3 queries instead of 3 per paper.
         hist_by_paper: dict = {}
-        for h in db.execute(select(PaperMetricsHistory).where(PaperMetricsHistory.paper_id.in_(ids))
-                            .order_by(PaperMetricsHistory.paper_id, PaperMetricsHistory.recorded_at)).scalars():
+        for h in db.execute(
+            select(PaperMetricsHistory)
+            .where(PaperMetricsHistory.paper_id.in_(ids))
+            .order_by(PaperMetricsHistory.paper_id, PaperMetricsHistory.recorded_at)
+        ).scalars():
             hist_by_paper.setdefault(h.paper_id, []).append(h)
-        derived_counts = dict(db.execute(
-            select(KnowledgeGraphEdge.target_id, func.count())
-            .where(KnowledgeGraphEdge.relation == "derived_from", KnowledgeGraphEdge.target_id.in_(ids))
-            .group_by(KnowledgeGraphEdge.target_id)).all())
-        recs = {r.paper_id: r for r in db.execute(
-            select(PaperIntelligenceScores).where(PaperIntelligenceScores.paper_id.in_(ids))).scalars()}
+        derived_counts = dict(
+            db.execute(
+                select(KnowledgeGraphEdge.target_id, func.count())
+                .where(KnowledgeGraphEdge.relation == "derived_from", KnowledgeGraphEdge.target_id.in_(ids))
+                .group_by(KnowledgeGraphEdge.target_id)
+            ).all()
+        )
+        recs = {
+            r.paper_id: r
+            for r in db.execute(
+                select(PaperIntelligenceScores).where(PaperIntelligenceScores.paper_id.in_(ids))
+            ).scalars()
+        }
         n = 0
         for p in papers:
             hist = hist_by_paper.get(p.id, [])
@@ -73,7 +84,9 @@ def compute_breakthrough_scores(limit: int = 2000):
                 "cross_domain_spread": round(cross_domain * 100, 1),
             }
             if eb > 0 and driver:
-                rec.ai_rationale = f"Citations still low ({p.citation_count}), but {driver} are the dominant growth signal this month."
+                rec.ai_rationale = (
+                    f"Citations still low ({p.citation_count}), but {driver} are the dominant growth signal this month."
+                )
             rec.computed_at = datetime.now(timezone.utc)
             n += 1
         db.commit()

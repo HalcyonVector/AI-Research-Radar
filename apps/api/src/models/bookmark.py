@@ -10,6 +10,7 @@ class Bookmark(Base):
     """Bookmark over a paper or model, scoped to an anonymous browser client
     (feature: bookmarks). client_key is a per-browser id, not a real account -
     see src.middleware.client_key."""
+
     __tablename__ = "bookmarks"
     __table_args__ = (UniqueConstraint("client_key", "entity_type", "entity_id"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

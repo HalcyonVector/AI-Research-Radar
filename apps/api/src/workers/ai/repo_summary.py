@@ -1,4 +1,5 @@
 """AI summary generation for GitHub repositories — provider-agnostic."""
+
 import json
 import logging
 import requests
@@ -48,10 +49,8 @@ def generate(self, repo_id: str):
             repo.ai_summary_model = model_name(lane="light")
             db.commit()
             return {"ok": True}
-        except (json.JSONDecodeError, ValueError, LLMError,
-                requests.exceptions.RequestException) as e:
-            logger.warning("repo_summary.generate: failed for repo %s, will retry next ingestion pass: %s",
-                           repo_id, e)
+        except (json.JSONDecodeError, ValueError, LLMError, requests.exceptions.RequestException) as e:
+            logger.warning("repo_summary.generate: failed for repo %s, will retry next ingestion pass: %s", repo_id, e)
             return {"failed": True, "error": str(e)}
     finally:
         db.close()

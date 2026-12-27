@@ -1,4 +1,5 @@
 """Nightly paper scoring (spec 3.3)."""
+
 from datetime import date
 from sqlalchemy import select, text
 from src.celery_app import celery_app
@@ -35,9 +36,13 @@ def _novelty(db, limit: int) -> dict:
 
 
 def _citation_history(db, paper_id) -> list[int]:
-    return list(db.execute(select(PaperMetricsHistory.citation_count)
-                           .where(PaperMetricsHistory.paper_id == paper_id)
-                           .order_by(PaperMetricsHistory.recorded_at)).scalars())
+    return list(
+        db.execute(
+            select(PaperMetricsHistory.citation_count)
+            .where(PaperMetricsHistory.paper_id == paper_id)
+            .order_by(PaperMetricsHistory.recorded_at)
+        ).scalars()
+    )
 
 
 @celery_app.task(name="workers.scoring.paper_scores.run_all")
@@ -58,12 +63,23 @@ def run_all(limit: int = 2000):
             p.composite_score = composite_score(imp, mom, inn)
             # snapshot
             today = date.today()
-            snap = db.execute(select(PaperMetricsHistory).where(
-                PaperMetricsHistory.paper_id == p.id, PaperMetricsHistory.recorded_at == today)).scalar_one_or_none()
+            snap = db.execute(
+                select(PaperMetricsHistory).where(
+                    PaperMetricsHistory.paper_id == p.id, PaperMetricsHistory.recorded_at == today
+                )
+            ).scalar_one_or_none()
             if not snap:
-                db.add(PaperMetricsHistory(paper_id=p.id, recorded_at=today, citation_count=p.citation_count,
-                       github_impl_count=p.github_impl_count, hf_model_count=p.hf_model_count,
-                       impact_score=imp, momentum_score=mom))
+                db.add(
+                    PaperMetricsHistory(
+                        paper_id=p.id,
+                        recorded_at=today,
+                        citation_count=p.citation_count,
+                        github_impl_count=p.github_impl_count,
+                        hf_model_count=p.hf_model_count,
+                        impact_score=imp,
+                        momentum_score=mom,
+                    )
+                )
         db.commit()
         return {"scored": len(papers)}
     finally:

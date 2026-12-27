@@ -4,6 +4,7 @@ Runs the real SQL against DATABASE_URL (CI provides a pgvector Postgres) with
 the schema built from the models inside a transaction that is rolled back,
 and skips when no Postgres is reachable.
 """
+
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -52,10 +53,17 @@ def db():
 
 
 def _paper(db, published, ingested=None, embedded=True, **counts):
-    p = Paper(title="t", abstract="a", published_at=published, ingested_at=ingested or published,
-              abstract_embedding=[0.1] * 384 if embedded else None,
-              citation_count=counts.get("citations", 0), github_impl_count=counts.get("impls", 0),
-              hf_model_count=counts.get("models", 0), social_mentions=counts.get("mentions", 0))
+    p = Paper(
+        title="t",
+        abstract="a",
+        published_at=published,
+        ingested_at=ingested or published,
+        abstract_embedding=[0.1] * 384 if embedded else None,
+        citation_count=counts.get("citations", 0),
+        github_impl_count=counts.get("impls", 0),
+        hf_model_count=counts.get("models", 0),
+        social_mentions=counts.get("mentions", 0),
+    )
     db.add(p)
     db.flush()
     return p.id
@@ -110,8 +118,7 @@ def test_only_old_papers_without_signal_are_deleted(db):
     _edge(db, "paper", plain, "category", uuid.uuid4(), "belongs_to")
 
     assert _ids(db, R._DEAD_PAPERS) == {dead, plain}
-    assert {young, late, cited, coded, modelled, mentioned, bookmarked, chained}.isdisjoint(
-        _ids(db, R._DEAD_PAPERS))
+    assert {young, late, cited, coded, modelled, mentioned, bookmarked, chained}.isdisjoint(_ids(db, R._DEAD_PAPERS))
 
 
 def test_deleting_papers_cleans_edges_and_orphan_authors(db):

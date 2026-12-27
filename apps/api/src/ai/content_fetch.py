@@ -3,6 +3,7 @@
 These are best-effort helpers: on any failure (missing file, rate limit, network
 error) they return None and the caller falls back to metadata-only summarization.
 """
+
 import requests
 from src.config import settings
 

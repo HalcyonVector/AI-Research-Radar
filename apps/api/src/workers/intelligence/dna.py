@@ -6,6 +6,7 @@ visitor-triggered summaries (<=150/day): 4 runs/day * PER_RUN = 80/day.
 Papers without a decomposition are picked highest-scoring first, so the
 backlog drains in order of importance.
 """
+
 import time
 from sqlalchemy import desc, select
 from src.celery_app import celery_app
@@ -25,26 +26,40 @@ def compute_research_dna(self, limit: int = 20):
     db = session_scope()
     try:
         existing = select(PaperConceptComposition.paper_id).distinct()
-        papers = db.execute(select(Paper).where(Paper.id.notin_(existing))
-                            .order_by(desc(Paper.composite_score), desc(Paper.published_at))
-                            .limit(limit)).scalars().all()
+        papers = (
+            db.execute(
+                select(Paper)
+                .where(Paper.id.notin_(existing))
+                .order_by(desc(Paper.composite_score), desc(Paper.published_at))
+                .limit(limit)
+            )
+            .scalars()
+            .all()
+        )
         done = 0
         for i, p in enumerate(papers):
             if i:
                 time.sleep(SPACING_S)
             try:
-                res = complete_json(DNA_PROMPT.format(title=p.title, abstract=(p.abstract or "")[:2500],
-                                                      vocabulary=vocabulary_block()),
-                                    model=settings.openai_model_heavy)
+                res = complete_json(
+                    DNA_PROMPT.format(title=p.title, abstract=(p.abstract or "")[:2500], vocabulary=vocabulary_block()),
+                    model=settings.openai_model_heavy,
+                )
                 concepts = res.get("concepts", [])[:6]
                 valid = [c for c in concepts if str(c.get("concept", "")).lower() in VOCAB_SET]
                 if not valid:
                     continue
                 total = sum(c.get("weight", 0) for c in valid) or 1
                 for c in valid:
-                    db.add(PaperConceptComposition(paper_id=p.id, concept=c["concept"],
-                           weight=round(c.get("weight", 0) / total * 100, 2),
-                           rationale=c.get("rationale"), model_used=model_name(settings.openai_model_heavy)))
+                    db.add(
+                        PaperConceptComposition(
+                            paper_id=p.id,
+                            concept=c["concept"],
+                            weight=round(c.get("weight", 0) / total * 100, 2),
+                            rationale=c.get("rationale"),
+                            model_used=model_name(settings.openai_model_heavy),
+                        )
+                    )
                 db.commit()
                 done += 1
             except RateLimited as e:

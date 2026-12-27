@@ -28,6 +28,7 @@ access anyway.
 Safe to re-run — already-correct papers are left untouched, so a second run
 is a fast no-op except for whatever the first run couldn't fetch.
 """
+
 import time
 import feedparser
 from sqlalchemy import select
@@ -83,9 +84,13 @@ def main():
 
                 old_id = p.primary_category_id
                 p.primary_category_id = new_cat.id
-                old_rows = db.execute(
-                    select(PaperCategory).where(PaperCategory.paper_id == p.id, PaperCategory.is_primary.is_(True))
-                ).scalars().all()
+                old_rows = (
+                    db.execute(
+                        select(PaperCategory).where(PaperCategory.paper_id == p.id, PaperCategory.is_primary.is_(True))
+                    )
+                    .scalars()
+                    .all()
+                )
                 for row in old_rows:
                     db.delete(row)
                 db.add(PaperCategory(paper_id=p.id, category_id=new_cat.id, is_primary=True, source="backfill"))

@@ -1,10 +1,15 @@
 """Layer 3 — Research Intelligence Engine endpoints (spec 1.4.8 / 4.2)."""
+
 import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from src.database import get_db
 from src.services.intelligence import (
-    dna_service, breakthrough_service, frontier_service, narrative_service, talent_service,
+    dna_service,
+    breakthrough_service,
+    frontier_service,
+    narrative_service,
+    talent_service,
     lab_scorecard_service,
 )
 

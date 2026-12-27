@@ -3,6 +3,7 @@
 Keys are stored as sha256 hex digests (stdlib only, no extra deps). The raw key
 is returned exactly once at creation time.
 """
+
 import hashlib
 from datetime import datetime, timezone
 from secrets import token_urlsafe
@@ -59,9 +60,7 @@ def verify(db: Session, presented_key: str) -> bool:
     if not presented_key:
         return False
     row = db.execute(
-        select(ApiKey).where(
-            ApiKey.key_hash == _hash(presented_key), ApiKey.revoked.is_(False)
-        )
+        select(ApiKey).where(ApiKey.key_hash == _hash(presented_key), ApiKey.revoked.is_(False))
     ).scalar_one_or_none()
     if not row:
         return False

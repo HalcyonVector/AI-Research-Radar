@@ -13,12 +13,16 @@ def breakout_models(db: Session, limit: int) -> list[Model]:
     """Recent releases growing fastest. Without the age limit, download spikes on
     years-old models fill the list. Rows with no release date yet go last."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=BREAKOUT_MAX_AGE_DAYS)
-    return list(db.execute(
-        select(Model)
-        .where(Model.growth_score > 0, or_(Model.hf_created_at.is_(None), Model.hf_created_at >= cutoff))
-        .order_by(Model.hf_created_at.is_(None), desc(Model.growth_score), desc(Model.downloads_7d))
-        .limit(limit)
-    ).scalars().all())
+    return list(
+        db.execute(
+            select(Model)
+            .where(Model.growth_score > 0, or_(Model.hf_created_at.is_(None), Model.hf_created_at >= cutoff))
+            .order_by(Model.hf_created_at.is_(None), desc(Model.growth_score), desc(Model.downloads_7d))
+            .limit(limit)
+        )
+        .scalars()
+        .all()
+    )
 
 
 def list_models(db: Session, sort="downloads_7d", model_type=None, cursor=None, limit=20) -> dict:
@@ -30,13 +34,18 @@ def list_models(db: Session, sort="downloads_7d", model_type=None, cursor=None, 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     cur = decode_cursor(cursor)
     offset = cur["offset"] if cur and "offset" in cur else 0
-    rows = db.execute(stmt.order_by(desc(getattr(Model, sort)), Model.id).offset(offset).limit(limit + 1)).scalars().all()
+    rows = (
+        db.execute(stmt.order_by(desc(getattr(Model, sort)), Model.id).offset(offset).limit(limit + 1)).scalars().all()
+    )
     has_more = len(rows) > limit
     rows = rows[:limit]
     return {
         "data": [S.model_item(m) for m in rows],
-        "pagination": {"cursor": encode_cursor({"offset": offset + limit}) if has_more else None,
-                       "has_more": has_more, "total_count": total},
+        "pagination": {
+            "cursor": encode_cursor({"offset": offset + limit}) if has_more else None,
+            "has_more": has_more,
+            "total_count": total,
+        },
     }
 
 
@@ -45,13 +54,35 @@ def get_model(db: Session, model_id: str) -> dict | None:
     if not m:
         return None
     d = S.model_item(m)
-    d.update({"description": m.description, "architecture": m.architecture, "license": m.license,
-              "tags": m.tags or [], "hf_org_name": m.hf_org_name, "ai_summary": m.ai_summary})
+    d.update(
+        {
+            "description": m.description,
+            "architecture": m.architecture,
+            "license": m.license,
+            "tags": m.tags or [],
+            "hf_org_name": m.hf_org_name,
+            "ai_summary": m.ai_summary,
+        }
+    )
     return d
 
 
 def model_history(db: Session, model_id: str) -> list[dict]:
-    rows = db.execute(select(ModelDownloadHistory).where(ModelDownloadHistory.model_id == model_id)
-                      .order_by(ModelDownloadHistory.recorded_at)).scalars().all()
-    return [{"recorded_at": r.recorded_at.isoformat(), "downloads_total": r.downloads_total,
-             "downloads_7d": r.downloads_7d, "likes": r.likes} for r in rows]
+    rows = (
+        db.execute(
+            select(ModelDownloadHistory)
+            .where(ModelDownloadHistory.model_id == model_id)
+            .order_by(ModelDownloadHistory.recorded_at)
+        )
+        .scalars()
+        .all()
+    )
+    return [
+        {
+            "recorded_at": r.recorded_at.isoformat(),
+            "downloads_total": r.downloads_total,
+            "downloads_7d": r.downloads_7d,
+            "likes": r.likes,
+        }
+        for r in rows
+    ]

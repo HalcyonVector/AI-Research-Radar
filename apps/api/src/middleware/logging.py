@@ -1,4 +1,5 @@
 """structlog configuration."""
+
 import structlog
 
 structlog.configure(

@@ -1,4 +1,5 @@
 """AI summary generation for Hugging Face models — provider-agnostic."""
+
 import json
 import logging
 import requests
@@ -50,10 +51,10 @@ def generate(self, model_id: str):
             m.model_card_raw = None
             db.commit()
             return {"ok": True}
-        except (json.JSONDecodeError, ValueError, LLMError,
-                requests.exceptions.RequestException) as e:
-            logger.warning("model_summary.generate: failed for model %s, will retry next ingestion pass: %s",
-                           model_id, e)
+        except (json.JSONDecodeError, ValueError, LLMError, requests.exceptions.RequestException) as e:
+            logger.warning(
+                "model_summary.generate: failed for model %s, will retry next ingestion pass: %s", model_id, e
+            )
             return {"failed": True, "error": str(e)}
     finally:
         db.close()

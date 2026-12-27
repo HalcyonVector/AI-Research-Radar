@@ -14,6 +14,7 @@ Budget (Upstash free tier: 500K commands/month, 256MB): ~120 SETs per run
 (37 pages plus 4 per featured paper) x 4 runs/day = ~14K commands/month,
 plus one GET per Vercel CDN miss. Payloads total about 2MB.
 """
+
 import json
 from urllib.parse import urlencode
 
@@ -43,6 +44,7 @@ def _pages(db):
     """(path, params, payload builder) for every snapshotted response. Calls the
     routers themselves so payloads match what Render would return."""
     from src.routers import briefings, dashboard, intelligence, trends
+
     yield "/dashboard", {}, lambda: dashboard.dashboard(db)
     for d in WHATS_NEW_DAYS:
         yield "/dashboard/whats-new", {"days": d}, lambda d=d: dashboard.whats_new(d, db)
@@ -51,10 +53,14 @@ def _pages(db):
     for n in BRIEFING_LIMITS:
         yield "/briefings", {"limit": n}, lambda n=n: briefings.list_briefings(n, db)
     for n in SLEEPING_GIANT_LIMITS:
-        yield "/intelligence/sleeping-giants", {"limit": n, "offset": 0}, \
-            lambda n=n: intelligence.sleeping_giants(n, 0, None, db)
+        yield (
+            "/intelligence/sleeping-giants",
+            {"limit": n, "offset": 0},
+            lambda n=n: intelligence.sleeping_giants(n, 0, None, db),
+        )
     # The paper pages people reach from the dashboard, with each panel's request.
     from src.routers import papers
+
     for pid in _featured_paper_ids(db):
         yield f"/papers/{pid}", {}, lambda pid=pid: papers.get_paper(pid, db)
         yield f"/papers/{pid}/related", {}, lambda pid=pid: papers.related(pid, db)
@@ -68,6 +74,7 @@ def _featured_paper_ids(db) -> list[str]:
     from datetime import datetime, timedelta, timezone
     from src.services import dashboard_service, paper_service
     from src.services.intelligence import breakthrough_service
+
     ids = [p["id"] for p in dashboard_service.dashboard(db)["trending_papers"]]
     week = datetime.now(timezone.utc) - timedelta(days=7)
     ids += [p["id"] for p in paper_service.list_papers(db, date_from=week, limit=5)["data"]]
@@ -76,9 +83,12 @@ def _featured_paper_ids(db) -> list[str]:
 
 
 def _send(commands: list[list[str]]) -> None:
-    r = requests.post(f"{settings.upstash_redis_rest_url.rstrip('/')}/pipeline",
-                      headers={"Authorization": f"Bearer {settings.upstash_redis_rest_token}"},
-                      json=commands, timeout=60)
+    r = requests.post(
+        f"{settings.upstash_redis_rest_url.rstrip('/')}/pipeline",
+        headers={"Authorization": f"Bearer {settings.upstash_redis_rest_token}"},
+        json=commands,
+        timeout=60,
+    )
     r.raise_for_status()
     errors = [x["error"] for x in r.json() if x.get("error")]
     if errors:

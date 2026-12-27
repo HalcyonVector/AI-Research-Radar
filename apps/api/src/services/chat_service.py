@@ -1,4 +1,5 @@
 """Grounded per-paper chat service (feature: paper chat)."""
+
 from sqlalchemy.orm import Session
 
 from src.models import Paper
@@ -33,9 +34,7 @@ def answer(db: Session, paper_id: str, question: str, history: list[dict] | None
 
     history_str = ""
     if history:
-        history_str = "\n".join(
-            f"{h.get('role', 'user')}: {h.get('content', '')}" for h in history[-6:]
-        )
+        history_str = "\n".join(f"{h.get('role', 'user')}: {h.get('content', '')}" for h in history[-6:])
 
     prompt = (
         "You are a research assistant. Answer ONLY from the provided paper context below. "

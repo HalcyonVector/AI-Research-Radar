@@ -1,4 +1,5 @@
 """Opaque cursor pagination helpers."""
+
 import base64
 import json
 

@@ -1,4 +1,5 @@
 """Category trend scoring (spec 1.4.3)."""
+
 from datetime import date, timedelta
 from sqlalchemy import select, func
 from src.celery_app import celery_app
@@ -19,22 +20,29 @@ MIN_HISTORY_DAYS = 14
 
 
 def _total(db, start, end) -> int:
-    return db.scalar(select(func.count(Paper.id))
-                     .where(Paper.published_at >= start, Paper.published_at < end)) or 0
+    return db.scalar(select(func.count(Paper.id)).where(Paper.published_at >= start, Paper.published_at < end)) or 0
 
 
 def _count(db, cat_id, start, end) -> int:
-    return db.scalar(select(func.count(func.distinct(PaperCategory.paper_id)))
-                     .join(Paper, Paper.id == PaperCategory.paper_id)
-                     .where(PaperCategory.category_id == cat_id,
-                            Paper.published_at >= start, Paper.published_at < end)) or 0
+    return (
+        db.scalar(
+            select(func.count(func.distinct(PaperCategory.paper_id)))
+            .join(Paper, Paper.id == PaperCategory.paper_id)
+            .where(PaperCategory.category_id == cat_id, Paper.published_at >= start, Paper.published_at < end)
+        )
+        or 0
+    )
 
 
 def _model_count(db, cat_id, start, end) -> int:
-    return db.scalar(select(func.coalesce(func.sum(Paper.hf_model_count), 0))
-                     .join(PaperCategory, PaperCategory.paper_id == Paper.id)
-                     .where(PaperCategory.category_id == cat_id,
-                            Paper.published_at >= start, Paper.published_at < end)) or 0
+    return (
+        db.scalar(
+            select(func.coalesce(func.sum(Paper.hf_model_count), 0))
+            .join(PaperCategory, PaperCategory.paper_id == Paper.id)
+            .where(PaperCategory.category_id == cat_id, Paper.published_at >= start, Paper.published_at < end)
+        )
+        or 0
+    )
 
 
 @celery_app.task(name="workers.scoring.trend_scores.run")
@@ -54,12 +62,24 @@ def run():
             last_week = _count(db, c.id, last_start, this_start)
             models_this_week = _model_count(db, c.id, this_start, this_end)
             activity = min(this_week / 5.0, 100.0)
-            top = db.execute(select(Paper.id).join(PaperCategory, PaperCategory.paper_id == Paper.id)
-                             .where(PaperCategory.category_id == c.id)
-                             .order_by(Paper.composite_score.desc()).limit(3)).scalars().all()
-            snap = db.execute(select(TrendSnapshot).where(
-                TrendSnapshot.category_id == c.id, TrendSnapshot.snapshot_date == today,
-                TrendSnapshot.period == "weekly")).scalar_one_or_none()
+            top = (
+                db.execute(
+                    select(Paper.id)
+                    .join(PaperCategory, PaperCategory.paper_id == Paper.id)
+                    .where(PaperCategory.category_id == c.id)
+                    .order_by(Paper.composite_score.desc())
+                    .limit(3)
+                )
+                .scalars()
+                .all()
+            )
+            snap = db.execute(
+                select(TrendSnapshot).where(
+                    TrendSnapshot.category_id == c.id,
+                    TrendSnapshot.snapshot_date == today,
+                    TrendSnapshot.period == "weekly",
+                )
+            ).scalar_one_or_none()
             if not snap:
                 snap = TrendSnapshot(category_id=c.id, snapshot_date=today, period="weekly")
                 db.add(snap)
@@ -67,9 +87,16 @@ def run():
             snap.model_count = models_this_week
             if has_history:
                 g = growth_score(this_week, last_week * scale)
-                hist = db.execute(select(TrendSnapshot.growth_score).where(
-                    TrendSnapshot.category_id == c.id, TrendSnapshot.period == "weekly")
-                    .order_by(TrendSnapshot.snapshot_date.desc()).limit(4)).scalars().all()
+                hist = (
+                    db.execute(
+                        select(TrendSnapshot.growth_score)
+                        .where(TrendSnapshot.category_id == c.id, TrendSnapshot.period == "weekly")
+                        .order_by(TrendSnapshot.snapshot_date.desc())
+                        .limit(4)
+                    )
+                    .scalars()
+                    .all()
+                )
                 snap.growth_score = g
                 snap.momentum_score = ewma(list(reversed([h for h in hist if h is not None])) + [g])
             else:

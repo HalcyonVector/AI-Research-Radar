@@ -24,6 +24,7 @@ def author_graph(author_id: str, depth: int = 2, db: Session = Depends(get_db)):
 def category_graph(slug: str, depth: int = 1, db: Session = Depends(get_db)):
     from src.models import ResearchCategory
     from sqlalchemy import select
+
     c = db.execute(select(ResearchCategory).where(ResearchCategory.slug == slug)).scalar_one_or_none()
     if not c:
         # center_id is a node id (uuid) on every other path here - there's no

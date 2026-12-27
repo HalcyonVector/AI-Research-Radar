@@ -1,4 +1,5 @@
 """Run a Celery task in an isolated child process (see workers/run_job.py)."""
+
 import json
 import logging
 import subprocess
@@ -32,11 +33,11 @@ def run_isolated(task, **kwargs) -> None:
         # killer (SIGKILL = -9) firing before the RSS watchdog could. This used
         # to fall into the warning branch below and the endpoint answered
         # 200 "queued", hiding a job that had died a few rows in.
-        raise JobFailedError(f"{task.name} was killed by signal {-proc.returncode} "
-                             "(likely the container's memory limit)")
+        raise JobFailedError(
+            f"{task.name} was killed by signal {-proc.returncode} (likely the container's memory limit)"
+        )
     if proc.returncode != 0:
         # Task-level exceptions were always swallowed under eager .delay(); keep
         # the endpoint non-fatal for them (the child already printed the traceback)
         # so one flaky upstream API doesn't turn the whole cron run red.
-        logger.warning("%s exited with code %s (traceback in job output above)",
-                       task.name, proc.returncode)
+        logger.warning("%s exited with code %s (traceback in job output above)", task.name, proc.returncode)

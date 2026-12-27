@@ -15,10 +15,17 @@ class ChatRequest(BaseModel):
 
 
 @router.get("")
-def list_papers(q: str | None = None, category: str | None = None,
-                date_from: datetime | None = None, date_to: datetime | None = None,
-                sort: str = "composite_score", has_summary: bool | None = None,
-                cursor: str | None = None, limit: int = 20, db: Session = Depends(get_db)):
+def list_papers(
+    q: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    sort: str = "composite_score",
+    has_summary: bool | None = None,
+    cursor: str | None = None,
+    limit: int = 20,
+    db: Session = Depends(get_db),
+):
     return paper_service.list_papers(db, q, category, date_from, date_to, sort, has_summary, cursor, limit)
 
 
@@ -82,6 +89,7 @@ def summarize(paper_id: str, db: Session = Depends(get_db)):
     from datetime import date
     from src.redis_client import redis_client
     from src.workers.ai.summary import generate as gen
+
     p = paper_service.get_paper(db, paper_id)
     if not p:
         raise HTTPException(404, "Paper not found")
@@ -95,8 +103,11 @@ def summarize(paper_id: str, db: Session = Depends(get_db)):
     except Exception:
         used = 0  # Redis down: let it through; Groq's own limit still applies
     if used > ON_DEMAND_SUMMARIES_PER_DAY:
-        raise HTTPException(429, "Today's on-demand summary budget is used up. "
-                                 "This paper will be summarized automatically within a few days.")
+        raise HTTPException(
+            429,
+            "Today's on-demand summary budget is used up. "
+            "This paper will be summarized automatically within a few days.",
+        )
     result = gen.run(paper_id)
     db.expire_all()
     p = paper_service.get_paper(db, paper_id)
@@ -108,5 +119,6 @@ def summarize(paper_id: str, db: Session = Depends(get_db)):
 @router.post("/{paper_id}/summary/regenerate", dependencies=[Depends(require_admin)])
 def regenerate(paper_id: str, db: Session = Depends(get_db)):
     from src.workers.ai.summary import generate as gen
+
     gen.delay(paper_id)
     return {"status": "queued", "paper_id": paper_id}

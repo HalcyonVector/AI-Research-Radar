@@ -14,6 +14,7 @@ rows) without changing anything the app does.
 Only tables owned by the connecting role are touched: those are the ones the
 migrations created, and ALTER TABLE on any other table would fail anyway.
 """
+
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 

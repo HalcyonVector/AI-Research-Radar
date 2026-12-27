@@ -2,6 +2,7 @@
 
 Task modules are imported explicitly via TASK_MODULES below.
 """
+
 import ssl
 from celery import Celery
 from celery.schedules import crontab
@@ -94,8 +95,14 @@ celery_app.conf.beat_schedule = {
     "arxiv-fetch-2h": {"task": "workers.ingestion.arxiv.run", "schedule": crontab(minute=0, hour="*/2")},
     "hf-fetch-6h": {"task": "workers.ingestion.huggingface.run", "schedule": crontab(minute=15, hour="*/6")},
     "github-fetch-12h": {"task": "workers.ingestion.github.run", "schedule": crontab(minute=30, hour="*/12")},
-    "semantic-scholar-12h": {"task": "workers.ingestion.semantic_scholar.run", "schedule": crontab(minute=45, hour="*/12")},
-    "openalex-affiliations-12h": {"task": "workers.ingestion.openalex.run", "schedule": crontab(minute=10, hour="*/12")},
+    "semantic-scholar-12h": {
+        "task": "workers.ingestion.semantic_scholar.run",
+        "schedule": crontab(minute=45, hour="*/12"),
+    },
+    "openalex-affiliations-12h": {
+        "task": "workers.ingestion.openalex.run",
+        "schedule": crontab(minute=10, hour="*/12"),
+    },
     "social-6h": {"task": "workers.ingestion.social.run", "schedule": crontab(minute=20, hour="*/6")},
     "refresh-views-1h": {"task": "workers.maintenance.refresh_views.run", "schedule": crontab(minute=5)},
     "score-papers-nightly": {"task": "workers.scoring.paper_scores.run_all", "schedule": crontab(minute=0, hour=4)},
@@ -104,7 +111,16 @@ celery_app.conf.beat_schedule = {
     "weekly-briefing": {"task": "workers.ai.briefing.generate", "schedule": crontab(minute=0, hour=6, day_of_week=1)},
     # Layer 3 (spec 5.8)
     "intel-dna-daily": {"task": "workers.intelligence.dna.compute_research_dna", "schedule": crontab(minute=0, hour=3)},
-    "intel-scores-daily": {"task": "workers.intelligence.breakthrough.compute_breakthrough_scores", "schedule": crontab(minute=0, hour=5)},
-    "intel-weekly": {"task": "workers.intelligence.orchestrate.run_weekly", "schedule": crontab(minute=0, hour=2, day_of_week=0)},
-    "intel-narratives": {"task": "workers.intelligence.narrative.generate_all", "schedule": crontab(minute=30, hour=5, day_of_week=1)},
+    "intel-scores-daily": {
+        "task": "workers.intelligence.breakthrough.compute_breakthrough_scores",
+        "schedule": crontab(minute=0, hour=5),
+    },
+    "intel-weekly": {
+        "task": "workers.intelligence.orchestrate.run_weekly",
+        "schedule": crontab(minute=0, hour=2, day_of_week=0),
+    },
+    "intel-narratives": {
+        "task": "workers.intelligence.narrative.generate_all",
+        "schedule": crontab(minute=30, hour=5, day_of_week=1),
+    },
 }

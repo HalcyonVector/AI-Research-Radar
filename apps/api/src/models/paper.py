@@ -50,7 +50,9 @@ class Paper(Base):
     last_enriched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     affiliations_enriched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
     primary_category = relationship("ResearchCategory", lazy="joined")
     authors = relationship("PaperAuthor", back_populates="paper", cascade="all, delete-orphan")

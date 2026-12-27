@@ -9,12 +9,14 @@ setup with a real, separately-provisioned Celery worker (paid plan), where
 .delay() would actually enqueue to Redis instead of running inline - do not
 wire it back into the free-tier /internal/* router.
 """
+
 from src.celery_app import celery_app
 
 
 @celery_app.task(name="workers.intelligence.orchestrate.run_daily")
 def run_daily():
     from src.workers.intelligence import dna, breakthrough
+
     dna.compute_research_dna.delay()
     breakthrough.compute_breakthrough_scores.delay()
     return {"queued": ["dna", "breakthrough"]}
@@ -22,8 +24,8 @@ def run_daily():
 
 @celery_app.task(name="workers.intelligence.orchestrate.run_weekly")
 def run_weekly():
-    from src.workers.intelligence import (propagation, genealogy, cross_pollination,
-                                          evolution, collaboration, frontier)
+    from src.workers.intelligence import propagation, genealogy, cross_pollination, evolution, collaboration, frontier
+
     propagation.build_idea_propagation_chains.delay()
     genealogy.build_research_genealogy.delay()
     cross_pollination.detect_cross_pollination.delay()

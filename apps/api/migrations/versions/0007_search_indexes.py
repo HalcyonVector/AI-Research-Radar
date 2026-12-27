@@ -12,6 +12,7 @@ Revision ID: 0007
 Revises: 0006
 Create Date: 2026-11-02
 """
+
 from alembic import op
 
 revision = "0007"
@@ -28,9 +29,7 @@ def upgrade():
         "USING hnsw (abstract_embedding vector_cosine_ops)"
     )
     op.execute("CREATE INDEX IF NOT EXISTS idx_models_name_trgm ON models USING gin (name gin_trgm_ops)")
-    op.execute(
-        "CREATE INDEX IF NOT EXISTS idx_repositories_name_trgm ON repositories USING gin (name gin_trgm_ops)"
-    )
+    op.execute("CREATE INDEX IF NOT EXISTS idx_repositories_name_trgm ON repositories USING gin (name gin_trgm_ops)")
 
 
 def downgrade():

@@ -15,6 +15,7 @@ behavior is preserved. Provider values:
                A second OpenAI-compatible provider (OPENAI_*_2) is used as failover.
   - "cloud"  : Google Gemini free tier.
 """
+
 import json
 import time
 import requests
@@ -30,8 +31,8 @@ class RateLimited(LLMError):
     Callers stop their batch and leave the rest for the next run."""
 
 
-MAX_WAIT_S = 60.0        # longest single back-off we'll sit through
-RETRY_BUDGET_S = 120.0   # total back-off per call before giving up
+MAX_WAIT_S = 60.0  # longest single back-off we'll sit through
+RETRY_BUDGET_S = 120.0  # total back-off per call before giving up
 
 
 def _post_with_retry(url, *, headers=None, json=None, timeout=120, max_retries=6):
@@ -89,15 +90,22 @@ def _openai_compat(prompt, json_mode=True, model=None, *, base_url=None, api_key
 def _cloud_openai(prompt, json_mode, model):
     """Primary OpenAI-compatible provider, with an optional second provider as failover."""
     try:
-        return _openai_compat(prompt, json_mode, model or settings.openai_model,
-                              base_url=settings.openai_base_url,
-                              api_key=settings.openai_api_key)
+        return _openai_compat(
+            prompt,
+            json_mode,
+            model or settings.openai_model,
+            base_url=settings.openai_base_url,
+            api_key=settings.openai_api_key,
+        )
     except (LLMError, requests.exceptions.RequestException):
         if settings.openai_api_key_2 and settings.openai_base_url_2:
-            return _openai_compat(prompt, json_mode,
-                                  settings.openai_model_2 or model or settings.openai_model,
-                                  base_url=settings.openai_base_url_2,
-                                  api_key=settings.openai_api_key_2)
+            return _openai_compat(
+                prompt,
+                json_mode,
+                settings.openai_model_2 or model or settings.openai_model,
+                base_url=settings.openai_base_url_2,
+                api_key=settings.openai_api_key_2,
+            )
         raise
 
 
@@ -162,7 +170,7 @@ def complete_json(prompt, model=None, lane="heavy"):
     raw = complete(prompt, json_mode=True, model=model, lane=lane).strip()
     if raw.startswith("```"):
         raw = raw.strip("`")
-        raw = raw[raw.find("{"): raw.rfind("}") + 1]
+        raw = raw[raw.find("{") : raw.rfind("}") + 1]
     return json.loads(raw)
 
 

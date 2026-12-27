@@ -1,4 +1,5 @@
 """Author profile service (feature: author pages)."""
+
 from sqlalchemy import select, desc
 from sqlalchemy.orm import Session, selectinload
 
@@ -17,14 +18,18 @@ def get_author(db: Session, author_id: str) -> dict | None:
         if o:
             org = {"id": str(o.id), "name": o.name}
 
-    rows = db.execute(
-        select(Paper)
-        .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
-        .join(PaperAuthor, PaperAuthor.paper_id == Paper.id)
-        .where(PaperAuthor.author_id == a.id)
-        .order_by(desc(Paper.composite_score), Paper.id)
-        .limit(50)
-    ).scalars().all()
+    rows = (
+        db.execute(
+            select(Paper)
+            .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
+            .join(PaperAuthor, PaperAuthor.paper_id == Paper.id)
+            .where(PaperAuthor.author_id == a.id)
+            .order_by(desc(Paper.composite_score), Paper.id)
+            .limit(50)
+        )
+        .scalars()
+        .all()
+    )
 
     return {
         "id": str(a.id),

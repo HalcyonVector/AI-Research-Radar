@@ -33,6 +33,7 @@ so deleted papers don't come back.
 Deleted rows free space for reuse; only VACUUM FULL (full=True, run by hand
 once) shrinks the size Supabase reports.
 """
+
 from sqlalchemy import text
 
 from src.celery_app import celery_app
@@ -52,8 +53,7 @@ _BASIC_EDGES = "('authored_by', 'belongs_to')"
 
 
 def _older_than(window: str, alias: str = "p") -> str:
-    return (f"{alias}.published_at < now() - interval '{window}' "
-            f"AND {alias}.ingested_at < now() - interval '{window}'")
+    return f"{alias}.published_at < now() - interval '{window}' AND {alias}.ingested_at < now() - interval '{window}'"
 
 
 _OLD_EMBEDDINGS = f"SELECT p.id FROM papers p WHERE p.abstract_embedding IS NOT NULL AND {_older_than(EMBED_KEEP)}"
@@ -75,9 +75,12 @@ _DEAD_PAPERS = f"""
                           OR (e.target_type = 'paper' AND e.target_id = p.id)))
 """
 
+
 def _drop_edges(node_type: str) -> str:
-    return (f"DELETE FROM knowledge_graph_edges WHERE (source_type = '{node_type}' AND source_id = ANY(:ids)) "
-            f"OR (target_type = '{node_type}' AND target_id = ANY(:ids))")
+    return (
+        f"DELETE FROM knowledge_graph_edges WHERE (source_type = '{node_type}' AND source_id = ANY(:ids)) "
+        f"OR (target_type = '{node_type}' AND target_id = ANY(:ids))"
+    )
 
 
 CLEAR_EMBEDDINGS = ["UPDATE papers SET abstract_embedding = NULL WHERE id = ANY(:ids)"]
@@ -138,7 +141,7 @@ def _in_batches(db, select_ids: str, statements: list[str]) -> int:
     ids = [r[0] for r in db.execute(text(select_ids))]
     done = 0
     for i in range(0, len(ids), DELETE_BATCH):
-        batch = {"ids": ids[i:i + DELETE_BATCH]}
+        batch = {"ids": ids[i : i + DELETE_BATCH]}
         for sql in statements:
             n = db.execute(text(sql), batch).rowcount
         done += n
@@ -152,22 +155,31 @@ def run(dry_run: bool = False, full: bool = False):
     try:
         before = db.execute(text(_DB_SIZE)).scalar()
         if dry_run:
-            return {"dry_run": True, "db_size": before,
-                    "cards_to_clear": _count(db, "SELECT id FROM models WHERE ai_summary IS NOT NULL "
-                                                 "AND model_card_raw IS NOT NULL"),
-                    "models_to_delete": _count(db, _DEAD_MODELS),
-                    "model_history_to_thin": _count(db, _thin_ids("model_download_history", "model_id")),
-                    "paper_history_to_thin": _count(db, _thin_ids("paper_metrics_history", "paper_id")),
-                    "embeddings_to_clear": _count(db, _OLD_EMBEDDINGS),
-                    "papers_to_delete": _count(db, _DEAD_PAPERS)}
+            return {
+                "dry_run": True,
+                "db_size": before,
+                "cards_to_clear": _count(
+                    db, "SELECT id FROM models WHERE ai_summary IS NOT NULL AND model_card_raw IS NOT NULL"
+                ),
+                "models_to_delete": _count(db, _DEAD_MODELS),
+                "model_history_to_thin": _count(db, _thin_ids("model_download_history", "model_id")),
+                "paper_history_to_thin": _count(db, _thin_ids("paper_metrics_history", "paper_id")),
+                "embeddings_to_clear": _count(db, _OLD_EMBEDDINGS),
+                "papers_to_delete": _count(db, _DEAD_PAPERS),
+            }
 
         cards = db.execute(text(_CLEAR_CARDS)).rowcount
         db.commit()
         # In committed batches, so no single statement nears Supabase's
         # 2-minute statement timeout however many models have gone stale.
-        models = _in_batches(db, _DEAD_MODELS, [
-            "DELETE FROM model_download_history WHERE model_id = ANY(:ids)",
-            "DELETE FROM models WHERE id = ANY(:ids)"])
+        models = _in_batches(
+            db,
+            _DEAD_MODELS,
+            [
+                "DELETE FROM model_download_history WHERE model_id = ANY(:ids)",
+                "DELETE FROM models WHERE id = ANY(:ids)",
+            ],
+        )
         model_hist = db.execute(text(_thin("model_download_history", "model_id"))).rowcount
         paper_hist = db.execute(text(_thin("paper_metrics_history", "paper_id"))).rowcount
         db.commit()
@@ -179,13 +191,28 @@ def run(dry_run: bool = False, full: bool = False):
 
     # VACUUM can't run inside a transaction. Plain VACUUM makes the freed space
     # reusable; FULL rewrites the tables (briefly locking them) to shrink them.
-    tables = ("models", "model_download_history", "paper_metrics_history", "papers",
-              "knowledge_graph_edges", "paper_authors", "authors", "paper_intelligence_scores")
+    tables = (
+        "models",
+        "model_download_history",
+        "paper_metrics_history",
+        "papers",
+        "knowledge_graph_edges",
+        "paper_authors",
+        "authors",
+        "paper_intelligence_scores",
+    )
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
         for t in tables:
             conn.execute(text(f"VACUUM {'FULL ' if full else ''}ANALYZE {t}"))
         after = conn.execute(text(_DB_SIZE)).scalar()
-    return {"db_size_before": before, "db_size_after": after, "cards_cleared": cards,
-            "models_deleted": models, "model_history_thinned": model_hist,
-            "paper_history_thinned": paper_hist, "embeddings_cleared": embeddings,
-            "papers_deleted": papers, "authors_deleted": authors}
+    return {
+        "db_size_before": before,
+        "db_size_after": after,
+        "cards_cleared": cards,
+        "models_deleted": models,
+        "model_history_thinned": model_hist,
+        "paper_history_thinned": paper_hist,
+        "embeddings_cleared": embeddings,
+        "papers_deleted": papers,
+        "authors_deleted": authors,
+    }

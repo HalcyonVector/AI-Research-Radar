@@ -5,6 +5,7 @@ and forwarded here as a header, since this API has no user/account model at
 all. Requests without the header (e.g. direct API/Swagger use) fall back to a
 single shared "anonymous" bucket, matching the old (pre-scoping) behavior.
 """
+
 from fastapi import Header
 
 ANONYMOUS = "anonymous"

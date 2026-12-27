@@ -1,4 +1,5 @@
 """FastAPI application factory (spec 2.1)."""
+
 import logging
 import os
 import time
@@ -12,8 +13,19 @@ from src.middleware.rate_limit import rate_limit_middleware
 from src.database import is_up as db_up, session_scope
 from src.redis_client import is_up as redis_up
 from src.routers import (
-    papers, trends, models, search, dashboard, graph, briefings, intelligence, internal,
-    authors, organizations, bookmarks, watches,
+    papers,
+    trends,
+    models,
+    search,
+    dashboard,
+    graph,
+    briefings,
+    intelligence,
+    internal,
+    authors,
+    organizations,
+    bookmarks,
+    watches,
 )
 
 logger = logging.getLogger(__name__)

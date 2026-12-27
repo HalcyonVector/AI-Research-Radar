@@ -1,4 +1,5 @@
 """Shared column helpers."""
+
 import uuid
 from sqlalchemy import DateTime, func
 from sqlalchemy.orm import mapped_column

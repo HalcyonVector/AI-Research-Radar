@@ -1,4 +1,5 @@
 """Research DNA read + genetic-distance comparison (spec 1.4.8.5)."""
+
 import math
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,14 +8,25 @@ from src.models.intelligence.paper_concept_composition import PaperConceptCompos
 
 
 def get_dna(db: Session, paper_id: str) -> dict:
-    rows = db.execute(select(PaperConceptComposition).where(PaperConceptComposition.paper_id == paper_id)
-                      .order_by(PaperConceptComposition.weight.desc())).scalars().all()
-    return {"paper_id": str(paper_id),
-            "composition": [{"concept": r.concept, "weight": r.weight, "rationale": r.rationale} for r in rows]}
+    rows = (
+        db.execute(
+            select(PaperConceptComposition)
+            .where(PaperConceptComposition.paper_id == paper_id)
+            .order_by(PaperConceptComposition.weight.desc())
+        )
+        .scalars()
+        .all()
+    )
+    return {
+        "paper_id": str(paper_id),
+        "composition": [{"concept": r.concept, "weight": r.weight, "rationale": r.rationale} for r in rows],
+    }
 
 
 def _vec(db: Session, paper_id: str) -> dict[str, float]:
-    rows = db.execute(select(PaperConceptComposition).where(PaperConceptComposition.paper_id == paper_id)).scalars().all()
+    rows = (
+        db.execute(select(PaperConceptComposition).where(PaperConceptComposition.paper_id == paper_id)).scalars().all()
+    )
     return {r.concept: r.weight for r in rows}
 
 
@@ -33,19 +45,28 @@ def similar_dna(db: Session, paper_id: str, limit=6) -> dict:
     if not target:
         return {"paper_id": str(paper_id), "matches": []}
     concepts = list(target.keys())
-    candidate_ids = db.execute(
-        select(PaperConceptComposition.paper_id).where(
-            PaperConceptComposition.concept.in_(concepts),
-            PaperConceptComposition.paper_id != paper_id,
-        ).distinct()
-    ).scalars().all()
+    candidate_ids = (
+        db.execute(
+            select(PaperConceptComposition.paper_id)
+            .where(
+                PaperConceptComposition.concept.in_(concepts),
+                PaperConceptComposition.paper_id != paper_id,
+            )
+            .distinct()
+        )
+        .scalars()
+        .all()
+    )
     if not candidate_ids:
         return {"paper_id": str(paper_id), "matches": []}
 
     # batch-fetch every candidate's concept vector in one query (was one _vec()
     # query + one db.get() per candidate)
-    rows = db.execute(select(PaperConceptComposition).where(
-        PaperConceptComposition.paper_id.in_(candidate_ids))).scalars().all()
+    rows = (
+        db.execute(select(PaperConceptComposition).where(PaperConceptComposition.paper_id.in_(candidate_ids)))
+        .scalars()
+        .all()
+    )
     vecs: dict = {}
     for r in rows:
         vecs.setdefault(r.paper_id, {})[r.concept] = r.weight
@@ -61,6 +82,10 @@ def similar_dna(db: Session, paper_id: str, limit=6) -> dict:
     for cid, dist in ranked:
         p = papers.get(cid)
         if p:
-            matches.append({"paper": {"id": str(p.id), "title": p.title, "arxiv_id": p.arxiv_id},
-                            "genetic_distance": round(dist, 3)})
+            matches.append(
+                {
+                    "paper": {"id": str(p.id), "title": p.title, "arxiv_id": p.arxiv_id},
+                    "genetic_distance": round(dist, 3),
+                }
+            )
     return {"paper_id": str(paper_id), "matches": matches}

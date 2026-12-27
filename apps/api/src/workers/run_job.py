@@ -14,6 +14,7 @@ exits, so the web process never carries job memory at all. A self-imposed RSS
 ceiling (below) makes a runaway job kill only itself, with a clear log line,
 instead of taking the whole instance (and the API with it) down.
 """
+
 import gc
 import importlib
 import json
@@ -40,8 +41,11 @@ def _watchdog() -> None:
         time.sleep(1.0)
         rss = _rss_mb()
         if rss > RSS_LIMIT_MB:
-            print(f"[run_job] ABORT: RSS {rss:.0f}MB exceeded {RSS_LIMIT_MB}MB ceiling "
-                  "-- killing this job only so the web process survives", flush=True)
+            print(
+                f"[run_job] ABORT: RSS {rss:.0f}MB exceeded {RSS_LIMIT_MB}MB ceiling "
+                "-- killing this job only so the web process survives",
+                flush=True,
+            )
             os._exit(137)
 
 

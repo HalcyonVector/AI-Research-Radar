@@ -1,4 +1,5 @@
 """SQLAlchemy engine + session management."""
+
 from collections.abc import Generator
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker

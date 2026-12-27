@@ -13,6 +13,7 @@ Runs synchronously (not via Celery) so progress is visible for a one-off backfil
 of the current ~850 papers. For ongoing ingestion this same logic runs as the
 `workers.ingestion.openalex.run` Celery task, triggered from /internal/ingest/enrich.
 """
+
 import sys
 from sqlalchemy import select, func
 
@@ -27,9 +28,7 @@ def main():
     db = session_scope()
     try:
         total = db.scalar(select(func.count()).select_from(Paper)) or 0
-        pending = db.execute(
-            select(Paper).where(Paper.affiliations_enriched_at.is_(None)).limit(limit)
-        ).scalars().all()
+        pending = db.execute(select(Paper).where(Paper.affiliations_enriched_at.is_(None)).limit(limit)).scalars().all()
         print(f"Papers total: {total}  |  pending enrichment: {len(pending)}")
 
         processed, matched_total = 0, 0
@@ -40,8 +39,9 @@ def main():
             processed += 1
             if matched:
                 rows = db.execute(
-                    select(PaperAuthor.org_id, PaperAuthor.author_id)
-                    .where(PaperAuthor.paper_id == paper.id, PaperAuthor.org_id.isnot(None))
+                    select(PaperAuthor.org_id, PaperAuthor.author_id).where(
+                        PaperAuthor.paper_id == paper.id, PaperAuthor.org_id.isnot(None)
+                    )
                 ).all()
                 for org_id, author_id in rows:
                     touched_orgs.add(org_id)
