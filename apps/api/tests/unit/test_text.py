@@ -1,4 +1,4 @@
-from src.utils.text import normalize_whitespace, normalize_name, extract_arxiv_ids
+from src.utils.text import extract_arxiv_ids, normalize_name, normalize_whitespace
 
 
 def test_normalize_whitespace():

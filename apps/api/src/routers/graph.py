@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.services import graph_service
 
@@ -22,8 +23,9 @@ def author_graph(author_id: str, depth: int = 2, db: Session = Depends(get_db)):
 
 @router.get("/category/{slug}")
 def category_graph(slug: str, depth: int = 1, db: Session = Depends(get_db)):
-    from src.models import ResearchCategory
     from sqlalchemy import select
+
+    from src.models import ResearchCategory
 
     c = db.execute(select(ResearchCategory).where(ResearchCategory.slug == slug)).scalar_one_or_none()
     if not c:

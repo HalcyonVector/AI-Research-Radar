@@ -23,10 +23,12 @@ Safe to re-run / re-trigger if it times out client-side — already-correct
 papers are left untouched either way.
 """
 
-import time
 import logging
+import time
+
 import feedparser
-from sqlalchemy import select, func
+from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper, PaperCategory

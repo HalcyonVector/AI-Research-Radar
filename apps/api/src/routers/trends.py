@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from src.database import get_db
-from src.services import trend_service, paper_service
+from src.services import paper_service, trend_service
 
 router = APIRouter(prefix="/trends", tags=["trends"])
 

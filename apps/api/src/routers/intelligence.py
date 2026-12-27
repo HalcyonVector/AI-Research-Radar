@@ -1,16 +1,18 @@
 """Layer 3 — Research Intelligence Engine endpoints (spec 1.4.8 / 4.2)."""
 
 import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.services.intelligence import (
-    dna_service,
     breakthrough_service,
+    dna_service,
     frontier_service,
+    lab_scorecard_service,
     narrative_service,
     talent_service,
-    lab_scorecard_service,
 )
 
 router = APIRouter(prefix="/intelligence", tags=["intelligence"])
@@ -19,8 +21,8 @@ router = APIRouter(prefix="/intelligence", tags=["intelligence"])
 def _validate_uuid(paper_id: str) -> None:
     try:
         uuid.UUID(paper_id)
-    except ValueError:
-        raise HTTPException(404, "Paper not found")
+    except ValueError as exc:
+        raise HTTPException(404, "Paper not found") from exc
 
 
 @router.get("/sleeping-giants")

@@ -1,12 +1,12 @@
 """Research narratives + chain reads (spec 1.4.8.10, .1, .2, .4, .6, .7)."""
 
-from sqlalchemy import select, desc
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
-from src.models import Paper, Organization, Model, Repository
-from src.models.intelligence.research_narrative import ResearchNarrative
-from src.models.intelligence.evolution_timeline_event import EvolutionTimelineEvent
+
+from src.models import KnowledgeGraphEdge, Model, Organization, Paper, Repository
 from src.models.intelligence.collaboration_cluster import CollaborationCluster
-from src.models import KnowledgeGraphEdge
+from src.models.intelligence.evolution_timeline_event import EvolutionTimelineEvent
+from src.models.intelligence.research_narrative import ResearchNarrative
 
 
 def narratives(db: Session, scope=None, scope_ref=None, limit=10) -> dict:

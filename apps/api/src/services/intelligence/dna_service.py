@@ -1,8 +1,10 @@
 """Research DNA read + genetic-distance comparison (spec 1.4.8.5)."""
 
 import math
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from src.models import Paper
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
 

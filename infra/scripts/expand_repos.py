@@ -19,6 +19,7 @@ shell/job against the API container, not as part of a web request.
 """
 
 import sys
+
 from src.workers.ingestion.github import crawl
 
 

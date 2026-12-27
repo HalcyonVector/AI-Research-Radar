@@ -1,6 +1,7 @@
 """Seed the 15 primary research categories (spec 1.4.3)."""
 
-import sys, pathlib
+import pathlib
+import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "apps" / "api"))
 

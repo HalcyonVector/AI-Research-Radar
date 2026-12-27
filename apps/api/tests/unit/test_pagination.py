@@ -1,4 +1,4 @@
-from src.utils.pagination import encode_cursor, decode_cursor
+from src.utils.pagination import decode_cursor, encode_cursor
 
 
 def test_roundtrip():

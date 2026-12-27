@@ -5,6 +5,7 @@ error) they return None and the caller falls back to metadata-only summarization
 """
 
 import requests
+
 from src.config import settings
 
 MAX_CHARS = 6000

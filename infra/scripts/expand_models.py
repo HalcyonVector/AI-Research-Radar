@@ -16,8 +16,8 @@ as a one-off shell/job against the API container, not as part of a web request.
 """
 
 import sys
-from src.workers.ingestion.huggingface import crawl
 
+from src.workers.ingestion.huggingface import crawl
 
 # lastModified is deliberately excluded: it drags in test uploads, training
 # checkpoints and LoRA style packs. downloads + likes are the quality axes.

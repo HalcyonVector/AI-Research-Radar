@@ -1,8 +1,10 @@
 """Sleeping Giants + Influence read (spec 1.4.8.3, 1.4.8.8)."""
 
-from datetime import datetime, timezone
-from sqlalchemy import select, desc
+from datetime import UTC, datetime
+
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
+
 from src.models import Paper, PaperCategory, ResearchCategory
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
 
@@ -48,7 +50,7 @@ def sleeping_giants(db: Session, limit=10, offset=0, category=None) -> dict:
             for s, p in rows
         ],
         "has_more": has_more,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }
 
 

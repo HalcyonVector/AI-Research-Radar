@@ -8,15 +8,17 @@ backlog drains in order of importance.
 """
 
 import time
+
 from sqlalchemy import desc, select
+
+from src.ai.llm import RateLimited, complete_json, model_name
+from src.ai.prompts import DNA_PROMPT, vocabulary_block
+from src.ai.vocabulary import VOCAB_SET
 from src.celery_app import celery_app
+from src.config import settings
 from src.database import session_scope
 from src.models import Paper
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
-from src.ai.llm import RateLimited, complete_json, model_name
-from src.ai.prompts import DNA_PROMPT, vocabulary_block
-from src.config import settings
-from src.ai.vocabulary import VOCAB_SET
 
 SPACING_S = 15  # stays under the free ~8K tokens/minute cap
 

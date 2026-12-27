@@ -1,8 +1,10 @@
 """Frontier Predictor — scikit-learn over trend history (spec 1.4.8.9)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import numpy as np
 from sqlalchemy import select
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import ResearchCategory, TrendSnapshot
@@ -48,7 +50,7 @@ def train_and_score_frontier_predictor(horizon_weeks: int = 24):
             from sklearn.linear_model import LogisticRegression
 
             model = LogisticRegression(max_iter=500).fit(np.array(X), np.array(y))
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         made = 0
         for c in cats:
             feats = _features(per_cat[c.id][-4:])

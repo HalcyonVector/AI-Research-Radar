@@ -11,7 +11,7 @@ deleted from the database; low-traction models stay tracked, just un-summarized.
 """
 
 import redis
-from sqlalchemy import select, or_
+from sqlalchemy import or_, select
 from src.config import settings
 from src.database import session_scope
 from src.models import Model

@@ -15,15 +15,15 @@ lack that DOI in OpenAlex, so we fall back to a title search.
 """
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import requests
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 
 from src.celery_app import celery_app
-from src.database import session_scope
 from src.config import settings
-from src.models import Paper, PaperAuthor, Author, Organization
+from src.database import session_scope
+from src.models import Author, Organization, Paper, PaperAuthor
 from src.utils.text import normalize_name, normalize_whitespace
 
 OPENALEX_BASE = "https://api.openalex.org/works"
@@ -126,7 +126,7 @@ def enrich_paper(db, paper: Paper) -> int:
         work = fetch_work(paper.arxiv_id, paper.title) if paper.arxiv_id else _fetch_by_title(paper.title)
     except Exception:
         return 0
-    paper.affiliations_enriched_at = datetime.now(timezone.utc)
+    paper.affiliations_enriched_at = datetime.now(UTC)
     if not work:
         return 0
 

@@ -1,8 +1,10 @@
 import uuid
-from datetime import datetime, date
-from sqlalchemy import String, Text, Integer, Boolean, Date, DateTime, func
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from datetime import date, datetime
+
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from src.database import Base
 
 

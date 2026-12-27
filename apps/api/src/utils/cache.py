@@ -1,9 +1,10 @@
 """Redis cache helpers with graceful degradation."""
 
-import json
 import functools
-from src.redis_client import redis_client
+import json
+
 from src.config import settings
+from src.redis_client import redis_client
 
 
 def cache_get(key: str):

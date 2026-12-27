@@ -29,7 +29,7 @@ from sqlalchemy import select, update
 from src.celery_app import celery_app
 from src.config import settings
 from src.database import session_scope
-from src.models import Paper, Citation
+from src.models import Citation, Paper
 
 BATCH_URL = "https://api.semanticscholar.org/graph/v1/paper/batch"
 FIELDS = "citationCount,externalIds,references.externalIds"

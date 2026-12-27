@@ -10,7 +10,8 @@ This reports how many are missing; with --fix it enqueues embedding tasks for th
 """
 
 import sys
-from sqlalchemy import select, func
+
+from sqlalchemy import func, select
 from src.database import session_scope
 from src.models import Paper
 

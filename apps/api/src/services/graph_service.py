@@ -1,8 +1,9 @@
 """Knowledge graph traversal (spec 1.4.7, 4.2)."""
 
-from sqlalchemy import select, or_, and_
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
-from src.models import KnowledgeGraphEdge, Paper, Author, Organization, Model, Repository, ResearchCategory
+
+from src.models import Author, KnowledgeGraphEdge, Model, Organization, Paper, Repository, ResearchCategory
 
 # Intelligence chains (propagation, cross-pollination) store one row per step
 # with synthetic target ids; they are read via narrative_service, not drawn.

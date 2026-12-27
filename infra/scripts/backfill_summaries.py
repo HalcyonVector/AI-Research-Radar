@@ -10,13 +10,12 @@ papers that already have ai_summary.
 """
 
 from sqlalchemy import select
-
 from src.database import session_scope
-from src.models import Paper, Model, Repository
-from src.workers.ai.summary import generate as gen_sum
+from src.models import Model, Paper, Repository
 from src.workers.ai.embedding import generate as gen_emb
 from src.workers.ai.model_summary import generate as gen_model_sum
 from src.workers.ai.repo_summary import generate as gen_repo_sum
+from src.workers.ai.summary import generate as gen_sum
 
 
 def _missing_ids(db, id_col, filter_col):

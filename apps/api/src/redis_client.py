@@ -1,7 +1,9 @@
 """Redis client (cache, rate limit, bloom-ish dedup set)."""
 
 import ssl
+
 import redis
+
 from src.config import settings
 
 # The Actions workflow passes REDIS_URL from an optional secret, which arrives

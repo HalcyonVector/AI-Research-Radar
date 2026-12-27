@@ -3,10 +3,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.middleware.auth import require_admin
 from src.services import apikey_service
-from src.utils.joblock import job_lock, JobLockedError
+from src.utils.joblock import JobLockedError, job_lock
 from src.utils.memcleanup import release_job_memory
 from src.utils.subjob import run_isolated
 
@@ -30,7 +31,7 @@ def ingest_trigger():
     """Bundled manual/admin trigger - kept for convenience. The ingest-cron
     workflow calls POST /ingest/trigger/{job} once per pipeline instead (see
     that endpoint's docstring for why)."""
-    from src.workers.ingestion import arxiv, huggingface, github
+    from src.workers.ingestion import arxiv, github, huggingface
 
     try:
         with job_lock("ingest_trigger"):
@@ -38,7 +39,7 @@ def ingest_trigger():
             run_isolated(huggingface.run)
             run_isolated(github.run)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "pipelines": ["arxiv", "huggingface", "github"]}
@@ -50,7 +51,7 @@ INGEST_TRIGGER_JOBS = ["arxiv", "huggingface", "github"]
 @router.post("/ingest/trigger/{job}")
 def ingest_trigger_job(job: str):
     """Run exactly one ingestion pipeline (see INGEST_TRIGGER_JOBS)."""
-    from src.workers.ingestion import arxiv, huggingface, github
+    from src.workers.ingestion import arxiv, github, huggingface
 
     jobs = {"arxiv": arxiv.run, "huggingface": huggingface.run, "github": github.run}
     if job not in jobs:
@@ -59,7 +60,7 @@ def ingest_trigger_job(job: str):
         with job_lock(f"ingest_trigger_{job}"):
             run_isolated(jobs[job])
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": job}
@@ -75,10 +76,10 @@ def ingest_enrich():
     orchestrate.run_weekly - see routers.internal.intelligence_weekly_job).
     Use POST /ingest/enrich/{job} once per job instead; the ingest-cron
     workflow already does."""
-    from src.workers.ingestion import semantic_scholar, social, openalex
-    from src.workers.scoring import paper_scores, trend_scores, model_scores
-    from src.workers.intelligence import orchestrate
     from src.workers.graph import edge_builder
+    from src.workers.ingestion import openalex, semantic_scholar, social
+    from src.workers.intelligence import orchestrate
+    from src.workers.scoring import model_scores, paper_scores, trend_scores
 
     try:
         with job_lock("ingest_enrich"):
@@ -91,7 +92,7 @@ def ingest_enrich():
             run_isolated(edge_builder.rebuild)
             run_isolated(orchestrate.run_daily)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {
@@ -131,11 +132,11 @@ def ingest_enrich_job(job: str):
     shape that caused the weekly OOM - it just hadn't been split yet. Call
     this once per job so each gets its own request and its garbage is
     collected before the next one starts."""
-    from src.workers.ingestion import semantic_scholar, social, openalex
-    from src.workers.scoring import paper_scores, trend_scores, model_scores
-    from src.workers.intelligence import orchestrate
-    from src.workers.graph import edge_builder
     from src.workers.ai import backfill
+    from src.workers.graph import edge_builder
+    from src.workers.ingestion import openalex, semantic_scholar, social
+    from src.workers.intelligence import orchestrate
+    from src.workers.scoring import model_scores, paper_scores, trend_scores
 
     jobs = {
         "ai-backfill": backfill.run,
@@ -154,7 +155,7 @@ def ingest_enrich_job(job: str):
         with job_lock(f"ingest_enrich_{job}"):
             run_isolated(jobs[job])
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": job}
@@ -182,7 +183,7 @@ def ingest_crawl_job(job: str, target: int | None = None):
     target total models; github: target_per_query) -- omit to use those
     defaults.
     """
-    from src.workers.ingestion import huggingface, github
+    from src.workers.ingestion import github, huggingface
 
     jobs = {"huggingface": huggingface.crawl, "github": github.crawl}
     if job not in jobs:
@@ -194,7 +195,7 @@ def ingest_crawl_job(job: str, target: int | None = None):
         with job_lock(f"ingest_crawl_{job}"):
             run_isolated(jobs[job], **kwargs)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": f"{job}_crawl"}
@@ -214,7 +215,7 @@ def categories_backfill():
             run_isolated(backfill_categories.run)
             return {"status": "done", "job": "categories_backfill"}
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
 
@@ -228,7 +229,7 @@ def scores_recompute():
             run_isolated(paper_scores.run_all)
             run_isolated(trend_scores.run)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "jobs": ["paper_scores", "trend_scores"]}
@@ -242,7 +243,7 @@ def briefing_generate():
         with job_lock("briefing_generate"):
             run_isolated(briefing.generate)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": "weekly_briefing"}
@@ -261,7 +262,7 @@ def intelligence_recompute():
         with job_lock("intelligence_recompute"):
             run_isolated(orchestrate.run_daily)
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": "intelligence_daily"}
@@ -290,12 +291,12 @@ def intelligence_weekly_job(job: str):
     (the ingest-cron workflow now does exactly that) so each job gets its own
     request and its garbage is collected before the next one starts."""
     from src.workers.intelligence import (
-        propagation,
-        genealogy,
+        collaboration,
         cross_pollination,
         evolution,
-        collaboration,
         frontier,
+        genealogy,
+        propagation,
     )
 
     jobs = {
@@ -312,7 +313,7 @@ def intelligence_weekly_job(job: str):
         with job_lock(f"intelligence_weekly_{job}"):
             run_isolated(jobs[job])
     except JobLockedError as e:
-        raise _locked_conflict(e)
+        raise _locked_conflict(e) from e
     finally:
         release_job_memory()
     return {"status": "queued", "job": job}
@@ -386,5 +387,5 @@ def jobs_unlock():
         holder = redis_client.get(LOCK_KEY)
         redis_client.delete(LOCK_KEY)
     except Exception as e:
-        raise HTTPException(500, f"could not clear lock: {e}")
+        raise HTTPException(500, f"could not clear lock: {e}") from e
     return {"status": "unlocked", "previous_holder": holder}

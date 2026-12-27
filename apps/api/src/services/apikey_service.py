@@ -5,9 +5,10 @@ is returned exactly once at creation time.
 """
 
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from secrets import token_urlsafe
-from sqlalchemy import select, desc
+
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from src.models import ApiKey
@@ -64,6 +65,6 @@ def verify(db: Session, presented_key: str) -> bool:
     ).scalar_one_or_none()
     if not row:
         return False
-    row.last_used_at = datetime.now(timezone.utc)
+    row.last_used_at = datetime.now(UTC)
     db.commit()
     return True

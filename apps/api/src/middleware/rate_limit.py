@@ -5,10 +5,12 @@ bucketed by the key prefix. The API stays publicly readable without a key.
 """
 
 import time
+
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from src.redis_client import redis_client
+
 from src.config import settings
+from src.redis_client import redis_client
 
 WINDOW = 60
 API_KEY_LIMIT = 300

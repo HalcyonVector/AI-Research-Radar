@@ -1,7 +1,8 @@
 """Topic watch CRUD + digest service (feature: watches)."""
 
-from datetime import datetime, timedelta, timezone
-from sqlalchemy import select, desc
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from src.models import TopicWatch
@@ -58,7 +59,7 @@ def _new_filters(w: TopicWatch) -> dict:
     if w.last_checked_at:
         filters["ingested_after"] = w.last_checked_at
     else:
-        filters["date_from"] = datetime.now(timezone.utc) - FIRST_CHECK_WINDOW
+        filters["date_from"] = datetime.now(UTC) - FIRST_CHECK_WINDOW
     return filters
 
 
@@ -78,7 +79,7 @@ def digest(db: Session, client_key: str, watch_id: str) -> dict | None:
 
     result = paper_service.list_papers(db, sort="published_at", limit=20, **_new_filters(w))
 
-    w.last_checked_at = datetime.now(timezone.utc)
+    w.last_checked_at = datetime.now(UTC)
     db.commit()
 
     return {

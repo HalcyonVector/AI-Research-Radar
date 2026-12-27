@@ -2,9 +2,9 @@
 
 from sqlalchemy.orm import Session
 
+from src.ai import llm
 from src.models import Paper
 from src.services import paper_service
-from src.ai import llm
 
 
 def _truncate(text: str | None, n: int = 1200) -> str:

@@ -15,7 +15,6 @@ Create Date: 2026-11-18
 """
 
 from alembic import op
-
 from src.db_security import enable_rls
 
 revision = "0009"

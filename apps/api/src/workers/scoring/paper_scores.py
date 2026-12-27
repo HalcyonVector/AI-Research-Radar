@@ -1,11 +1,13 @@
 """Nightly paper scoring (spec 3.3)."""
 
 from datetime import date
+
 from sqlalchemy import select, text
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper, PaperMetricsHistory
-from src.utils.scoring import impact_score, momentum_score, innovation_score, composite_score
+from src.utils.scoring import composite_score, impact_score, innovation_score, momentum_score
 
 CENTROID_PAPERS = 500  # newest embedded papers per category that form its centroid
 

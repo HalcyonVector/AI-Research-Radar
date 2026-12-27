@@ -1,10 +1,12 @@
 import hashlib
 import logging
 import time
-from sqlalchemy import select, text, desc
+
+from sqlalchemy import desc, select, text
 from sqlalchemy.orm import Session
-from src.models import Model, Repository
+
 from src.ai.embeddings import embed_text
+from src.models import Model, Repository
 from src.utils.cache import cache_get, cache_set
 
 logger = logging.getLogger(__name__)

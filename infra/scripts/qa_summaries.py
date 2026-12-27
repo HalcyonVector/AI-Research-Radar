@@ -12,6 +12,7 @@ rows' ai_summary and re-enqueues them so the worker regenerates a fresh card.
 """
 
 import sys
+
 from sqlalchemy import select
 from src.database import session_scope
 from src.models import Model, Repository

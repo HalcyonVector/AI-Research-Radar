@@ -16,6 +16,7 @@ plus one GET per Vercel CDN miss. Payloads total about 2MB.
 """
 
 import json
+from datetime import UTC
 from urllib.parse import urlencode
 
 import requests
@@ -71,12 +72,13 @@ def _pages(db):
 def _featured_paper_ids(db) -> list[str]:
     """Trending this month and this week, plus the Sleeping Giants list:
     the papers the dashboard links to."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from src.services import dashboard_service, paper_service
     from src.services.intelligence import breakthrough_service
 
     ids = [p["id"] for p in dashboard_service.dashboard(db)["trending_papers"]]
-    week = datetime.now(timezone.utc) - timedelta(days=7)
+    week = datetime.now(UTC) - timedelta(days=7)
     ids += [p["id"] for p in paper_service.list_papers(db, date_from=week, limit=5)["data"]]
     ids += [g["paper"]["id"] for g in breakthrough_service.sleeping_giants(db, 10)["data"]]
     return list(dict.fromkeys(ids))

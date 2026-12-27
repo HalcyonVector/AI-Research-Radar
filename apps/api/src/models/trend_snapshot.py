@@ -1,8 +1,10 @@
 import uuid
-from datetime import datetime, date
-from sqlalchemy import String, Integer, Float, Date, DateTime, ForeignKey, UniqueConstraint, func
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+from datetime import date, datetime
+
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from src.database import Base
 
 

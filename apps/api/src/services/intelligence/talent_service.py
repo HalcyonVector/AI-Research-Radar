@@ -9,8 +9,9 @@ for the paper/author counts this ingests today; revisit with a nightly
 worker + table if that stops being true.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -80,5 +81,5 @@ def recent_moves(db: Session, limit: int = 20, org_id: str | None = None) -> dic
     return {
         "data": moves[:limit],
         "total_moves_found": len(moves),
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }

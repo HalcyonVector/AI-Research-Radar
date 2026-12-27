@@ -2,12 +2,14 @@
 
 import logging
 from datetime import date, datetime
+
 import requests
-from sqlalchemy import select, func
+from sqlalchemy import func, select
+
 from src.celery_app import celery_app
+from src.config import settings
 from src.database import session_scope
 from src.models import Model, ModelDownloadHistory, Paper
-from src.config import settings
 from src.utils.text import extract_arxiv_ids
 
 logger = logging.getLogger(__name__)

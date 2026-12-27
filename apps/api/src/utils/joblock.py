@@ -18,6 +18,7 @@ used here as a best-effort guard, not a correctness requirement.
 import logging
 import uuid
 from contextlib import contextmanager
+
 from src.redis_client import redis_client
 
 logger = logging.getLogger(__name__)

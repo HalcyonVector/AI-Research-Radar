@@ -2,7 +2,9 @@
 
 import math
 from datetime import timedelta
+
 from sqlalchemy import func, select, update
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Model, ModelDownloadHistory

@@ -2,10 +2,11 @@
 
 import uuid
 
-from sqlalchemy import select, func
+from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, PaperCategory, ResearchCategory, KnowledgeGraphEdge
+from src.models import KnowledgeGraphEdge, Paper, PaperCategory, ResearchCategory
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
 
 

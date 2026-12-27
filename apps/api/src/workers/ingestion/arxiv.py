@@ -3,15 +3,17 @@
 import calendar
 import logging
 import time
+from datetime import UTC, datetime, timedelta
+
 import feedparser
 import requests
-from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper, PaperAuthor, PaperCategory, ResearchCategory
 from src.utils.text import normalize_whitespace
-from src.workers.ingestion.common import get_or_create_authors, category_for_arxiv
+from src.workers.ingestion.common import category_for_arxiv, get_or_create_authors
 
 logger = logging.getLogger(__name__)
 
@@ -74,8 +76,8 @@ def _parse_dt(t):
     feedparser._parse_date, which feedparser 6 no longer exposes, so every
     paper silently got published_at = ingest time.)"""
     if not t:
-        return datetime.now(timezone.utc)
-    return datetime.fromtimestamp(calendar.timegm(t), tz=timezone.utc)
+        return datetime.now(UTC)
+    return datetime.fromtimestamp(calendar.timegm(t), tz=UTC)
 
 
 @celery_app.task(name="workers.ingestion.arxiv.run", bind=True, max_retries=3)
@@ -148,7 +150,7 @@ def run(self, max_results: int = MAX_RESULTS):
         if len(failed) == len(CATEGORIES):
             raise RuntimeError(f"arXiv fetch failed for every category ({ingested} ingested)")
         newest = db.scalar(select(func.max(Paper.published_at)).where(Paper.source == "arxiv"))
-        if newest is None or datetime.now(timezone.utc) - newest > STALE_AFTER:
+        if newest is None or datetime.now(UTC) - newest > STALE_AFTER:
             raise RuntimeError(
                 f"newest arXiv paper is from {newest}; ingest looks stale (failed categories: {failed or 'none'})"
             )

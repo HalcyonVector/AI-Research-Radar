@@ -1,10 +1,12 @@
 from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
 from src.database import get_db
-from src.services import paper_service, graph_service, chat_service
 from src.middleware.auth import require_admin
+from src.services import chat_service, graph_service, paper_service
 
 router = APIRouter(prefix="/papers", tags=["papers"])
 
@@ -87,6 +89,7 @@ ON_DEMAND_SUMMARIES_PER_DAY = 150
 def summarize(paper_id: str, db: Session = Depends(get_db)):
     """Generate the AI summary for a paper that doesn't have one yet."""
     from datetime import date
+
     from src.redis_client import redis_client
     from src.workers.ai.summary import generate as gen
 

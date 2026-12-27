@@ -3,9 +3,10 @@
 import uuid
 
 from sqlalchemy import select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, Citation, PaperAuthor, Author, Organization, KnowledgeGraphEdge
+from src.models import Author, Citation, KnowledgeGraphEdge, Organization, Paper, PaperAuthor
 
 
 def _org_name(db, paper: Paper) -> str | None:

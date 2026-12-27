@@ -1,10 +1,11 @@
 """Knowledge-graph edge builder (spec 2.2 Graph Service)."""
 
-from sqlalchemy import select, or_
+from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, Model, Repository, Author, KnowledgeGraphEdge
+from src.models import Author, KnowledgeGraphEdge, Model, Paper, Repository
 
 
 def _ensure_edge(db, existing: set, st, sid, tt, tid, rel, source="derived", props=None, weight=1.0) -> int:

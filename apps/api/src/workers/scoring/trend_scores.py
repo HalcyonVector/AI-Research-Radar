@@ -1,11 +1,13 @@
 """Category trend scoring (spec 1.4.3)."""
 
 from datetime import date, timedelta
-from sqlalchemy import select, func
+
+from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import ResearchCategory, Paper, PaperCategory, TrendSnapshot
-from src.utils.scoring import growth_score, ewma
+from src.models import Paper, PaperCategory, ResearchCategory, TrendSnapshot
+from src.utils.scoring import ewma, growth_score
 
 # growth/momentum compare a "this week" vs "last week" window (spec 1.4.3). Until
 # the corpus spans at least two full weeks, "last week" is artificially empty and

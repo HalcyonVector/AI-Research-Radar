@@ -30,9 +30,9 @@ is a fast no-op except for whatever the first run couldn't fetch.
 """
 
 import time
+
 import feedparser
 from sqlalchemy import select
-
 from src.database import session_scope
 from src.models import Paper, PaperCategory
 from src.workers.ingestion.common import category_for_arxiv

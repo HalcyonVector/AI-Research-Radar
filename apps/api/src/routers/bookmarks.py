@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.middleware.client_key import get_client_key
 from src.services import bookmark_service

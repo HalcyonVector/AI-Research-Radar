@@ -7,18 +7,17 @@ and skips when no Postgres is reachable.
 
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
-
 from src.database import Base
 from src.models import Author, Bookmark, KnowledgeGraphEdge, Paper
 from src.models.paper import PaperAuthor
 from src.workers.maintenance import retention as R
 
-NOW = datetime.now(timezone.utc)
+NOW = datetime.now(UTC)
 OLD = NOW - timedelta(days=90)
 MID = NOW - timedelta(days=45)
 NEW = NOW - timedelta(days=5)

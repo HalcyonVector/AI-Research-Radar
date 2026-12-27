@@ -1,6 +1,6 @@
 """Bookmark CRUD service (feature: bookmarks)."""
 
-from sqlalchemy import select, desc
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from src.models import Bookmark

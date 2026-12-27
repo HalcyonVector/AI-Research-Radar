@@ -3,28 +3,30 @@
 import logging
 import os
 import time
+
 from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.config import settings
+from src.database import is_up as db_up
+from src.database import session_scope
 from src.middleware.rate_limit import rate_limit_middleware
-from src.database import is_up as db_up, session_scope
 from src.redis_client import is_up as redis_up
 from src.routers import (
-    papers,
-    trends,
-    models,
-    search,
+    authors,
+    bookmarks,
+    briefings,
     dashboard,
     graph,
-    briefings,
     intelligence,
     internal,
-    authors,
+    models,
     organizations,
-    bookmarks,
+    papers,
+    search,
+    trends,
     watches,
 )
 
@@ -44,8 +46,8 @@ def _warm_dashboard_cache_if_stale() -> None:
     the same ping that already runs every ~10 min, so a real visitor should
     now always find it warm.
     """
-    from src.utils.cache import cache_get, cache_set
     from src.services import dashboard_service
+    from src.utils.cache import cache_get, cache_set
 
     if cache_get("dashboard:v1"):
         return  # already warm, nothing to do

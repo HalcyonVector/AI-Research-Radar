@@ -1,8 +1,9 @@
 from datetime import date, timedelta
-from sqlalchemy import select, func, desc
-from sqlalchemy.orm import Session
-from src.models import ResearchCategory, TrendSnapshot, Paper, PaperCategory
 
+from sqlalchemy import desc, func, select
+from sqlalchemy.orm import Session
+
+from src.models import Paper, PaperCategory, ResearchCategory, TrendSnapshot
 
 HISTORY_WEEKS = 8
 

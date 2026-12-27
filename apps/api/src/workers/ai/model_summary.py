@@ -2,14 +2,16 @@
 
 import json
 import logging
+from datetime import UTC, datetime
+
 import requests
-from datetime import datetime, timezone
+
+from src.ai.content_fetch import fetch_hf_card
+from src.ai.llm import LLMError, complete_json, model_name
+from src.ai.prompts import MODEL_SUMMARY_PROMPT
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Model
-from src.ai.llm import complete_json, model_name, LLMError
-from src.ai.prompts import MODEL_SUMMARY_PROMPT
-from src.ai.content_fetch import fetch_hf_card
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +46,7 @@ def generate(self, model_id: str):
             if not REQUIRED.issubset(summary.keys()):
                 raise ValueError("model summary missing required fields")
             m.ai_summary = summary
-            m.ai_summary_generated_at = datetime.now(timezone.utc)
+            m.ai_summary_generated_at = datetime.now(UTC)
             m.ai_summary_model = model_name(lane="light")
             # The card is only needed to write the summary; keeping it was
             # ~69MB of the 500MB free database.

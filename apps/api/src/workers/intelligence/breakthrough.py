@@ -1,10 +1,12 @@
 """Emerging Breakthrough + Influence scores (spec 1.4.8.3, 1.4.8.8)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, PaperMetricsHistory, KnowledgeGraphEdge
+from src.models import KnowledgeGraphEdge, Paper, PaperMetricsHistory
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
 from src.utils.scoring import emerging_breakthrough_score, influence_score
 
@@ -87,7 +89,7 @@ def compute_breakthrough_scores(limit: int = 2000):
                 rec.ai_rationale = (
                     f"Citations still low ({p.citation_count}), but {driver} are the dominant growth signal this month."
                 )
-            rec.computed_at = datetime.now(timezone.utc)
+            rec.computed_at = datetime.now(UTC)
             n += 1
         db.commit()
         return {"scored": n}

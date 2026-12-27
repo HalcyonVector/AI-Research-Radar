@@ -7,9 +7,11 @@ than materialized — revisit with a nightly worker + table if that stops
 being true.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
+
 from src.models import Paper, PaperAuthor
 
 
@@ -20,7 +22,7 @@ def _normalize(value: float, lo: float, hi: float) -> float:
 
 
 def scorecard(db: Session, limit: int = 20, org_type: str | None = None) -> dict:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     cutoff_30d = now - timedelta(days=30)
 
     rows = (
@@ -57,7 +59,7 @@ def scorecard(db: Session, limit: int = 20, org_type: str | None = None) -> dict
             bucket["papers_30d"].add(pa.paper.id)
 
     entries = []
-    for org_id, b in by_org.items():
+    for _org_id, b in by_org.items():
         papers = list(b["papers"].values())
         paper_count = len(b["paper_ids"])
         if paper_count == 0:

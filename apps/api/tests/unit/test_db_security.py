@@ -8,7 +8,6 @@ import os
 
 import pytest
 from sqlalchemy import create_engine, text
-
 from src.db_security import enable_rls, tables_without_rls
 
 

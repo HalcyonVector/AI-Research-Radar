@@ -1,11 +1,12 @@
 """Evolution Timeline events (spec 1.4.8.6)."""
 
 from sqlalchemy import select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, Repository, Model
-from src.models.intelligence.paper_concept_composition import PaperConceptComposition
+from src.models import Model, Paper, Repository
 from src.models.intelligence.evolution_timeline_event import EvolutionTimelineEvent
+from src.models.intelligence.paper_concept_composition import PaperConceptComposition
 
 
 def _add(db, concept, stage, etype, eid, when):

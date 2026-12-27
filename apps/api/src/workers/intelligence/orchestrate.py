@@ -15,7 +15,7 @@ from src.celery_app import celery_app
 
 @celery_app.task(name="workers.intelligence.orchestrate.run_daily")
 def run_daily():
-    from src.workers.intelligence import dna, breakthrough
+    from src.workers.intelligence import breakthrough, dna
 
     dna.compute_research_dna.delay()
     breakthrough.compute_breakthrough_scores.delay()
@@ -24,7 +24,7 @@ def run_daily():
 
 @celery_app.task(name="workers.intelligence.orchestrate.run_weekly")
 def run_weekly():
-    from src.workers.intelligence import propagation, genealogy, cross_pollination, evolution, collaboration, frontier
+    from src.workers.intelligence import collaboration, cross_pollination, evolution, frontier, genealogy, propagation
 
     propagation.build_idea_propagation_chains.delay()
     genealogy.build_research_genealogy.delay()

@@ -4,6 +4,7 @@ Task modules are imported explicitly via TASK_MODULES below.
 """
 
 import ssl
+
 from celery import Celery
 from celery.schedules import crontab
 

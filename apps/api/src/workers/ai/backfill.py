@@ -19,8 +19,7 @@ SUMMARY_SPACING_S keeps each lane under the free ~8K tokens/minute cap.
 
 import logging
 import time
-
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import or_, select
 
@@ -48,7 +47,7 @@ _started = time.monotonic()
 def _embed_missing(db) -> int:
     # Retention clears embeddings once a paper is past EMBED_KEEP, so only
     # embed papers inside that window, or it would put them straight back.
-    cutoff = datetime.now(timezone.utc) - timedelta(days=EMBED_KEEP_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=EMBED_KEEP_DAYS)
     papers = (
         db.execute(
             select(Paper)

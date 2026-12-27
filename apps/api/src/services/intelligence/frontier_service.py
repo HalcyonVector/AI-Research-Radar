@@ -1,7 +1,8 @@
 """Frontier predictor read (spec 1.4.8.9)."""
 
-from sqlalchemy import select, desc
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
+
 from src.models import ResearchCategory
 from src.models.intelligence.frontier_prediction import FrontierPrediction
 

@@ -6,9 +6,11 @@ records them as SocialMention rows. Keeps the denormalised
 """
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import requests
-from sqlalchemy import select, func, desc
+from sqlalchemy import desc, func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper, SocialMention
@@ -110,7 +112,7 @@ def run(self, limit: int = LIMIT):
                 mentioned_at = None
                 if created_utc:
                     try:
-                        mentioned_at = datetime.fromtimestamp(float(created_utc), tz=timezone.utc)
+                        mentioned_at = datetime.fromtimestamp(float(created_utc), tz=UTC)
                     except Exception:
                         mentioned_at = None
                 permalink = h.get("permalink")

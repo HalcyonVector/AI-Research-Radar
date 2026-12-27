@@ -15,12 +15,11 @@ of the current ~850 papers. For ongoing ingestion this same logic runs as the
 """
 
 import sys
-from sqlalchemy import select, func
 
+from sqlalchemy import func, select
 from src.database import session_scope
-from src.models import Paper
-from src.workers.ingestion.openalex import enrich_paper, _refresh_denormalized_counts
-from src.models import PaperAuthor
+from src.models import Paper, PaperAuthor
+from src.workers.ingestion.openalex import _refresh_denormalized_counts, enrich_paper
 
 
 def main():

@@ -1,13 +1,15 @@
 """Weekly briefing generation (spec 5.5 / 1.4.5)."""
 
-from datetime import date, timedelta, datetime, timezone
-from sqlalchemy import select, desc, func
-from src.celery_app import celery_app
-from src.database import session_scope
-from src.models import Paper, Model, Repository, WeeklyReport
+from datetime import UTC, date, datetime, timedelta
+
+from sqlalchemy import desc, func, select
+
 from src.ai.llm import complete_json, model_name
 from src.ai.prompts import BRIEFING_PROMPT
+from src.celery_app import celery_app
 from src.config import settings
+from src.database import session_scope
+from src.models import Model, Paper, Repository, WeeklyReport
 from src.services.model_service import breakout_models
 
 
@@ -32,7 +34,7 @@ def generate(self):
         week_end = week_start + timedelta(days=6)
         if db.execute(select(WeeklyReport).where(WeeklyReport.week_start == week_start)).scalar_one_or_none():
             return {"skipped": "exists"}
-        since = datetime.now(timezone.utc) - timedelta(days=7)
+        since = datetime.now(UTC) - timedelta(days=7)
         n_papers = db.scalar(select(func.count(Paper.id)).where(Paper.published_at >= since)) or 0
         # This week's additions only. These used to count every model and repo
         # ever tracked, so the briefing reported e.g. "54,178 new models".
@@ -71,11 +73,11 @@ def generate(self):
             total_repos=n_repos,
             briefing_json=bj,
             briefing_md=_render_md(bj),
-            generated_at=datetime.now(timezone.utc),
+            generated_at=datetime.now(UTC),
             model_used=model_name(settings.openai_model_heavy),
             prompt_version="1",
             is_published=True,
-            published_at=datetime.now(timezone.utc),
+            published_at=datetime.now(UTC),
         )
         db.add(report)
         db.commit()

@@ -5,9 +5,9 @@ Revises:
 Create Date: 2026-07-03
 """
 
+import src.models  # noqa: F401
 from alembic import op
 from src.database import Base
-import src.models  # noqa: F401
 
 revision = "0001"
 down_revision = None

@@ -2,15 +2,17 @@
 
 import logging
 import re
-from datetime import date, timedelta, datetime, timezone
-from sqlalchemy import select, func
-from src.celery_app import celery_app
-from src.database import session_scope
-from src.models import Paper, ResearchCategory, PaperCategory
-from src.models.intelligence.research_narrative import ResearchNarrative
+from datetime import UTC, date, datetime, timedelta
+
+from sqlalchemy import func, select
+
 from src.ai.llm import complete_json, model_name
-from src.config import settings
 from src.ai.prompts import NARRATIVE_PROMPT
+from src.celery_app import celery_app
+from src.config import settings
+from src.database import session_scope
+from src.models import Paper, PaperCategory, ResearchCategory
+from src.models.intelligence.research_narrative import ResearchNarrative
 
 UUID_RE = re.compile(r"\[\[paper:([0-9a-fA-F-]{36})\]\]")
 logger = logging.getLogger(__name__)
@@ -87,7 +89,7 @@ def generate_research_narrative(self, scope: str = "global", scope_ref: str | No
                 period_end=period_end,
                 narrative_text=text.strip(),
                 referenced_entities=[__import__("uuid").UUID(r) for r in referenced] or [shift_papers[0].id],
-                generated_at=datetime.now(timezone.utc),
+                generated_at=datetime.now(UTC),
                 model_used=model_name(settings.openai_model_heavy),
             )
         )

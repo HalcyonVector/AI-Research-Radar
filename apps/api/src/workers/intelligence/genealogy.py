@@ -1,9 +1,10 @@
 """Research Genealogy — concept-shift pruned citation tree (spec 1.4.8.2)."""
 
 from sqlalchemy import select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, Citation, KnowledgeGraphEdge
+from src.models import Citation, KnowledgeGraphEdge, Paper
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
 
 

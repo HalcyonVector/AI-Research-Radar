@@ -2,14 +2,16 @@
 
 import json
 import logging
+from datetime import UTC, datetime
+
 import requests
-from datetime import datetime, timezone
+
+from src.ai.llm import LLMError, complete_json, model_name
+from src.ai.prompts import SUMMARY_PROMPT
 from src.celery_app import celery_app
+from src.config import settings
 from src.database import session_scope
 from src.models import Paper
-from src.ai.llm import complete_json, model_name, LLMError
-from src.ai.prompts import SUMMARY_PROMPT
-from src.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +47,7 @@ def generate(self, paper_id: str):
             if not REQUIRED.issubset(summary.keys()):
                 raise ValueError("summary missing required fields")
             paper.ai_summary = summary
-            paper.ai_summary_generated_at = datetime.now(timezone.utc)
+            paper.ai_summary_generated_at = datetime.now(UTC)
             paper.ai_summary_model = model_name(settings.openai_model_heavy)
             db.commit()
             return {"ok": True}

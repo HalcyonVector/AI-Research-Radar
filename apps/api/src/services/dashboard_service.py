@@ -1,9 +1,10 @@
-from datetime import date, datetime, timedelta, timezone
-from sqlalchemy import select, desc, func
+from datetime import UTC, date, datetime, timedelta
+
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session, selectinload
-from src.models import Paper, PaperAuthor, Model, ResearchCategory, Repository
+
+from src.models import Model, Paper, PaperAuthor, Repository, ResearchCategory, WeeklyReport
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
-from src.models import WeeklyReport
 from src.services import serializers as S
 from src.services.model_service import breakout_models
 from src.services.trend_service import list_trends
@@ -22,7 +23,7 @@ def _iso(dt) -> str | None:
 def dashboard(db: Session) -> dict:
     # Last 30 days: all-time ranking was mostly months-old papers, and global
     # citation counts from Semantic Scholar push old papers up further.
-    month_ago = datetime.now(timezone.utc) - timedelta(days=30)
+    month_ago = datetime.now(UTC) - timedelta(days=30)
     trending = (
         db.execute(
             select(Paper)
@@ -82,7 +83,7 @@ def dashboard(db: Session) -> dict:
             heatmap.append({"category_slug": c.slug, "date": start.isoformat(), "count": counts.get((c.id, w), 0)})
 
     # This-week counters + newest additions (both were missing, so those cards read 0).
-    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    week_ago = datetime.now(UTC) - timedelta(days=7)
     stats = {
         "papers": db.scalar(select(func.count()).select_from(Paper).where(Paper.created_at >= week_ago)) or 0,
         "models": db.scalar(select(func.count()).select_from(Model).where(Model.ingested_at >= week_ago)) or 0,
@@ -110,7 +111,7 @@ def dashboard(db: Session) -> dict:
         "repos_updated_at": _iso(db.scalar(select(func.max(Repository.updated_at)))),
         # When this payload was built: the last ingest run for a snapshot, or
         # the cache fill for a live response.
-        "generated_at": _iso(datetime.now(timezone.utc)),
+        "generated_at": _iso(datetime.now(UTC)),
     }
 
     return {
@@ -150,7 +151,7 @@ def dashboard(db: Session) -> dict:
 def whats_new(db: Session, days: int = 1) -> dict:
     """Everything added in the last `days` days: counts + the newest items across
     papers, models, and repos. Powers a 'what's new since your last visit' view."""
-    since = datetime.now(timezone.utc) - timedelta(days=days)
+    since = datetime.now(UTC) - timedelta(days=days)
 
     papers = (
         db.execute(

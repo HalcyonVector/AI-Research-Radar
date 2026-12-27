@@ -1,6 +1,6 @@
 """Author profile service (feature: author pages)."""
 
-from sqlalchemy import select, desc
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, selectinload
 
 from src.models import Author, Organization, Paper, PaperAuthor

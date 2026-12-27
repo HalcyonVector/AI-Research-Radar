@@ -2,14 +2,16 @@
 
 import json
 import logging
+from datetime import UTC, datetime
+
 import requests
-from datetime import datetime, timezone
+
+from src.ai.content_fetch import fetch_github_readme
+from src.ai.llm import LLMError, complete_json, model_name
+from src.ai.prompts import REPO_SUMMARY_PROMPT
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Repository
-from src.ai.llm import complete_json, model_name, LLMError
-from src.ai.prompts import REPO_SUMMARY_PROMPT
-from src.ai.content_fetch import fetch_github_readme
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +47,7 @@ def generate(self, repo_id: str):
             if not REQUIRED.issubset(summary.keys()):
                 raise ValueError("repo summary missing required fields")
             repo.ai_summary = summary
-            repo.ai_summary_generated_at = datetime.now(timezone.utc)
+            repo.ai_summary_generated_at = datetime.now(UTC)
             repo.ai_summary_model = model_name(lane="light")
             db.commit()
             return {"ok": True}

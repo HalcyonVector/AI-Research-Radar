@@ -1,6 +1,8 @@
 from datetime import date
-from sqlalchemy import select, desc
+
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
+
 from src.models import WeeklyReport
 
 

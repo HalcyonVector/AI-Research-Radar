@@ -1,12 +1,14 @@
 """Hidden Collaboration clusters via community detection (spec 1.4.8.7)."""
 
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import networkx as nx
-from sqlalchemy import select, func
+from sqlalchemy import func, select
+
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Paper, PaperAuthor, Author
+from src.models import Author, Paper, PaperAuthor
 from src.models.intelligence.collaboration_cluster import CollaborationCluster
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
 
@@ -75,7 +77,7 @@ def detect_collaboration_clusters():
             clusters.setdefault(cid, []).append(node)
         db.execute(CollaborationCluster.__table__.delete())
         made = 0
-        for cid, members in clusters.items():
+        for members in clusters.values():
             if len(members) < 2:
                 continue
             sub = G.subgraph(members)
@@ -87,7 +89,7 @@ def detect_collaboration_clusters():
                     cohesion_score=round(density, 3),
                     formed_around_concept=_dominant_concept(db, cluster_papers),
                     is_active=True,
-                    last_updated_at=datetime.now(timezone.utc),
+                    last_updated_at=datetime.now(UTC),
                 )
             )
             made += 1

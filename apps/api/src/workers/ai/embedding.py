@@ -1,11 +1,13 @@
 """Embedding generation (spec 5.6) — local sentence-transformers by default."""
 
 import logging
+
+from sqlalchemy import select
+
+from src.ai.embeddings import embed_texts
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper
-from src.ai.embeddings import embed_texts
-from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
 

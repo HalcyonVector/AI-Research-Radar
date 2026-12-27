@@ -1,11 +1,11 @@
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
-from alembic import context
 
+import src.models  # noqa: F401 — register all tables
+from alembic import context
+from sqlalchemy import engine_from_config, pool
 from src.config import settings
 from src.database import Base
 from src.db_security import enable_rls
-import src.models  # noqa: F401 — register all tables
 
 config = context.config
 # configparser treats "%" as interpolation syntax, so a percent-encoded password

@@ -13,13 +13,15 @@ sleeps between pages accordingly.
 
 import logging
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import requests
 from sqlalchemy import func, select
+
 from src.celery_app import celery_app
-from src.database import session_scope
-from src.models import Repository, Paper, KnowledgeGraphEdge
 from src.config import settings
+from src.database import session_scope
+from src.models import KnowledgeGraphEdge, Paper, Repository
 from src.utils.text import extract_arxiv_ids
 
 logger = logging.getLogger(__name__)
@@ -197,7 +199,7 @@ def run(self):
     db = session_scope()
     try:
         before = db.scalar(select(func.count(Repository.id))) or 0
-        since = (datetime.now(timezone.utc) - FRESH_WINDOW).date().isoformat()
+        since = (datetime.now(UTC) - FRESH_WINDOW).date().isoformat()
         for qi, query in enumerate(QUERIES + [q.format(since=since) for q in FRESH_QUERIES]):
             if qi:
                 _rate_limit_sleep()

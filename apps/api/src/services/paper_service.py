@@ -1,9 +1,9 @@
-from sqlalchemy import select, func, text, desc
+from sqlalchemy import desc, func, select, text
 from sqlalchemy.orm import Session, selectinload
 
-from src.models import Paper, PaperAuthor, PaperCategory, ResearchCategory, PaperConceptComposition
+from src.models import Paper, PaperAuthor, PaperCategory, PaperConceptComposition, ResearchCategory
 from src.services import serializers as S
-from src.utils.pagination import encode_cursor, decode_cursor
+from src.utils.pagination import decode_cursor, encode_cursor
 
 # frontend SORT_OPTIONS sends short semantic keys ("composite", "recent", ...);
 # internal callers (e.g. watch_service.digest) pass real Paper column names

@@ -1,7 +1,8 @@
 """ORM -> dict serializers matching the API contract (spec 4.2)."""
 
 from sqlalchemy import select
-from src.models import Paper, PaperAuthor, Author, Organization
+
+from src.models import Author, Organization, Paper, PaperAuthor
 
 
 def category_ref(cat) -> dict | None:
