@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import Link from "@/components/ui/Link";
 import { ArrowLeft } from "lucide-react";
@@ -16,7 +17,8 @@ import { usePapers } from "@/hooks/usePapers";
 import { getCategory } from "@/lib/constants";
 import type { Paper } from "@/types/paper";
 
-export default function CategoryTrendPage({ params }: { params: { category: string } }) {
+export default function CategoryTrendPage() {
+  const params = useParams<{ category: string }>();
   const slug = params.category;
   const def = getCategory(slug);
   const Icon = def.icon;

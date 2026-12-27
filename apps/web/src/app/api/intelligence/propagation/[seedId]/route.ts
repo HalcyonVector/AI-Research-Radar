@@ -4,7 +4,8 @@ import { proxyGet } from "@/lib/route-helpers";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // a sleeping Render instance can take up to a minute to wake
 
-export async function GET(req: NextRequest, { params }: { params: { seedId: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ seedId: string }> }) {
+  const params = await props.params;
   return proxyGet(req, `/intelligence/propagation/${encodeURIComponent(params.seedId)}`, [
     "seed_type",
   ]);

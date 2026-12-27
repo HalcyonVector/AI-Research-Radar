@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import Link from "@/components/ui/Link";
 import { ArrowLeft, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -12,7 +13,8 @@ import { DownloadChart } from "@/components/models/DownloadChart";
 import { useModel } from "@/hooks/useModels";
 import { formatCompact } from "@/lib/formatters";
 
-export default function Page({ params }: { params: { id: string } }) {
+export default function Page() {
+  const params = useParams<{ id: string }>();
   const { data, isLoading, isError, refetch } = useModel(params.id);
 
   return (

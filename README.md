@@ -83,7 +83,7 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 
 | Layer | Technology | Details |
 |-------|------------|---------|
-| **Frontend** | Next.js 14 (App Router) + TypeScript | TanStack Query, Tailwind, server route handlers that proxy the API and read snapshots |
+| **Frontend** | Next.js 15 (App Router) + TypeScript | TanStack Query, Tailwind, server route handlers that proxy the API and read snapshots |
 | **Visualization** | D3.js + Recharts | Knowledge graph, radar, sparklines, score rings |
 | **Backend** | FastAPI (Python 3.12) | REST under `/api/v1`, cursor pagination |
 | **Jobs** | Python workers run on GitHub Actions | Ingestion, AI backfill, scoring, graph, intelligence, retention and snapshots |
@@ -156,7 +156,7 @@ AI-Research-Radar/
 │   │   │                        #   maintenance, snapshots, run_job.py
 │   │   ├── migrations/          # Alembic
 │   │   └── tests/unit/          # pytest
-│   └── web/                     # Next.js 14 frontend
+│   └── web/                     # Next.js 15 frontend
 │       └── src/
 │           ├── app/             # Pages and /api route handlers
 │           ├── components/      # dashboard, papers, trends, models, graph, intelligence
