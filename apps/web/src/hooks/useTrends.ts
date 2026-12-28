@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/client";
-import type { Trend, TrendsResponse, TrendHistoryPoint } from "@/types/trend";
+import type { Trend, TrendsResponse, TrendHistoryResponse } from "@/types/trend";
 
 export function useTrends() {
   return useQuery({
@@ -19,10 +19,14 @@ export function useTrend(slug: string) {
   });
 }
 
-export function useTrendHistory(slug: string, period = "90d") {
+// "weekly" is the only kind of snapshot the API stores: one point a day, each
+// covering the week before it.
+export function useTrendHistory(slug: string) {
   return useQuery({
-    queryKey: ["trend-history", slug, period],
-    queryFn: () => fetchJson<TrendHistoryPoint[]>(`/api/trends/${slug}/history`, { period }),
+    queryKey: ["trend-history", slug],
+    queryFn: () =>
+      fetchJson<TrendHistoryResponse>(`/api/trends/${slug}/history`, { period: "weekly" }),
+    select: (response) => response.data,
     enabled: !!slug,
   });
 }

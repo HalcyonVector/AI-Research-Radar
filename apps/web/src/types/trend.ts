@@ -33,9 +33,13 @@ export interface TrendsResponse {
 }
 
 export interface TrendHistoryPoint {
-  recorded_at: string;
+  date: string;
   growth: number | null;
   momentum: number | null;
-  activity: number;
-  adoption: number;
+  activity: number | null;
+  adoption: number | null;
+}
+
+export interface TrendHistoryResponse {
+  data: TrendHistoryPoint[];
 }

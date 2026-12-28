@@ -13,6 +13,10 @@ interface ScoreRingProps {
   animate?: boolean;
 }
 
+function clampToRing(score: number): number {
+  return Math.max(0, Math.min(100, score));
+}
+
 export function ScoreRing({
   score,
   size = 72,
@@ -21,15 +25,17 @@ export function ScoreRing({
   showValue = true,
   animate = true,
 }: ScoreRingProps) {
-  const safe = Math.max(0, Math.min(100, score ?? 0));
-  const [display, setDisplay] = useState(animate ? 0 : safe);
+  // The number shows the real score. Growth can be negative, which the ring draws as empty.
+  const value = score ?? 0;
+  const safe = clampToRing(value);
+  const [display, setDisplay] = useState(animate ? 0 : value);
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const color = scoreColor(safe);
 
   useEffect(() => {
     if (!animate) {
-      setDisplay(safe);
+      setDisplay(value);
       return;
     }
     let raf = 0;
@@ -38,14 +44,14 @@ export function ScoreRing({
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(safe * eased);
+      setDisplay(value * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [safe, animate]);
+  }, [value, animate]);
 
-  const offset = circumference - (display / 100) * circumference;
+  const offset = circumference - (clampToRing(display) / 100) * circumference;
 
   return (
     <div className="inline-flex flex-col items-center gap-1">

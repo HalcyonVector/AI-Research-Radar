@@ -26,6 +26,12 @@
   --text-secondary: #8a8a8a;
   --text-tertiary: #565656;
 
+  /* score ramp, strongest first (see scoreColor in lib/constants.ts) */
+  --score-top: #ffffff;
+  --score-high: #cfcfcf;
+  --score-mid: #a3a3a3;
+  --score-low: #7d7d7d;
+
   /* accents collapse to white in mono */
   --accent-primary: #ffffff;
   --accent-hover: #ffffff;
@@ -54,6 +60,11 @@
   --text-primary: #000000;
   --text-secondary: #5c5c5c;
   --text-tertiary: #8f8f8f;
+
+  --score-top: #000000;
+  --score-high: #333333;
+  --score-mid: #525252;
+  --score-low: #6e6e6e;
 
   --accent-primary: #000000;
   --accent-hover: #000000;

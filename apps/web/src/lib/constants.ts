@@ -66,12 +66,13 @@ export function getCategory(slug: string | undefined | null): CategoryDef {
   return { slug: slug || "unknown", name: slug || "Unknown", color: "#6b7280", icon: Layers };
 }
 
-// Mono ramp — lightness encodes score (brutalist B/W system).
+// Mono ramp: contrast with the page encodes the score. The shades are set per
+// theme in globals.css, since white is the strongest on black but unreadable on white.
 export function scoreColor(score: number): string {
-  if (score >= 80) return "#ffffff";
-  if (score >= 60) return "#cfcfcf";
-  if (score >= 40) return "#8a8a8a";
-  return "#565656";
+  if (score >= 80) return "var(--score-top)";
+  if (score >= 60) return "var(--score-high)";
+  if (score >= 40) return "var(--score-mid)";
+  return "var(--score-low)";
 }
 
 export const SORT_OPTIONS = [

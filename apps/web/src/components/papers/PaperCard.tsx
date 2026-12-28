@@ -87,7 +87,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
   const featured = variant === "featured";
 
   return (
-    <Link href={href} className="block h-full">
+    <Link href={href} className="block h-full min-w-0">
       <Card
         hover
         className={cn(
@@ -98,7 +98,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
           index !== undefined ? { animationDelay: `${Math.min(index * 40, 400)}ms` } : undefined
         }
       >
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-3 flex items-start justify-between gap-3 max-sm:flex-wrap">
           <div className="flex flex-wrap items-center gap-2">
             <CategoryBadge slug={cat?.slug} name={cat?.name} color={cat?.color} />
             {paper.has_ai_summary && (
