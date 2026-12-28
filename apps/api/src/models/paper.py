@@ -4,7 +4,7 @@ from datetime import datetime
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, SmallInteger, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from src.config import settings
 from src.database import Base
@@ -54,6 +54,11 @@ class Paper(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+    # What a list shows of the two large columns, cut down in Postgres so lists
+    # can skip the columns themselves (see services/list_columns.py).
+    abstract_snippet: Mapped[str] = column_property(func.left(abstract, 280))
+    has_ai_summary: Mapped[bool] = column_property(ai_summary.isnot(None))
 
     primary_category = relationship("ResearchCategory", lazy="joined")
     authors = relationship("PaperAuthor", back_populates="paper", cascade="all, delete-orphan")

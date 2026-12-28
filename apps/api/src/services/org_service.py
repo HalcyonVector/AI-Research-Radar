@@ -1,10 +1,11 @@
 """Organization profile service (feature: organization pages)."""
 
 from sqlalchemy import desc, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from src.models import Author, Organization, Paper, PaperAuthor
 from src.services import serializers as S
+from src.services.list_columns import PAPER_LIST
 
 
 def get_org(db: Session, org_id: str) -> dict | None:
@@ -19,9 +20,7 @@ def get_org(db: Session, org_id: str) -> dict | None:
         rows = (
             db.execute(
                 select(Paper)
-                .options(
-                    selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category)
-                )
+                .options(*PAPER_LIST)
                 .join(PaperAuthor, PaperAuthor.paper_id == Paper.id)
                 .where(PaperAuthor.author_id.in_(author_ids))
                 .order_by(desc(Paper.composite_score), Paper.id)

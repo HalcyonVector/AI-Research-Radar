@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from src.ai.embeddings import embed_text
 from src.models import Model, Repository
+from src.services.list_columns import MODEL_LIST
 from src.utils.cache import cache_get, cache_set
 
 logger = logging.getLogger(__name__)
@@ -26,7 +27,13 @@ def search(db: Session, q: str, types="papers,models,repos", limit=10) -> dict:
         results["papers"] = _search_papers(db, q, limit)
     if "models" in wanted:
         rows = (
-            db.execute(select(Model).where(Model.name.ilike(f"%{q}%")).order_by(desc(Model.downloads_7d)).limit(limit))
+            db.execute(
+                select(Model)
+                .options(*MODEL_LIST)
+                .where(Model.name.ilike(f"%{q}%"))
+                .order_by(desc(Model.downloads_7d))
+                .limit(limit)
+            )
             .scalars()
             .all()
         )
@@ -73,7 +80,7 @@ def _vector_hits(db: Session, q: str, limit: int) -> list[dict]:
         logger.warning("search: query embedding failed, keyword results only: %s", e)
         return []
     stmt = text(
-        "SELECT id, title, abstract, 1 - (abstract_embedding <=> CAST(:emb AS vector)) AS sim "
+        "SELECT id, title, left(abstract, 200), 1 - (abstract_embedding <=> CAST(:emb AS vector)) AS sim "
         "FROM papers WHERE abstract_embedding IS NOT NULL "
         "ORDER BY abstract_embedding <=> CAST(:emb AS vector) LIMIT :lim"
     )
@@ -81,7 +88,7 @@ def _vector_hits(db: Session, q: str, limit: int) -> list[dict]:
         {
             "id": str(r[0]),
             "title": r[1],
-            "highlight": (r[2] or "")[:200],
+            "highlight": r[2] or "",
             "score": round(float(r[3]), 3),
             "type": "paper",
         }
@@ -92,7 +99,7 @@ def _vector_hits(db: Session, q: str, limit: int) -> list[dict]:
 def _keyword_hits(db: Session, q: str, limit: int) -> list[dict]:
     # Same expression as idx_papers_fts, so the GIN index serves it.
     stmt = text(
-        "SELECT id, title, abstract, ts_rank(to_tsvector('english', title || ' ' || abstract), query) AS rank "
+        "SELECT id, title, left(abstract, 200), ts_rank(to_tsvector('english', title || ' ' || abstract), query) AS rank "
         "FROM papers, websearch_to_tsquery('english', :q) query "
         "WHERE to_tsvector('english', title || ' ' || abstract) @@ query "
         "ORDER BY rank DESC, composite_score DESC LIMIT :lim"
@@ -101,7 +108,7 @@ def _keyword_hits(db: Session, q: str, limit: int) -> list[dict]:
         {
             "id": str(r[0]),
             "title": r[1],
-            "highlight": (r[2] or "")[:200],
+            "highlight": r[2] or "",
             "score": round(float(r[3]), 3),
             "type": "paper",
         }

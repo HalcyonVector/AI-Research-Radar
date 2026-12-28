@@ -16,7 +16,7 @@ def paper_list_item(p: Paper) -> dict:
         "id": str(p.id),
         "arxiv_id": p.arxiv_id,
         "title": p.title,
-        "abstract_snippet": (p.abstract or "")[:280],
+        "abstract_snippet": p.abstract_snippet or "",
         "published_at": p.published_at,
         "primary_category": category_ref(p.primary_category),
         "authors": [
@@ -34,7 +34,7 @@ def paper_list_item(p: Paper) -> dict:
             "hf_models": p.hf_model_count,
             "social_mentions": p.social_mentions,
         },
-        "has_ai_summary": p.ai_summary is not None,
+        "has_ai_summary": p.has_ai_summary,
     }
 
 
@@ -115,5 +115,5 @@ def model_item(m) -> dict:
         "growth_score": m.growth_score,
         "popularity_score": m.popularity_score,
         "linked_paper_id": str(m.linked_paper_id) if m.linked_paper_id else None,
-        "has_ai_summary": m.ai_summary is not None,
+        "has_ai_summary": m.has_ai_summary,
     }

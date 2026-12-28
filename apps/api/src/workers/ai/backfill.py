@@ -27,6 +27,7 @@ from src.ai.embeddings import embed_texts
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Model, Paper, Repository
+from src.services.list_columns import paper_columns
 from src.workers.maintenance.retention import EMBED_KEEP_DAYS
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ def _embed_missing(db) -> int:
     papers = (
         db.execute(
             select(Paper)
+            .options(*paper_columns(Paper.title, Paper.abstract))
             .where(Paper.abstract_embedding.is_(None), or_(Paper.published_at >= cutoff, Paper.ingested_at >= cutoff))
             .order_by(Paper.published_at.desc())
             .limit(EMBED_PER_RUN)

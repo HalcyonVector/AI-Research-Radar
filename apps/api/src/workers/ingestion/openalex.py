@@ -19,11 +19,13 @@ from datetime import UTC, datetime
 
 import requests
 from sqlalchemy import func, select
+from sqlalchemy.orm import load_only
 
 from src.celery_app import celery_app
 from src.config import settings
 from src.database import session_scope
 from src.models import Author, Organization, Paper, PaperAuthor
+from src.services.list_columns import paper_columns
 from src.utils.text import normalize_name, normalize_whitespace
 
 OPENALEX_BASE = "https://api.openalex.org/works"
@@ -135,7 +137,13 @@ def enrich_paper(db, paper: Paper) -> int:
         return 0
     authors_by_id = {
         a.id: a
-        for a in db.execute(select(Author).where(Author.id.in_([pa.author_id for pa in pa_rows]))).scalars().all()
+        for a in db.execute(
+            select(Author)
+            .options(load_only(Author.name_normalized))
+            .where(Author.id.in_([pa.author_id for pa in pa_rows]))
+        )
+        .scalars()
+        .all()
     }
 
     matched = 0
@@ -183,6 +191,7 @@ def run(self, limit: int = LIMIT):
         papers = (
             db.execute(
                 select(Paper)
+                .options(*paper_columns(Paper.arxiv_id, Paper.title, Paper.affiliations_enriched_at))
                 .where(Paper.affiliations_enriched_at.is_(None))
                 .order_by(Paper.published_at.desc())
                 .limit(limit)

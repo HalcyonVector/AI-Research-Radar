@@ -63,10 +63,14 @@ def main() -> int:
     # arXiv fetch, which alone was enough to trip the RSS ceiling.
     module_path, func_name = name.rsplit(".", 1)
     task = getattr(importlib.import_module(f"src.{module_path}"), func_name)
+    from src.database import engine
+    from src.utils.egress import EgressMeter
+
+    meter = EgressMeter().attach(engine)
     print(f"[run_job] start {name} {kwargs} rss={_rss_mb():.0f}MB", flush=True)
     result = task.run(**kwargs)  # call the function directly so errors propagate
     gc.collect()
-    print(f"[run_job] done {name} -> {result!r} peak-ish rss={_rss_mb():.0f}MB", flush=True)
+    print(f"[run_job] done {name} -> {result!r} peak-ish rss={_rss_mb():.0f}MB, {meter.summary()}", flush=True)
     return 0
 
 

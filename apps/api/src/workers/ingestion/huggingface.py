@@ -5,11 +5,13 @@ from datetime import date, datetime
 
 import requests
 from sqlalchemy import func, select
+from sqlalchemy.orm import load_only
 
 from src.celery_app import celery_app
 from src.config import settings
 from src.database import session_scope
 from src.models import Model, ModelDownloadHistory, Paper
+from src.services.list_columns import paper_columns
 from src.utils.text import extract_arxiv_ids
 
 logger = logging.getLogger(__name__)
@@ -23,6 +25,17 @@ PAGE_LIMIT = 1000  # page size for the big paginated crawl
 # is still tracked/ingested; low-traction rows just don't get a (costly) summary.
 SUMMARY_MIN_DOWNLOADS = 100
 SUMMARY_MIN_LIKES = 3
+
+
+# What upsert_model compares and changes; nothing else needs to be read back.
+UPDATED_COLUMNS = (
+    Model.model_type,
+    Model.downloads_total,
+    Model.likes,
+    Model.hf_created_at,
+    Model.tags,
+    Model.linked_paper_id,
+)
 
 
 def _worth_summarizing(downloads: int, likes: int) -> bool:
@@ -73,7 +86,9 @@ def upsert_model(db, md: dict, seen: set) -> bool:
     if not mid or mid in seen:
         return False
     seen.add(mid)
-    m = db.execute(select(Model).where(Model.hf_model_id == mid)).scalar_one_or_none()
+    m = db.execute(
+        select(Model).options(load_only(*UPDATED_COLUMNS)).where(Model.hf_model_id == mid)
+    ).scalar_one_or_none()
     downloads = md.get("downloads", 0) or 0
     likes = md.get("likes", 0) or 0
     if not m:
@@ -90,7 +105,9 @@ def upsert_model(db, md: dict, seen: set) -> bool:
     for tag in md.get("tags", []):
         ids = extract_arxiv_ids(str(tag))
         if ids:
-            p = db.execute(select(Paper).where(Paper.arxiv_id == ids[0])).scalar_one_or_none()
+            p = db.execute(
+                select(Paper).options(*paper_columns(Paper.hf_model_count)).where(Paper.arxiv_id == ids[0])
+            ).scalar_one_or_none()
             if p:
                 m.linked_paper_id = p.id
                 db.flush()
@@ -102,7 +119,7 @@ def upsert_model(db, md: dict, seen: set) -> bool:
     # download snapshot
     today = date.today()
     snap = db.execute(
-        select(ModelDownloadHistory).where(
+        select(ModelDownloadHistory.id).where(
             ModelDownloadHistory.model_id == m.id, ModelDownloadHistory.recorded_at == today
         )
     ).scalar_one_or_none()

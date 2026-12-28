@@ -1,11 +1,12 @@
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import desc, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
-from src.models import Model, Paper, PaperAuthor, Repository, ResearchCategory, WeeklyReport
+from src.models import Model, Paper, Repository, ResearchCategory, WeeklyReport
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
 from src.services import serializers as S
+from src.services.list_columns import MODEL_LIST, PAPER_LIST, REPO_LIST, paper_columns
 from src.services.model_service import breakout_models
 from src.services.trend_service import list_trends
 
@@ -27,7 +28,7 @@ def dashboard(db: Session) -> dict:
     trending = (
         db.execute(
             select(Paper)
-            .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
+            .options(*PAPER_LIST)
             .where(Paper.published_at >= month_ago)
             .order_by(desc(Paper.composite_score))
             .limit(10)
@@ -40,6 +41,7 @@ def dashboard(db: Session) -> dict:
 
     giants = db.execute(
         select(PaperIntelligenceScores, Paper)
+        .options(*paper_columns(Paper.arxiv_id, Paper.title, Paper.citation_count))
         .join(Paper, Paper.id == PaperIntelligenceScores.paper_id)
         .where(PaperIntelligenceScores.emerging_breakthrough_score > 0)
         .order_by(desc(PaperIntelligenceScores.emerging_breakthrough_score))
@@ -96,7 +98,13 @@ def dashboard(db: Session) -> dict:
         or 0,
     }
     recent_models = (
-        db.execute(select(Model).where(Model.ai_summary.isnot(None)).order_by(desc(Model.ingested_at)).limit(5))
+        db.execute(
+            select(Model)
+            .options(*MODEL_LIST)
+            .where(Model.ai_summary.isnot(None))
+            .order_by(desc(Model.ingested_at))
+            .limit(5)
+        )
         .scalars()
         .all()
     )
@@ -148,34 +156,32 @@ def dashboard(db: Session) -> dict:
     }
 
 
-def whats_new(db: Session, days: int = 1) -> dict:
-    """Everything added in the last `days` days: counts + the newest items across
-    papers, models, and repos. Powers a 'what's new since your last visit' view."""
-    since = datetime.now(UTC) - timedelta(days=days)
+NEWEST_SHOWN = 20
 
-    papers = (
-        db.execute(
-            select(Paper)
-            .options(selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category))
-            .where(Paper.created_at >= since)
-            .order_by(desc(Paper.created_at))
-            .limit(20)
-        )
-        .scalars()
-        .all()
-    )
-    models = (
-        db.execute(select(Model).where(Model.ingested_at >= since).order_by(desc(Model.ingested_at)).limit(20))
-        .scalars()
-        .all()
-    )
-    repos = (
-        db.execute(
-            select(Repository).where(Repository.ingested_at >= since).order_by(desc(Repository.ingested_at)).limit(20)
-        )
-        .scalars()
-        .all()
-    )
+
+def newest_items(db: Session) -> dict:
+    """The latest additions of each kind. Every "what's new" window shows the part
+    of these that falls inside it, so one read serves all of them."""
+
+    def newest(cls, added, options):
+        return db.execute(select(cls).options(*options).order_by(desc(added)).limit(NEWEST_SHOWN)).scalars().all()
+
+    return {
+        "papers": newest(Paper, Paper.created_at, PAPER_LIST),
+        "models": newest(Model, Model.ingested_at, MODEL_LIST),
+        "repos": newest(Repository, Repository.ingested_at, REPO_LIST),
+    }
+
+
+def whats_new(db: Session, days: int = 1, newest: dict | None = None) -> dict:
+    """Everything added in the last `days` days: counts + the newest items across
+    papers, models, and repos. Powers a 'what's new since your last visit' view.
+    Pass `newest` (from newest_items) to build several windows from one read."""
+    since = datetime.now(UTC) - timedelta(days=days)
+    newest = newest or newest_items(db)
+    papers = [p for p in newest["papers"] if p.created_at >= since]
+    models = [m for m in newest["models"] if m.ingested_at >= since]
+    repos = [r for r in newest["repos"] if r.ingested_at >= since]
 
     def _count(model, col):
         return db.scalar(select(func.count()).select_from(model).where(col >= since)) or 0
@@ -197,7 +203,7 @@ def whats_new(db: Session, days: int = 1) -> dict:
                 "name": r.name,
                 "stars": r.stars,
                 "primary_language": r.primary_language,
-                "has_ai_summary": r.ai_summary is not None,
+                "has_ai_summary": r.has_ai_summary,
             }
             for r in repos
         ],

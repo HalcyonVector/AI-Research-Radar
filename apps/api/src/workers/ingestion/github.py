@@ -17,11 +17,13 @@ from datetime import UTC, datetime, timedelta
 
 import requests
 from sqlalchemy import func, select
+from sqlalchemy.orm import load_only
 
 from src.celery_app import celery_app
 from src.config import settings
 from src.database import session_scope
 from src.models import KnowledgeGraphEdge, Paper, Repository
+from src.services.list_columns import paper_columns
 from src.utils.text import extract_arxiv_ids
 
 logger = logging.getLogger(__name__)
@@ -86,13 +88,28 @@ def search_repos(query: str, per_page=PER_PAGE, page: int = 1) -> list[dict]:
     return r.json().get("items", [])
 
 
+# What upsert_repo compares and changes; nothing else needs to be read back.
+UPDATED_COLUMNS = (
+    Repository.description,
+    Repository.stars,
+    Repository.forks,
+    Repository.open_issues,
+    Repository.primary_language,
+    Repository.topics,
+    Repository.linked_paper_id,
+    Repository.is_research_impl,
+)
+
+
 def upsert_repo(db, rd: dict) -> bool:
     """Upsert one repo row (+ paper link if it implements a tracked paper).
     Returns True if a row was processed, False if skipped (no full_name)."""
     full = rd.get("full_name")
     if not full:
         return False
-    repo = db.execute(select(Repository).where(Repository.github_full_name == full)).scalar_one_or_none()
+    repo = db.execute(
+        select(Repository).options(load_only(*UPDATED_COLUMNS)).where(Repository.github_full_name == full)
+    ).scalar_one_or_none()
     if not repo:
         repo = Repository(github_full_name=full, name=rd.get("name"), url=rd.get("html_url"))
         db.add(repo)
@@ -114,13 +131,15 @@ def upsert_repo(db, rd: dict) -> bool:
 def _link_paper(db, repo: Repository, arxiv_id: str) -> bool:
     """Record that `repo` implements the tracked paper `arxiv_id`, once.
     Returns True if a new link was made."""
-    p = db.execute(select(Paper).where(Paper.arxiv_id == arxiv_id)).scalar_one_or_none()
+    p = db.execute(
+        select(Paper).options(*paper_columns(Paper.github_impl_count)).where(Paper.arxiv_id == arxiv_id)
+    ).scalar_one_or_none()
     if not p:
         return False
     repo.linked_paper_id = repo.linked_paper_id or p.id
     repo.is_research_impl = True
     edge = db.execute(
-        select(KnowledgeGraphEdge).where(
+        select(KnowledgeGraphEdge.id).where(
             KnowledgeGraphEdge.source_type == "repo",
             KnowledgeGraphEdge.source_id == repo.id,
             KnowledgeGraphEdge.target_type == "paper",
@@ -162,7 +181,13 @@ def link_from_readmes(db, limit: int = README_CHECKS_PER_RUN) -> int:
         KnowledgeGraphEdge.source_type == "repo", KnowledgeGraphEdge.relation == "implements"
     )
     repos = (
-        db.execute(select(Repository).where(Repository.id.notin_(linked_repo_ids)).order_by(func.random()).limit(limit))
+        db.execute(
+            select(Repository)
+            .options(load_only(Repository.github_full_name, Repository.linked_paper_id, Repository.is_research_impl))
+            .where(Repository.id.notin_(linked_repo_ids))
+            .order_by(func.random())
+            .limit(limit)
+        )
         .scalars()
         .all()
     )

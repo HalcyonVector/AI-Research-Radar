@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from src.models import Paper, PaperCategory, ResearchCategory
 from src.models.intelligence.paper_intelligence_scores import PaperIntelligenceScores
+from src.services.list_columns import paper_columns
 
 _DRIVER_DETAIL = {
     "implementations": "GitHub implementations accelerating this month",
@@ -19,6 +20,7 @@ _DRIVER_DETAIL = {
 def sleeping_giants(db: Session, limit=10, offset=0, category=None) -> dict:
     stmt = (
         select(PaperIntelligenceScores, Paper)
+        .options(*paper_columns(Paper.arxiv_id, Paper.title, Paper.citation_count))
         .join(Paper, Paper.id == PaperIntelligenceScores.paper_id)
         .where(PaperIntelligenceScores.emerging_breakthrough_score > 0)
     )

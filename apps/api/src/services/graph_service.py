@@ -1,7 +1,7 @@
 """Knowledge graph traversal (spec 1.4.7, 4.2)."""
 
 from sqlalchemy import and_, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, load_only
 
 from src.models import Author, KnowledgeGraphEdge, Model, Organization, Paper, Repository, ResearchCategory
 
@@ -16,6 +16,20 @@ _LABELERS = {
     "model": (Model, lambda o: o.name, lambda o: o.popularity_score),
     "repo": (Repository, lambda o: o.github_full_name, lambda o: float(o.stars or 0)),
     "category": (ResearchCategory, lambda o: o.name, lambda o: 50.0),
+}
+
+
+# A node shows a label and a score, so don't read whole rows for it.
+_NODE_COLUMNS = {
+    "paper": (
+        load_only(Paper.title, Paper.composite_score),
+        joinedload(Paper.primary_category).load_only(ResearchCategory.slug),
+    ),
+    "author": (load_only(Author.name, Author.paper_count),),
+    "org": (load_only(Organization.name, Organization.paper_count),),
+    "model": (load_only(Model.name, Model.popularity_score),),
+    "repo": (load_only(Repository.github_full_name, Repository.stars),),
+    "category": (load_only(ResearchCategory.name, ResearchCategory.slug),),
 }
 
 
@@ -42,7 +56,7 @@ def _nodes_batch(db: Session, requests: list[tuple[str, str]]) -> dict[str, dict
         if not spec:
             continue
         cls, label, score = spec
-        rows = db.execute(select(cls).where(cls.id.in_(ids))).scalars().all()
+        rows = db.execute(select(cls).options(*_NODE_COLUMNS[ntype]).where(cls.id.in_(ids))).scalars().all()
         found = {str(o.id): o for o in rows}
         for nid in ids:
             obj = found.get(nid)

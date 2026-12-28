@@ -1,102 +1,77 @@
 """Model popularity/growth scoring (spec 1.4.4)."""
 
 import math
-from datetime import timedelta
 
-from sqlalchemy import func, select, update
+from sqlalchemy import text, update
 
 from src.celery_app import celery_app
 from src.database import session_scope
-from src.models import Model, ModelDownloadHistory
+from src.models import Model
 from src.utils.scoring import model_growth
 
+# Download gains come from the daily history, worked out in Postgres. Each model
+# is compared with its newest snapshot at or before the lookback point; with no
+# snapshot that old the gain is 0, rather than a 1-day gain shown as a 7-day one.
+#
+# Only models that can have changed are returned: a snapshot in the last week, or
+# a stored gain that no longer matches. Reading all 48K models and their history
+# on every run was one of the largest shares of the database's egress.
+_CANDIDATES_SQL = text("""
+    WITH latest AS (
+        SELECT model_id, max(recorded_at) AS day FROM model_download_history GROUP BY model_id
+    ), gains AS (
+        SELECT m.id, coalesce(m.downloads_total, 0) AS total,
+               m.downloads_7d, m.downloads_30d, m.growth_score, m.popularity_score, l.day,
+               coalesce(greatest(coalesce(m.downloads_total, 0) - week.total, 0), 0) AS gained_7d,
+               coalesce(greatest(coalesce(m.downloads_total, 0) - month.total, 0), 0) AS gained_30d
+        FROM models m
+        LEFT JOIN latest l ON l.model_id = m.id
+        LEFT JOIN LATERAL (
+            SELECT coalesce(h.downloads_total, 0) AS total FROM model_download_history h
+            WHERE h.model_id = m.id AND h.recorded_at <= l.day - 7
+            ORDER BY h.recorded_at DESC LIMIT 1
+        ) week ON true
+        LEFT JOIN LATERAL (
+            SELECT coalesce(h.downloads_total, 0) AS total FROM model_download_history h
+            WHERE h.model_id = m.id AND h.recorded_at <= l.day - 30
+            ORDER BY h.recorded_at DESC LIMIT 1
+        ) month ON true
+    )
+    SELECT id, total, downloads_7d, downloads_30d, growth_score, popularity_score, gained_7d, gained_30d
+    FROM gains
+    WHERE :everything
+       OR day >= current_date - 7
+       OR downloads_7d IS DISTINCT FROM gained_7d
+       OR downloads_30d IS DISTINCT FROM gained_30d
+""")
 
-def _delta_over(hist: list[ModelDownloadHistory], days: int, current_total: int) -> int:
-    """Downloads gained in the last `days` days, using the oldest snapshot at or
-    before that lookback point as the baseline. 0 if history doesn't reach back
-    that far yet (rather than a 1-day delta masquerading as a 7d/30d one)."""
-    if not hist:
-        return 0
-    cutoff = hist[0].recorded_at - timedelta(days=days)
-    baseline = next((h for h in hist if h.recorded_at <= cutoff), None)
-    if baseline is None:
-        return 0
-    return max(current_total - (baseline.downloads_total or 0), 0)
+
+def _scores(row) -> dict:
+    return {
+        "downloads_7d": row.gained_7d,
+        "downloads_30d": row.gained_30d,
+        "growth_score": model_growth(row.gained_7d, row.total),
+        # popularity needs only total downloads, so every model gets ranked day 1
+        "popularity_score": round(min(math.log1p(row.total) / math.log1p(50_000_000) * 100, 100), 2),
+    }
 
 
 @celery_app.task(name="workers.scoring.model_scores.run")
-def run(limit: int | None = None, batch: int = 5000):
-    """Score every model (popularity from total downloads; growth from a real
-    7-day download delta, using the daily download-history snapshots).
-    Processes ALL models in batches so the full tracked set — not just the
-    first 2000 — gets ranked. Each batch costs one history query and one bulk
-    update of only the rows whose scores changed, instead of a query per model
-    (54K round trips to the database took hours)."""
+def run(everything: bool = False):
+    """Score the models whose downloads may have changed, and write back only the
+    scores that did. Pass everything=True once after changing a scoring formula,
+    so models without recent history pick it up too."""
     db = session_scope()
-    scored = updated = 0
     try:
-        last_id = None
-        while True:
-            q = (
-                select(
-                    Model.id,
-                    Model.downloads_total,
-                    Model.downloads_7d,
-                    Model.downloads_30d,
-                    Model.growth_score,
-                    Model.popularity_score,
-                )
-                .order_by(Model.id)
-                .limit(batch)
-            )
-            if last_id is not None:
-                q = q.where(Model.id > last_id)
-            rows = db.execute(q).all()
-            if not rows:
-                break
-            last_id = rows[-1].id
-
-            rn = (
-                func.row_number()
-                .over(partition_by=ModelDownloadHistory.model_id, order_by=ModelDownloadHistory.recorded_at.desc())
-                .label("rn")
-            )
-            ranked = (
-                select(ModelDownloadHistory.id, rn)
-                .where(ModelDownloadHistory.model_id.in_([r.id for r in rows]))
-                .subquery()
-            )
-            hist_by_model: dict = {}
-            for h in db.execute(
-                select(ModelDownloadHistory)
-                .join(ranked, ranked.c.id == ModelDownloadHistory.id)
-                .where(ranked.c.rn <= 31)
-                .order_by(ModelDownloadHistory.model_id, ModelDownloadHistory.recorded_at.desc())
-            ).scalars():
-                hist_by_model.setdefault(h.model_id, []).append(h)
-
-            changes = []
-            for r in rows:
-                hist = hist_by_model.get(r.id, [])
-                total = r.downloads_total or 0
-                d7 = _delta_over(hist, 7, total)
-                new = {
-                    "downloads_7d": d7,
-                    "downloads_30d": _delta_over(hist, 30, total),
-                    "growth_score": model_growth(d7, total),
-                    # popularity needs only total downloads, so every model gets ranked day 1
-                    "popularity_score": round(min(math.log1p(total) / math.log1p(50_000_000) * 100, 100), 2),
-                }
-                if any(getattr(r, k) != v for k, v in new.items()):
-                    changes.append({"id": r.id, **new})
-                scored += 1
-            if changes:
-                db.execute(update(Model), changes)
-                db.commit()
-                updated += len(changes)
-            db.expunge_all()
-            if limit is not None and scored >= limit:
-                break
-        return {"models": scored, "updated": updated}
+        rows = db.execute(_CANDIDATES_SQL, {"everything": everything}).all()
+        changes = []
+        for row in rows:
+            new = _scores(row)
+            if any(getattr(row, column) != value for column, value in new.items()):
+                changes.append({"id": row.id, **new})
+        if changes:
+            db.execute(update(Model), changes)
+            db.commit()
+        return {"models": len(rows), "updated": len(changes)}
     finally:
         db.close()

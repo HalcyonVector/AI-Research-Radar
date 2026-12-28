@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from src.models import Paper
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
+from src.services.list_columns import paper_columns
 
 
 def get_dna(db: Session, paper_id: str) -> dict:
@@ -79,7 +80,14 @@ def similar_dna(db: Session, paper_id: str, limit=6) -> dict:
     )[:limit]
 
     top_ids = [cid for cid, _ in ranked]
-    papers = {p.id: p for p in db.execute(select(Paper).where(Paper.id.in_(top_ids))).scalars().all()}
+    papers = {
+        p.id: p
+        for p in db.execute(
+            select(Paper).options(*paper_columns(Paper.title, Paper.arxiv_id)).where(Paper.id.in_(top_ids))
+        )
+        .scalars()
+        .all()
+    }
     matches = []
     for cid, dist in ranked:
         p = papers.get(cid)

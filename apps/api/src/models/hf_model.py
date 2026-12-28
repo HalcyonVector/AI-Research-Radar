@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 from sqlalchemy import BigInteger, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from src.database import Base
 
@@ -41,6 +41,8 @@ class Model(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+    # Lets lists skip the summary itself (see services/list_columns.py).
+    has_ai_summary: Mapped[bool] = column_property(ai_summary.isnot(None))
 
 
 class ModelDownloadHistory(Base):

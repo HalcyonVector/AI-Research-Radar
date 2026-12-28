@@ -25,6 +25,7 @@ import time
 
 import requests
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
 
 from src.celery_app import celery_app
 from src.config import settings
@@ -57,6 +58,16 @@ def _fetch_batch(arxiv_ids: list[str]) -> list[dict | None]:
     raise RuntimeError("unreachable")
 
 
+def _add_citations(db, links: set[tuple]) -> int:
+    """Insert the links that are new and return how many were. Postgres skips the
+    known ones, so the job doesn't have to download the whole citations table."""
+    if not links:
+        return 0
+    rows = [{"citing_paper_id": a, "cited_paper_id": b, "source": "semantic_scholar"} for a, b in links]
+    statement = insert(Citation).values(rows).on_conflict_do_nothing()
+    return db.execute(statement, execution_options={"preserve_rowcount": True}).rowcount
+
+
 @celery_app.task(name="workers.ingestion.semantic_scholar.run", bind=True, max_retries=3)
 def run(self, limit: int = MAX_PAPERS):
     db = session_scope()
@@ -68,7 +79,6 @@ def run(self, limit: int = MAX_PAPERS):
             .limit(limit)
         ).all()
         id_by_arxiv = {a: pid for pid, a, _ in rows}
-        existing = set(db.execute(select(Citation.citing_paper_id, Citation.cited_paper_id)).all())
 
         found = updated = inserted = 0
         failed = []
@@ -88,6 +98,7 @@ def run(self, limit: int = MAX_PAPERS):
                 continue
 
             changes = []
+            links = set()
             for (pid, _, old_count), res in zip(chunk, results):
                 if not res:
                     continue  # not indexed by Semantic Scholar yet
@@ -97,10 +108,9 @@ def run(self, limit: int = MAX_PAPERS):
                     changes.append({"id": pid, "citation_count": count})
                 for ref in res.get("references") or []:
                     cited = id_by_arxiv.get((ref.get("externalIds") or {}).get("ArXiv"))
-                    if cited and cited != pid and (pid, cited) not in existing:
-                        existing.add((pid, cited))
-                        db.add(Citation(citing_paper_id=pid, cited_paper_id=cited, source="semantic_scholar"))
-                        inserted += 1
+                    if cited and cited != pid:
+                        links.add((pid, cited))
+            inserted += _add_citations(db, links)
             if changes:
                 db.execute(update(Paper), changes)
                 updated += len(changes)

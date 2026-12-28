@@ -7,6 +7,9 @@ from sqlalchemy import select
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Author, Citation, KnowledgeGraphEdge, Organization, Paper, PaperAuthor
+from src.services.list_columns import paper_columns
+
+CHAIN_COLUMNS = paper_columns(Paper.title, Paper.published_at)
 
 
 def _org_name(db, paper: Paper) -> str | None:
@@ -36,7 +39,11 @@ def build_idea_propagation_chains(top_seeds: int = 20):
     try:
         # Rebuilt from scratch each week.
         db.execute(KnowledgeGraphEdge.__table__.delete().where(KnowledgeGraphEdge.relation == "propagates_to"))
-        seeds = db.execute(select(Paper).order_by(Paper.composite_score.desc()).limit(top_seeds)).scalars().all()
+        seeds = (
+            db.execute(select(Paper).options(*CHAIN_COLUMNS).order_by(Paper.composite_score.desc()).limit(top_seeds))
+            .scalars()
+            .all()
+        )
         built = 0
         for seed in seeds:
             # forward citations ordered by date
@@ -44,7 +51,11 @@ def build_idea_propagation_chains(top_seeds: int = 20):
                 db.execute(select(Citation.citing_paper_id).where(Citation.cited_paper_id == seed.id)).scalars().all()
             )
             citing = (
-                db.execute(select(Paper).where(Paper.id.in_(citing_ids)).order_by(Paper.published_at)).scalars().all()
+                db.execute(
+                    select(Paper).options(*CHAIN_COLUMNS).where(Paper.id.in_(citing_ids)).order_by(Paper.published_at)
+                )
+                .scalars()
+                .all()
             )
             chain, last_org = [], None
             base_org = _org_name(db, seed) or "Origin"

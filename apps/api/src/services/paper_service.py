@@ -1,8 +1,9 @@
 from sqlalchemy import desc, func, select, text
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
-from src.models import Paper, PaperAuthor, PaperCategory, PaperConceptComposition, ResearchCategory
+from src.models import Paper, PaperCategory, PaperConceptComposition, ResearchCategory
 from src.services import serializers as S
+from src.services.list_columns import PAPER_LIST
 from src.utils.pagination import decode_cursor, encode_cursor
 
 # frontend SORT_OPTIONS sends short semantic keys ("composite", "recent", ...);
@@ -69,12 +70,18 @@ def list_papers(
 ) -> dict:
     limit = max(1, min(limit, 100))
     sort = SORT_MAP.get(sort, DEFAULT_SORT)
-    stmt = select(Paper).options(
-        selectinload(Paper.authors).selectinload(PaperAuthor.author), selectinload(Paper.primary_category)
-    )
+    stmt = select(Paper).options(*PAPER_LIST)
     stmt = _apply_filters(stmt, q, category, date_from, date_to, has_summary, ingested_after)
 
-    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    total = count_papers(
+        db,
+        q=q,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        has_summary=has_summary,
+        ingested_after=ingested_after,
+    )
 
     col = getattr(Paper, sort)
     cur = decode_cursor(cursor)
@@ -112,7 +119,7 @@ def related_papers(db: Session, paper_id: str, limit=8) -> list[dict]:
         ids = [str(r[0]) for r in db.execute(stmt, {"pid": str(p.id), "lim": limit})]
         if not ids:
             return []
-        rows = db.execute(select(Paper).where(Paper.id.in_(ids))).scalars().all()
+        rows = db.execute(select(Paper).options(*PAPER_LIST).where(Paper.id.in_(ids))).scalars().all()
         by_id = {str(x.id): x for x in rows}
         ordered = [by_id[i] for i in ids if i in by_id]  # preserve similarity-ranked order
         return [S.paper_list_item(x) for x in ordered]
@@ -121,6 +128,7 @@ def related_papers(db: Session, paper_id: str, limit=8) -> list[dict]:
         rows = (
             db.execute(
                 select(Paper)
+                .options(*PAPER_LIST)
                 .where(Paper.primary_category_id == p.primary_category_id, Paper.id != p.id)
                 .order_by(desc(Paper.composite_score))
                 .limit(limit)

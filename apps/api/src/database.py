@@ -52,5 +52,9 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def session_scope() -> Session:
-    """For workers/scripts: caller is responsible for commit/close."""
-    return SessionLocal()
+    """For workers/scripts: caller is responsible for commit/close.
+
+    Objects stay loaded after a commit. By default SQLAlchemy forgets them, so a
+    job that commits every few rows downloaded each remaining row a second time.
+    """
+    return SessionLocal(expire_on_commit=False)

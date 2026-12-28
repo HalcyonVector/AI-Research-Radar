@@ -14,6 +14,7 @@ from sqlalchemy import desc, func, select
 from src.celery_app import celery_app
 from src.database import session_scope
 from src.models import Paper, SocialMention
+from src.services.list_columns import paper_columns
 
 HN_URL = "https://hn.algolia.com/api/v1/search"
 REDDIT_URL = "https://www.reddit.com/search.json"
@@ -44,7 +45,7 @@ def _has_mention(db, paper_id, platform: str, external_id: str | None) -> bool:
         return False
     return (
         db.execute(
-            select(SocialMention).where(
+            select(SocialMention.id).where(
                 SocialMention.paper_id == paper_id,
                 SocialMention.platform == platform,
                 SocialMention.external_id == external_id,
@@ -59,7 +60,16 @@ def run(self, limit: int = LIMIT):
     processed, inserted = 0, 0
     db = session_scope()
     try:
-        papers = db.execute(select(Paper).order_by(desc(Paper.published_at)).limit(limit)).scalars().all()
+        papers = (
+            db.execute(
+                select(Paper)
+                .options(*paper_columns(Paper.arxiv_id, Paper.title, Paper.social_mentions))
+                .order_by(desc(Paper.published_at))
+                .limit(limit)
+            )
+            .scalars()
+            .all()
+        )
 
         for paper in papers:
             # --- Hacker News (Algolia) ---

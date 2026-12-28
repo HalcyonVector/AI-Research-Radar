@@ -45,10 +45,12 @@ def _pages(db):
     """(path, params, payload builder) for every snapshotted response. Calls the
     routers themselves so payloads match what Render would return."""
     from src.routers import briefings, dashboard, intelligence, trends
+    from src.services import dashboard_service
 
     yield "/dashboard", {}, lambda: dashboard.dashboard(db)
+    newest = dashboard_service.newest_items(db)
     for d in WHATS_NEW_DAYS:
-        yield "/dashboard/whats-new", {"days": d}, lambda d=d: dashboard.whats_new(d, db)
+        yield "/dashboard/whats-new", {"days": d}, lambda d=d: dashboard_service.whats_new(db, d, newest)
     yield "/trends", {}, lambda: trends.list_trends(db)
     yield "/briefings/latest", {}, lambda: briefings.latest(db)
     for n in BRIEFING_LIMITS:

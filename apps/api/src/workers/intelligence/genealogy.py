@@ -9,20 +9,19 @@ from src.models.intelligence.paper_concept_composition import PaperConceptCompos
 
 
 def _dominant(db, pid) -> str | None:
-    r = db.execute(
-        select(PaperConceptComposition)
+    return db.execute(
+        select(PaperConceptComposition.concept)
         .where(PaperConceptComposition.paper_id == pid)
         .order_by(PaperConceptComposition.weight.desc())
         .limit(1)
     ).scalar_one_or_none()
-    return r.concept if r else None
 
 
 @celery_app.task(name="workers.intelligence.genealogy.build_research_genealogy")
 def build_research_genealogy(limit: int = 1000):
     db = session_scope()
     try:
-        papers = db.execute(select(Paper).order_by(Paper.composite_score.desc()).limit(limit)).scalars().all()
+        papers = db.execute(select(Paper.id).order_by(Paper.composite_score.desc()).limit(limit)).all()
         edges = 0
         for p in papers:
             dom = _dominant(db, p.id)
@@ -40,7 +39,7 @@ def build_research_genealogy(limit: int = 1000):
             if dom != majority:
                 for cid in cited_ids:
                     e = db.execute(
-                        select(KnowledgeGraphEdge).where(
+                        select(KnowledgeGraphEdge.id).where(
                             KnowledgeGraphEdge.relation == "derived_from",
                             KnowledgeGraphEdge.source_id == p.id,
                             KnowledgeGraphEdge.target_id == cid,

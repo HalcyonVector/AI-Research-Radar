@@ -19,6 +19,7 @@ from src.config import settings
 from src.database import session_scope
 from src.models import Paper
 from src.models.intelligence.paper_concept_composition import PaperConceptComposition
+from src.services.list_columns import paper_columns
 
 SPACING_S = 15  # stays under the free ~8K tokens/minute cap
 
@@ -31,6 +32,7 @@ def compute_research_dna(self, limit: int = 20):
         papers = (
             db.execute(
                 select(Paper)
+                .options(*paper_columns(Paper.title, Paper.abstract))
                 .where(Paper.id.notin_(existing))
                 .order_by(desc(Paper.composite_score), desc(Paper.published_at))
                 .limit(limit)

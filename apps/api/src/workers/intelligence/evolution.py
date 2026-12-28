@@ -13,7 +13,7 @@ def _add(db, concept, stage, etype, eid, when):
     if not when:
         return
     ex = db.execute(
-        select(EvolutionTimelineEvent).where(
+        select(EvolutionTimelineEvent.id).where(
             EvolutionTimelineEvent.seed_concept == concept,
             EvolutionTimelineEvent.stage == stage,
             EvolutionTimelineEvent.entity_id == eid,
@@ -40,16 +40,12 @@ def update_evolution_timelines(top_concepts: int = 30):
         )
         n = 0
         for concept in concepts:
-            papers = (
-                db.execute(
-                    select(Paper)
-                    .join(PaperConceptComposition, PaperConceptComposition.paper_id == Paper.id)
-                    .where(PaperConceptComposition.concept == concept)
-                    .order_by(Paper.published_at)
-                )
-                .scalars()
-                .all()
-            )
+            papers = db.execute(
+                select(Paper.id, Paper.published_at)
+                .join(PaperConceptComposition, PaperConceptComposition.paper_id == Paper.id)
+                .where(PaperConceptComposition.concept == concept)
+                .order_by(Paper.published_at)
+            ).all()
             if not papers:
                 continue
             _add(db, concept, "introduced", "paper", papers[0].id, papers[0].published_at)
@@ -58,24 +54,20 @@ def update_evolution_timelines(top_concepts: int = 30):
                     db, concept, "improved", "paper", papers[len(papers) // 2].id, papers[len(papers) // 2].published_at
                 )
             # open_sourced: first linked repo
-            repo = (
-                db.execute(
-                    select(Repository)
-                    .where(Repository.linked_paper_id.in_([p.id for p in papers]))
-                    .order_by(Repository.github_created_at)
-                )
-                .scalars()
-                .first()
-            )
+            repo = db.execute(
+                select(Repository.id, Repository.github_created_at, Repository.ingested_at)
+                .where(Repository.linked_paper_id.in_([p.id for p in papers]))
+                .order_by(Repository.github_created_at)
+                .limit(1)
+            ).first()
             if repo:
                 _add(db, concept, "open_sourced", "repository", repo.id, repo.github_created_at or repo.ingested_at)
-            model = (
-                db.execute(
-                    select(Model).where(Model.linked_paper_id.in_([p.id for p in papers])).order_by(Model.hf_created_at)
-                )
-                .scalars()
-                .first()
-            )
+            model = db.execute(
+                select(Model.id, Model.hf_created_at, Model.ingested_at)
+                .where(Model.linked_paper_id.in_([p.id for p in papers]))
+                .order_by(Model.hf_created_at)
+                .limit(1)
+            ).first()
             if model:
                 _add(db, concept, "industry_adoption", "model", model.id, model.hf_created_at or model.ingested_at)
             n += 1

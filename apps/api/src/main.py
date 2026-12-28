@@ -4,14 +4,13 @@ import logging
 import os
 import time
 
-from fastapi import BackgroundTasks, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.config import settings
 from src.database import is_up as db_up
-from src.database import session_scope
 from src.middleware.rate_limit import rate_limit_middleware
 from src.redis_client import is_up as redis_up
 from src.routers import (
@@ -33,35 +32,6 @@ from src.routers import (
 logger = logging.getLogger(__name__)
 
 
-def _warm_dashboard_cache_if_stale() -> None:
-    """Runs after /health's response is already sent (FastAPI BackgroundTasks),
-    so the frequently-pinged /health endpoint itself never slows down.
-
-    The dashboard route caches its result in Redis (see routers/dashboard.py),
-    but nothing was ever refreshing that cache proactively -- the external
-    keep-warm cron only ever hit /health, which touches Redis/DB but not this
-    cache at all. That let it go cold between real visits regardless of TTL,
-    so whichever real user landed first after expiry paid the full
-    dashboard_service computation cost live. This piggybacks the refresh onto
-    the same ping that already runs every ~10 min, so a real visitor should
-    now always find it warm.
-    """
-    from src.services import dashboard_service
-    from src.utils.cache import cache_get, cache_set
-
-    if cache_get("dashboard:v1"):
-        return  # already warm, nothing to do
-    db = session_scope()
-    try:
-        data = dashboard_service.dashboard(db)
-        cache_set("dashboard:v1", data, ttl=dashboard.CACHE_TTL)
-    except Exception as e:  # noqa: BLE001 -- best-effort warm, never let this
-        # affect /health's own already-sent response
-        logger.warning("health.warm_dashboard_failed: %s", e)
-    finally:
-        db.close()
-
-
 # /health is hit constantly (Render's own health check every few seconds, plus the
 # keep-warm crons), and every call used to run a Redis PING + a Redis cache read +
 # the middleware's rate-limit INCR/EXPIRE -- ~25k Upstash commands a day from health
@@ -72,13 +42,13 @@ HEALTH_CHECK_TTL = 300
 _health_state: dict = {"ts": 0.0, "redis": False, "database": False}
 
 
-def _health_status() -> tuple[bool, bool, bool]:
-    """Return (redis_ok, db_ok, refreshed_now)."""
+def _health_status() -> tuple[bool, bool]:
+    """Return (redis_ok, db_ok)."""
     now = time.monotonic()
     if now - _health_state["ts"] < HEALTH_CHECK_TTL:
-        return _health_state["redis"], _health_state["database"], False
+        return _health_state["redis"], _health_state["database"]
     _health_state.update(ts=now, redis=redis_up(), database=db_up())
-    return _health_state["redis"], _health_state["database"], True
+    return _health_state["redis"], _health_state["database"]
 
 
 def create_app() -> FastAPI:
@@ -94,7 +64,7 @@ def create_app() -> FastAPI:
 
     @app.get("/health")
     @app.head("/health")
-    def health(background_tasks: BackgroundTasks):
+    def health():
         # Both checks matter independently: Redis (Upstash) has its own free-tier
         # command quota, and the DB (Supabase) has its own 7-day inactivity
         # auto-pause -- neither keeps the other awake, so both need a real touch
@@ -107,14 +77,7 @@ def create_app() -> FastAPI:
         # producing a clean 502 that has nothing to do with application
         # logic -- confirmed happening at least once during this project's
         # own debugging (see git history around the arxiv ingestion fixes).
-        #
-        # background_tasks.add_task runs AFTER this response is already sent,
-        # so pinging /health stays fast regardless of whether the dashboard
-        # cache needed a real recompute -- see _warm_dashboard_cache_if_stale's
-        # own docstring for why this exists at all.
-        redis_ok, db_ok, refreshed = _health_status()
-        if refreshed:
-            background_tasks.add_task(_warm_dashboard_cache_if_stale)
+        redis_ok, db_ok = _health_status()
         return {
             "status": "ok",
             "environment": settings.environment,
