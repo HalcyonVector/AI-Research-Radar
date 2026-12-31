@@ -49,9 +49,10 @@ function GraphPageInner() {
   const [depth, setDepth] = useState<number>(2);
   const [selected, setSelected] = useState<GraphNode | null>(null);
 
-  const categoryQuery = useCategoryGraph(selectedSlug, depth);
-  const paperQuery = usePaperGraph(paperId, depth);
-  const authorQuery = useAuthorGraph(authorId, depth);
+  // An empty id keeps a query idle, so only the graph on screen is requested.
+  const categoryQuery = useCategoryGraph(seedType === "category" ? selectedSlug : "", depth);
+  const paperQuery = usePaperGraph(seedType === "paper" ? paperId : "", depth);
+  const authorQuery = useAuthorGraph(seedType === "author" ? authorId : "", depth);
 
   const active =
     seedType === "category" ? categoryQuery : seedType === "paper" ? paperQuery : authorQuery;
