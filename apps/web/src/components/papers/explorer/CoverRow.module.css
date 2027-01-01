@@ -6,9 +6,16 @@
   height: calc(var(--h) + 60px);
   margin-inline: calc(50% - 50vw);
   overflow: clip;
+  touch-action: pan-y;
+}
+/* slid left by --lead, so the first covers do not leave half the row empty */
+.track {
+  --margin: max(var(--gutter), (100vw - var(--page)) / 2);
+  height: 100%;
   perspective: 1500px;
   perspective-origin: 50% 40%;
-  touch-action: pan-y;
+  transform: translateX(calc(var(--lead) * (var(--margin) + var(--w) * 0.55 - 50vw)));
+  transition: transform 0.45s var(--ease);
 }
 .book {
   position: absolute;

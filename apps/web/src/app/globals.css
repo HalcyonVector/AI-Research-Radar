@@ -46,7 +46,7 @@
 
   --shadow: 74 56 38;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --page: 1320px;
+  --page: clamp(1320px, 88vw, 1760px);
   --gutter: clamp(16px, 4vw, 56px);
 }
 
