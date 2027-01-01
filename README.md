@@ -164,7 +164,7 @@ AI-Research-Radar/
 ├── infra/
 │   ├── docker/                  # Dockerfiles and docker-compose.yml
 │   ├── scripts/                 # Seeding, backfills and one-off crawls
-│   └── vercel_guard/            # Pauses the site if it uses too many requests
+│   └── vercel_guard/            # Protects the request quota shared by all sites
 ├── docs/
 │   ├── DEPLOYMENT_GUIDE.md
 │   ├── adr/                     # Architecture decision records
@@ -211,7 +211,7 @@ Jobs run in their own process on the Actions runner (`src/workers/run_job.py`), 
 - **The first visit after a quiet spell took 30 to 60 seconds** while the sleeping API host woke up. Each ingest run now publishes the read-only pages, including "since your last visit" for every gap from 1 to 30 days, to Redis, and the web app serves them without waking the API.
 - **The database was on course to outgrow its storage in about three months.** A weekly retention job clears raw model cards once summarized, removes low-signal models nothing points at, and thins history older than five weeks to weekly points. Its first run hit the 2-minute statement timeout because no foreign key pointing at `models` was indexed; with the indexes it took the database from 314MB to 175MB in 34 seconds.
 - **The jobs downloaded most of the database on every run,** which used up the database host's 5.5GB monthly transfer three months in a row. Scoring read every model with its full history, the graph builder read every edge to find the few that were missing, and lists loaded whole abstracts and AI summaries to show a line of each. That work now happens inside Postgres, and only changed rows come back. Each job prints how much it read in the Actions log (`src/utils/egress.py`).
-- **A scraper used up the request quota shared by every site on the hosting account,** and the host paused all of them. It kept changing IP address and passed the bot check, so blocking networks did not hold. The firewall now limits how many requests one browser fingerprint can make, and a check that runs twice an hour (`infra/vercel_guard/guard.py`) takes only this site offline if it passes 5,000 requests in 6 hours.
+- **A scraper used up the request quota shared by every site on the hosting account,** and the host paused all of them. It kept changing IP address and passed the bot check, so blocking networks did not hold. The firewall now limits how many requests one browser fingerprint can make, and a check that runs twice an hour (`infra/vercel_guard/guard.py`) adds up the traffic of every site on the account and, above 7,000 requests in 6 hours, pauses only the busiest one.
 - **The web build depended on Google Fonts** and failed when the download did; the fonts now ship with the app.
 
 ---
@@ -225,7 +225,7 @@ pytest tests/unit -q
 
 **52 tests (pytest)** cover scoring formulas and growth on category share, cursor pagination, arXiv id extraction, the job lock, LLM retry behaviour (a long `Retry-After` gives up without waiting, short waits are honoured, total back-off is capped) and snapshot key construction, which must match the web app's. The scoring, graph and citation jobs also run against a real Postgres, in a schema that is rolled back afterwards; those tests are skipped when `DATABASE_URL` points to no database. CI also runs Ruff and a production build of the web app on every push.
 
-The request guard has 13 tests of its own (`cd infra/vercel_guard && python -m unittest`), which use a fake client and never call Vercel.
+The request guard has 18 tests of its own (`cd infra/vercel_guard && python -m unittest`), which use a fake client and never call Vercel.
 
 Ingestion, scoring and the intelligence jobs are validated against live data: each fix under Architecture was checked with a read-only dry run against the production database before it shipped, and every scheduled run reports per-job results and warnings in the Actions log.
 

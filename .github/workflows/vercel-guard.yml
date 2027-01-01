@@ -1,10 +1,10 @@
 name: Vercel Guard
 
-# Takes this site offline if it starts using up the request quota it shares with the other
-# Vercel projects. See infra/vercel_guard/guard.py.
+# Watches the request quota shared by every project on the Vercel team, this site included, and
+# pauses the busiest project before the quota runs out. See infra/vercel_guard/guard.py.
 #
-# Needs the VERCEL_TOKEN secret. To bring a paused site back: Actions > Vercel Guard >
-# Run workflow > resume.
+# Needs the VERCEL_TOKEN secret, a token for the whole team. To bring a paused project back:
+# Actions > Vercel Guard > Run workflow > resume, with the project's Vercel name.
 
 on:
   schedule:
@@ -13,10 +13,14 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Check the usage now, or bring a paused site back"
+        description: "Check the usage now, or bring a paused project back"
         type: choice
         default: check
         options: [check, resume]
+      project:
+        description: "Vercel name of the project to resume"
+        type: string
+        default: ai-research-radar
 
 permissions:
   contents: read
@@ -28,6 +32,9 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TEAM: sagnikb-s-projects
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,9 +42,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python infra/vercel_guard/guard.py "$ACTION"
+      - name: Check the team's usage
+        if: inputs.action != 'resume'
+        run: python infra/vercel_guard/guard.py check
+      - name: Resume a project
+        if: inputs.action == 'resume'
+        run: python infra/vercel_guard/guard.py resume "$PROJECT"
         env:
-          ACTION: ${{ inputs.action || 'check' }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_TEAM: sagnikb-s-projects
-          VERCEL_PROJECT: ai-research-radar
+          PROJECT: ${{ inputs.project }}

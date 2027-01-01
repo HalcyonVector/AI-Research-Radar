@@ -310,19 +310,20 @@ Why: Vercel hosts the Next.js frontend, auto-deploying on every push to `main`.
 ### Request guard
 
 All projects on a Vercel Hobby team share one request quota, and going over it
-pauses every one of them. `.github/workflows/vercel-guard.yml` checks this
-site's traffic twice an hour and pauses only this site if it passes the limit
-in `infra/vercel_guard/guard.py`.
+pauses every one of them. `.github/workflows/vercel-guard.yml` adds up the
+traffic of every project on the team twice an hour. If the total passes the
+limit in `infra/vercel_guard/guard.py`, it pauses the busiest project and leaves
+the rest up. New projects are covered automatically.
 
 1. Create a token at [vercel.com/account/tokens](https://vercel.com/account/tokens),
-   limited to the team that owns the project.
+   scoped to the team. A token for a single project can't see the others.
 2. Add it to the GitHub repo as an Actions secret named `VERCEL_TOKEN`. Until
    then the workflow runs but guards nothing.
-3. In a fork, change `VERCEL_TEAM` and `VERCEL_PROJECT` in the workflow.
+3. In a fork, change `VERCEL_TEAM` in the workflow.
 4. Test it: **Actions tab → Vercel Guard → Run workflow → check**.
 
-GitHub emails you when a run fails, which is also how you hear that the site was
-paused. Bring it back with **Run workflow → resume**. Replace the token before it
+GitHub emails you when a run fails, which is also how you hear that a project was
+paused. Bring it back with **Run workflow → resume** and its Vercel name. Replace the token before it
 expires, or the runs will fail.
 
 ---
