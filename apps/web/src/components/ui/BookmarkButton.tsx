@@ -37,7 +37,7 @@ export function BookmarkButton({
       className={cn(
         "inline-flex min-h-9 shrink-0 items-center rounded border px-3 text-sm font-medium transition-colors",
         saved
-          ? "border-[var(--tab)] bg-[var(--tab)] text-[var(--sheet-ink)]"
+          ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-base)]"
           : "border-[var(--rule-strong)] text-[var(--text-secondary)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]",
         className,
       )}

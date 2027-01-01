@@ -1,18 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import Link from "@/components/ui/Link";
+import { useCallback, useEffect, useState } from "react";
+import { Cover } from "@/components/covers/Cover";
+import { PaperFacts } from "@/components/papers/PaperFacts";
+import { PaperHeading } from "@/components/papers/PaperSheet";
 import { Button } from "@/components/ui/Button";
-import { PaperSheet } from "@/components/papers/PaperSheet";
 import { useSavedPapers } from "@/hooks/useSavedPapers";
 import { formatNumber, plainTitle, plural } from "@/lib/formatters";
 import { isTyping } from "@/lib/keys";
-import { decide, keptOnes, undo, type Decision } from "@/lib/pile";
+import { setKept, step } from "@/lib/pile";
 import type { Paper } from "@/types/paper";
+import { CoverRow } from "./CoverRow";
+import { KeptSoFar } from "./KeptSoFar";
 import styles from "./PileReader.module.css";
 
-const FETCH_WHEN_LEFT = 5;
-const THICKEST_PX = 72;
+const FETCH_WHEN_LEFT = 8;
 
 interface PileReaderProps {
   papers: Paper[];
@@ -24,135 +26,94 @@ interface PileReaderProps {
   onLeave: () => void;
 }
 
-/** One paper at a time: keep it on the watchlist or put it aside. */
+/** One paper at a time: flip through the covers and keep the ones worth reading. */
 export function PileReader(props: PileReaderProps) {
   const { papers, total, hasMore, loadingMore, loadFailed, onMore, onLeave } = props;
-  const [made, setMade] = useState<Decision[]>([]);
-  const [leaving, setLeaving] = useState<{ paper: Paper; kept: boolean } | null>(null);
+  const [at, setAt] = useState(0);
+  const [kept, setKeptList] = useState<Paper[]>([]);
   const { isSaved, setSaved } = useSavedPapers();
-  const paper = papers[made.length];
-  const left = Math.max(0, total - made.length);
-  const kept = keptOnes(made);
+  const paper = papers[at];
+  const saved = paper ? isSaved(paper.id) : false;
 
   useEffect(() => {
-    if (hasMore && !loadingMore && !loadFailed && papers.length - made.length <= FETCH_WHEN_LEFT) {
-      onMore();
-    }
-  }, [hasMore, loadingMore, loadFailed, papers.length, made.length, onMore]);
+    if (hasMore && !loadingMore && !loadFailed && papers.length - at <= FETCH_WHEN_LEFT) onMore();
+  }, [hasMore, loadingMore, loadFailed, papers.length, at, onMore]);
 
-  const choose = useCallback(
-    (keep: boolean) => {
-      if (!paper) return;
-      if (keep && !isSaved(paper.id)) setSaved(paper.id, true);
-      setMade((m) => decide(m, { id: paper.id, title: paper.title, kept: keep }));
-      setLeaving({ paper, kept: keep });
-    },
-    [paper, isSaved, setSaved],
+  const flip = useCallback(
+    (by: number) => setAt((now) => step(now, by, papers.length)),
+    [papers.length],
   );
 
-  const back = useCallback(() => {
-    const { made: rest, undone } = undo(made);
-    if (!undone) return;
-    if (undone.kept) setSaved(undone.id, false);
-    setLeaving(null);
-    setMade(rest);
-  }, [made, setSaved]);
+  /** Keeping moves on to the next cover; taking a paper off again stays where it is. */
+  const toggle = useCallback(() => {
+    if (!paper) return;
+    setSaved(paper.id, !saved);
+    setKeptList((list) => setKept(list, paper, !saved));
+    if (!saved) flip(1);
+  }, [paper, saved, setSaved, flip]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e) || e.repeat) return;
-      if (e.key === "ArrowRight") choose(true);
-      else if (e.key === "ArrowLeft") choose(false);
-      else if (e.key === "z") back();
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowRight") flip(1);
+      else if (e.key === "ArrowLeft") flip(-1);
+      else if (e.key === "k" && !e.repeat) toggle();
       else return;
       e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choose, back]);
+  }, [flip, toggle]);
 
   return (
     <div className={styles.room}>
-      <div
-        className={styles.pile}
-        style={{ "--thick": `${Math.min(left, THICKEST_PX)}px` } as CSSProperties}
-      >
-        {paper ? (
-          <div className={styles.current} key={paper.id}>
-            <PaperSheet paper={paper} as="h2" />
-          </div>
-        ) : loadFailed ? (
-          <div className={styles.end}>
-            <h2>The next papers could not be fetched</h2>
-            <Button onClick={onMore}>Try again</Button>
-          </div>
-        ) : hasMore ? (
-          <p role="status" className={styles.end}>
-            Fetching the next papers.
-          </p>
-        ) : (
-          <div className={styles.end}>
-            <h2>That was the whole pile</h2>
-            <p>
-              You went through {plural(made.length, "paper")} and kept {formatNumber(kept.length)}.
-            </p>
-            <Button onClick={onLeave}>Back to the list</Button>
-          </div>
-        )}
-        {leaving && (
-          <div
-            key={leaving.paper.id}
-            className={styles.leaving}
-            data-kept={leaving.kept}
-            onAnimationEnd={(e) => e.target === e.currentTarget && setLeaving(null)}
-            aria-hidden
-            inert
-          >
-            <PaperSheet paper={leaving.paper} />
-          </div>
-        )}
+      <CoverRow papers={papers} at={at} isSaved={isSaved} onPick={setAt} onFlip={flip} />
+      <div className={styles.choices}>
+        <button type="button" onClick={() => flip(-1)} disabled={at === 0}>
+          Back
+        </button>
+        <button type="button" className={styles.keep} onClick={toggle} disabled={!paper}>
+          {saved ? "Take it off" : "Keep"}
+        </button>
+        <button type="button" onClick={() => flip(1)} disabled={!paper}>
+          Next
+        </button>
+        <p>
+          {formatNumber(Math.min(at + 1, total))} of {formatNumber(total)}
+          <span>
+            . Arrow keys flip, <kbd>k</kbd> keeps.
+          </span>
+        </p>
       </div>
-
-      <aside className={styles.side}>
-        <div className={styles.choices}>
-          <button
-            type="button"
-            className={styles.keep}
-            aria-keyshortcuts="ArrowRight"
-            onClick={() => choose(true)}
-            disabled={!paper}
-          >
-            Keep <kbd aria-hidden>right arrow</kbd>
-          </button>
-          <button
-            type="button"
-            aria-keyshortcuts="ArrowLeft"
-            onClick={() => choose(false)}
-            disabled={!paper}
-          >
-            Put aside <kbd aria-hidden>left arrow</kbd>
-          </button>
-          <button type="button" aria-keyshortcuts="z" onClick={back} disabled={made.length === 0}>
-            Undo <kbd aria-hidden>z</kbd>
-          </button>
+      <p role="status" className="sr-only">
+        {paper && `${plainTitle(paper.title)}${saved ? ", kept" : ""}`}
+      </p>
+      {paper ? (
+        <article className={styles.paper}>
+          <PaperHeading paper={paper} as="h2" />
+          <div>
+            <PaperFacts paper={paper} />
+          </div>
+        </article>
+      ) : loadFailed ? (
+        <div className={styles.end}>
+          <h2>The next papers could not be fetched</h2>
+          <Button onClick={onMore}>Try again</Button>
         </div>
-        <p role="status">{formatNumber(left)} left in the pile</p>
-        {kept.length > 0 && (
-          <>
-            <h3>Kept so far</h3>
-            <ol>
-              {[...kept].reverse().map((d) => (
-                <li key={d.id}>
-                  <Link href={`/papers/${d.id}`}>{plainTitle(d.title)}</Link>
-                </li>
-              ))}
-            </ol>
-            <Link href="/watchlist" className={styles.all}>
-              Open your watchlist
-            </Link>
-          </>
-        )}
-      </aside>
+      ) : hasMore ? (
+        <p role="status" className={styles.end}>
+          Fetching the next papers.
+        </p>
+      ) : (
+        <div className={styles.end}>
+          <h2>That was the last cover</h2>
+          <p>
+            You went through {plural(at, "paper")} and kept {formatNumber(kept.length)}.
+          </p>
+          <Button onClick={onLeave}>Back to the list</Button>
+        </div>
+      )}
+      <KeptSoFar kept={kept} />
     </div>
   );
 }

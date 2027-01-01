@@ -1,0 +1,71 @@
+.row {
+  --h: clamp(230px, 33svh, 400px);
+  --w: calc(var(--h) * 0.75);
+  --thick: 20px;
+  position: relative;
+  height: calc(var(--h) + 60px);
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+}
+.book {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: 20px;
+  width: var(--w);
+  height: var(--h);
+  transform: translateX(calc(var(--shift) * var(--w))) translateZ(var(--back)) rotateY(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease);
+  animation: arrive 0.3s both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+/* the two edges of the book, spine on the left and pages on the right */
+.book::before,
+.book::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--thick);
+}
+.book::before {
+  left: 0;
+  background: color-mix(in srgb, var(--spine) 76%, black);
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+.book::after {
+  right: 0;
+  background: var(--page-edge);
+  transform: rotateY(-90deg);
+  transform-origin: right;
+}
+.book > :first-child {
+  box-shadow: 0 26px 22px -16px rgb(var(--shadow) / 0.55);
+}
+.book:not([data-open="true"]):hover {
+  transform: translateX(calc(var(--shift) * var(--w))) translateY(-10px) translateZ(var(--back))
+    rotateY(var(--turn));
+}
+.kept {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  padding: 16px 10px 8px;
+  background: var(--ribbon);
+  color: var(--on-ribbon);
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  .row {
+    --h: 280px;
+  }
+}

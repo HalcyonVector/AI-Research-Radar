@@ -1,85 +1,86 @@
-/* Hallmark · custom direction · stacks of paper on ultramarine, Computer Modern, index tabs as the signature */
+/* Hallmark · custom direction · every paper a book with its own cover, on warm paper; Hanken Grotesk */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --blue: #2336d6;
-  --blue-deep: #1a28a8;
-  --on-blue: #ffffff;
-  --on-blue-soft: #d5daff;
+  /* an area's colour is set per element as --stock; covers bring their own palettes */
+  --stock: #39424e;
+  --lift: 0%;
+  --page-edge: #d3ccbf;
+  --ribbon: #fffaf0;
+  --on-ribbon: #1d1a17;
+  --sheet: #f8f4ed;
+  --sheet-ink: #1d1a17;
+  --sheet-ink-2: #574f45;
+  --sheet-line: #d3cabc;
 
-  --sheet: #fdfdfb;
-  --sheet-ink: #14152b;
-  --sheet-ink-2: #4a4c66;
-  --sheet-line: #d5d7e4;
-  --sheet-edge: #8d95d8;
+  --warn-ink: #a5330f;
 
-  --tab: #ff5a36;
-  --tab-ink: #c2330f;
+  --bg-base: #ece6dd;
+  --bg-surface: #e3dcd0;
+  --bg-elevated: #e3dcd0;
+  --bg-subtle: #d3cabc;
 
-  --bg-base: #ffffff;
-  --bg-surface: #f1f2f8;
-  --bg-elevated: #e8eaf4;
-  --bg-subtle: #dfe2f0;
-
-  --border-base: #d9dcea;
-  --border-strong: #a9aec9;
+  --border-base: #d3cabc;
+  --border-strong: #978c7c;
   --rule: var(--border-base);
   --rule-strong: var(--border-strong);
 
-  --text-primary: #14152b;
-  --text-secondary: #4a4c66;
-  --text-tertiary: #62657f;
+  --text-primary: #1d1a17;
+  --text-secondary: #574f45;
+  --text-tertiary: #665d51;
 
   /* score ramp, strongest first (see scoreColor in lib/constants.ts) */
-  --score-top: #14152b;
-  --score-high: #2336d6;
-  --score-mid: #4f5ec9;
-  --score-low: #62657f;
+  --score-top: #1d1a17;
+  --score-high: #40392f;
+  --score-mid: #574f45;
+  --score-low: #665d51;
 
-  --accent-primary: #2336d6;
-  --accent-hover: #1a28a8;
-  --accent-subtle: #e4e7fb;
+  --accent-primary: #1d1a17;
+  --accent-hover: #40392f;
+  --accent-subtle: #e3dcd0;
   --accent-2: var(--accent-primary);
   --accent-3: var(--accent-primary);
   --accent-4: var(--accent-primary);
 
-  --serif: var(--font-cmu), "Latin Modern Roman", Georgia, serif;
+  --shadow: 74 56 38;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --page: 1320px;
-  --gutter: clamp(16px, 4vw, 48px);
+  --gutter: clamp(16px, 4vw, 56px);
 }
 
-/* Night reading: the page goes dark, the sheets stay paper but dimmer. Set by ThemeProvider. */
+/* Night: the room goes dark and the covers carry the light. Set by ThemeProvider. */
 :root[data-theme="dark"] {
-  --blue: #2231b4;
-  --blue-deep: #182384;
+  --lift: 36%;
+  --sheet: #2b2621;
+  --sheet-ink: #f5f0e8;
+  --sheet-ink-2: #c9c0b3;
+  --sheet-line: #443d35;
 
-  --sheet: #e6e6ea;
-  --sheet-line: #bfc2d2;
-  --tab-ink: #ff8d72;
+  --warn-ink: #ff9b7a;
 
-  --bg-base: #0e1023;
-  --bg-surface: #171a35;
-  --bg-elevated: #20244a;
-  --bg-subtle: #2a2f5c;
+  --bg-base: #191613;
+  --bg-surface: #231f1b;
+  --bg-elevated: #2b2621;
+  --bg-subtle: #3a342d;
 
-  --border-base: #2c3059;
-  --border-strong: #555b8f;
+  --border-base: #3a342d;
+  --border-strong: #7a7064;
 
-  --text-primary: #f0f1fa;
-  --text-secondary: #b9bddb;
-  --text-tertiary: #9a9fc4;
+  --text-primary: #f5f0e8;
+  --text-secondary: #c9c0b3;
+  --text-tertiary: #aba193;
 
   --score-top: #ffffff;
-  --score-high: #c3caff;
-  --score-mid: #a3adf7;
-  --score-low: #9a9fc4;
+  --score-high: #e0d8cc;
+  --score-mid: #c9c0b3;
+  --score-low: #aba193;
 
-  --accent-primary: #aeb8ff;
-  --accent-hover: #cdd4ff;
-  --accent-subtle: #242a5e;
+  --accent-primary: #f5f0e8;
+  --accent-hover: #e0d8cc;
+  --accent-subtle: #2b2621;
+  --shadow: 0 0 0;
 }
 
 * {
@@ -117,7 +118,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--tab);
+  outline: 3px solid var(--text-primary);
   outline-offset: 2px;
 }
 

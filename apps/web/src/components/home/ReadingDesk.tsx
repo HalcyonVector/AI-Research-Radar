@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Cover } from "@/components/covers/Cover";
 import Link from "@/components/ui/Link";
 import { PaperActions } from "@/components/papers/PaperActions";
 import { PaperSheet } from "@/components/papers/PaperSheet";
@@ -83,7 +84,8 @@ export function ReadingDesk({ month, loading }: { month: Paper[]; loading: boole
                 aria-current={paper.id === open?.id ? "true" : undefined}
                 onClick={(e) => onLinkClick(e, paper.id)}
               >
-                <span>{plainTitle(paper.title)}</span>
+                <Cover paper={paper} small />
+                <strong>{plainTitle(paper.title)}</strong>
                 <small>
                   {paper.primary_category?.name}, {plural(paper.metrics.citations, "citation")}
                 </small>

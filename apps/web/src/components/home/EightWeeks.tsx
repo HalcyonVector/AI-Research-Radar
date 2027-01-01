@@ -3,6 +3,7 @@ import Link from "@/components/ui/Link";
 import type { HeatmapCell } from "@/hooks/useDashboard";
 import { getCategory } from "@/lib/constants";
 import { formatDateShort, formatNumber } from "@/lib/formatters";
+import { paperColor } from "@/lib/paperColors";
 import { shareWord, weekStacks, weeklyCounts } from "@/lib/stacks";
 import type { Trend } from "@/types/trend";
 import styles from "./EightWeeks.module.css";
@@ -29,7 +30,7 @@ export function EightWeeks({ cells, trends }: { cells: HeatmapCell[]; trends: Tr
         {areas.map(({ slug, weeks }) => {
           const stack = now.get(slug);
           return (
-            <li key={slug}>
+            <li key={slug} style={{ "--stock": paperColor(slug) } as CSSProperties}>
               <div
                 className={styles.bars}
                 style={

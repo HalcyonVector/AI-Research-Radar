@@ -1,7 +1,5 @@
 .band {
-  background: var(--blue);
-  color: var(--on-blue);
-  color-scheme: light;
+  border-bottom: 1px solid var(--border-base);
 }
 .inner {
   max-width: calc(var(--page) + 2 * var(--gutter));
@@ -9,7 +7,10 @@
   padding: 20px var(--gutter) 24px;
 }
 .band h1 {
-  font: 700 clamp(28px, 3.4vw, 46px) / 1.05 var(--serif);
+  font-size: clamp(30px, 3.8vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 .search {
   display: grid;
@@ -20,16 +21,17 @@
 .search label {
   grid-column: 1 / -1;
   font-size: 15px;
-  color: var(--on-blue-soft);
+  color: var(--text-secondary);
 }
 .search input {
   min-height: 52px;
   min-width: 0;
   padding: 0 16px;
-  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
   background: var(--sheet);
   color: var(--sheet-ink);
-  font: 400 20px / 1.2 var(--serif);
+  font-size: 19px;
 }
 .search input::placeholder {
   color: var(--sheet-ink-2);
@@ -37,16 +39,17 @@
 }
 .modes {
   display: flex;
-  border: 2px solid var(--on-blue);
-  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--text-primary);
+  border-radius: 10px;
 }
 .modes button {
   padding: 0 16px;
   font-weight: 600;
 }
 .modes button[aria-pressed="true"] {
-  background: var(--on-blue);
-  color: var(--blue);
+  background: var(--text-primary);
+  color: var(--bg-base);
 }
 .areas {
   display: flex;
@@ -56,16 +59,25 @@
 }
 .areas button {
   min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border-bottom: 3px solid transparent;
-  color: var(--on-blue-soft);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
+.areas button::before {
+  content: "";
+  width: 16px;
+  height: 12px;
+  background: var(--stock);
+}
 .areas button:hover {
-  color: var(--on-blue);
+  color: var(--text-primary);
 }
 .areas button[aria-pressed="true"] {
-  border-color: var(--tab);
-  color: var(--on-blue);
+  border-color: var(--stock);
+  color: var(--text-primary);
   font-weight: 600;
 }
 /* Reading one at a time, the paper matters more than the filters, so they fold away. */
@@ -101,14 +113,15 @@
 .rest input[type="date"] {
   min-height: 40px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
   background: var(--sheet);
   color: var(--sheet-ink);
 }
 .rest input[type="checkbox"] {
   width: 20px;
   height: 20px;
-  accent-color: var(--tab);
+  accent-color: var(--text-primary);
 }
 .rest > button,
 .rest > a {
@@ -118,7 +131,7 @@
   text-underline-offset: 4px;
 }
 .rest > button:disabled {
-  color: var(--on-blue-soft);
+  color: var(--text-secondary);
   text-decoration: none;
   cursor: not-allowed;
 }

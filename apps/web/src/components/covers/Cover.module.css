@@ -1,0 +1,28 @@
+.cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--ground);
+}
+.cover svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.title {
+  position: absolute;
+  inset: 70% 6.5% auto;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  color: var(--title);
+  font-size: 6.6cqw;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-align: left;
+}

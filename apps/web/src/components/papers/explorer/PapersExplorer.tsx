@@ -31,8 +31,8 @@ export function PapersExplorer() {
   return (
     <>
       <SearchBand total={results.isError ? undefined : total} mode={mode} onMode={setMode} />
-      <div className="min-h-[60vh] bg-[var(--bg-surface)]">
-        <div className="mx-auto max-w-[calc(var(--page)+2*var(--gutter))] px-[var(--gutter)] pb-20 pt-8">
+      <div className="min-h-[60vh] bg-[var(--bg-base)]">
+        <div className="mx-auto max-w-[calc(var(--page)+2*var(--gutter))] px-[var(--gutter)] pb-20 pt-4">
           {results.isError ? (
             <ErrorState
               title="The papers could not be loaded"
@@ -45,7 +45,7 @@ export function PapersExplorer() {
             </p>
           ) : papers.length === 0 ? (
             <div className="py-16 text-center">
-              <h2 className="font-serif text-3xl font-bold">Nothing in this pile</h2>
+              <h2 className="text-3xl font-bold tracking-tight">Nothing in this pile</h2>
               <p className="mt-2 text-[var(--text-secondary)]">
                 No paper matches every filter. Take one off, or start again.
               </p>

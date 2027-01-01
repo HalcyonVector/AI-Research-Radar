@@ -14,7 +14,7 @@ function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
-      className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded bg-[var(--tab)] px-1 text-[13px] leading-5 text-[var(--sheet-ink)]"
+      className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded bg-[var(--text-primary)] px-1 text-[13px] leading-5 text-[var(--bg-base)]"
       aria-label={`${count} new papers in your watches`}
     >
       {count > 99 ? "99+" : count}
@@ -49,13 +49,13 @@ export function TopNav() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   const iconButton =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded transition-colors hover:bg-[var(--blue-deep)]";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded transition-colors hover:bg-[var(--bg-elevated)]";
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--blue)] text-[var(--on-blue)]">
+    <header className="sticky top-0 z-30 bg-[var(--bg-base)] text-[var(--text-primary)]">
       <div className="mx-auto max-w-[calc(var(--page)+2*var(--gutter))] px-[var(--gutter)]">
         <div className="flex h-16 items-center gap-x-2 sm:gap-x-6">
-          <Link href="/" className="shrink-0 font-serif text-[19px] sm:text-[21px] font-bold">
+          <Link href="/" className="shrink-0 text-[18px] font-bold tracking-tight sm:text-[19px]">
             AI Research Radar
           </Link>
 
@@ -66,10 +66,10 @@ export function TopNav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "flex h-16 items-center border-b-4 border-transparent pt-1 transition-colors",
+                  "flex h-16 items-center border-b-2 border-transparent pt-1 transition-colors",
                   isActive(item.href)
-                    ? "border-[var(--tab)] font-semibold"
-                    : "text-[var(--on-blue-soft)] hover:text-[var(--on-blue)]",
+                    ? "border-[var(--text-primary)] font-semibold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                 )}
               >
                 {item.label}
@@ -117,9 +117,8 @@ export function TopNav() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 items-center border-t border-[var(--on-blue-soft)]",
-                  isActive(item.href) &&
-                    "font-semibold underline decoration-[var(--tab)] decoration-4 underline-offset-4",
+                  "flex min-h-12 items-center border-t border-[var(--rule)]",
+                  isActive(item.href) && "font-semibold underline decoration-2 underline-offset-4",
                 )}
               >
                 {item.label}

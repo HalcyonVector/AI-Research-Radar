@@ -42,7 +42,7 @@ export function FreshnessStatus({ freshness }: { freshness?: Freshness }) {
     <p title="arXiv publishes Sunday to Thursday at 20:00 US Eastern. Models and code refresh every 6 to 9 hours.">
       Newest paper {formatDateShort(freshness.newest_paper_published_at)}.{" "}
       {late.length ? (
-        <strong className="font-semibold text-[var(--tab-ink)]">
+        <strong className="font-semibold text-[var(--warn-ink)]">
           Running late: {late.join(", ")}.
         </strong>
       ) : (

@@ -12,7 +12,7 @@ export function PageHeader({ title, description, actions, children }: PageHeader
     <div className="mb-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-serif text-4xl font-bold leading-[1.05] text-[var(--text-primary)]">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[var(--text-primary)]">
             {title}
           </h1>
           {description && (
@@ -39,7 +39,7 @@ export function SectionHeader({
     <div className="mb-3 flex items-center justify-between border-b border-[var(--text-primary)] pb-2">
       <div className="flex items-center gap-2">
         {icon}
-        <h2 className="font-serif text-xl font-bold text-[var(--text-primary)]">{title}</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
       </div>
       {action}
     </div>

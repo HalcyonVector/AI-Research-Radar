@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
+import { Cover } from "@/components/covers/Cover";
 import Link from "@/components/ui/Link";
 import { Button } from "@/components/ui/Button";
 import { PaperActions } from "@/components/papers/PaperActions";
@@ -9,6 +10,7 @@ import { useSavedPapers } from "@/hooks/useSavedPapers";
 import { hasRoomForPreview, useSheetPreview } from "@/hooks/useSheetPreview";
 import { authorList, formatDateShort, plainTitle, plural } from "@/lib/formatters";
 import { isTyping } from "@/lib/keys";
+import { paperColor } from "@/lib/paperColors";
 import type { Paper } from "@/types/paper";
 import styles from "./PaperList.module.css";
 
@@ -51,6 +53,7 @@ export function PaperList({ papers, updating, hasMore, loadingMore, onMore }: Pa
             <li
               key={paper.id}
               id={`row-${paper.id}`}
+              style={{ "--stock": paperColor(paper.primary_category?.slug) } as CSSProperties}
               data-open={paper.id === open.id}
               data-saved={isSaved(paper.id)}
             >
@@ -59,6 +62,7 @@ export function PaperList({ papers, updating, hasMore, loadingMore, onMore }: Pa
                 onClick={(e) => onLinkClick(e, paper.id)}
                 aria-current={paper.id === open.id ? "true" : undefined}
               >
+                <Cover paper={paper} small />
                 <strong>{plainTitle(paper.title)}</strong>
                 <span>{authorList(paper.authors, 2)}</span>
                 <span>

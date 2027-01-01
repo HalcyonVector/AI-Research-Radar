@@ -8,7 +8,9 @@ Built with Python (FastAPI, SQLAlchemy, scikit-learn, NetworkX), PostgreSQL with
 
 **Live demo:** [ai-research-radar.vercel.app](https://ai-research-radar.vercel.app) (API docs at [ai-research-radar-api-xdkz.onrender.com/docs](https://ai-research-radar-api-xdkz.onrender.com/docs))
 
-![Front page: this week's papers as 15 stacks, one line per paper, from 368 in Reinforcement Learning down to 3 in MCP Ecosystem](docs/screenshots/overview.png)
+![Front page: a tilted table of research papers, each a book with its own patterned cover, beside the count of new papers this week](docs/screenshots/overview.png)
+
+![One paper at a time: a row of standing covers with the open one in front, its title and abstract below](docs/screenshots/covers.png)
 
 ---
 
@@ -33,13 +35,13 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 ## Features
 
 ### This Week
-- **The stacks:** every paper of the last seven days as one line in the stack for its area. A stack opens its papers.
+- **The covers:** every paper gets a cover drawn from its arXiv number, in the colours of its research area. The front page lays out 36 of this week's; the list under them counts every area, and a cover opens its paper.
 - Papers getting noticed this week, this month or of all time, each readable on the spot; eight weeks of paper counts per area on one scale, with a word on whether its share is growing (or that there are too few papers to call); papers that could matter later; the weekly briefing; models taking off and new code.
 - A "since you were here" line and a data-freshness line: when the data was built, the newest paper, when arXiv publishes next, and a flag when a source stops updating.
 
 ### Papers
 - Search by keyword with area, date, order and summary filters, with the chosen paper open beside the list (`j` and `k` move through it). The selection is kept in the address, so Back, refresh and a shared link all return to it. Any search can be saved as a watch.
-- **One at a time:** go through a selection paper by paper, keep or put aside with the arrow keys, undo with `z`. Kept papers go to the watchlist.
+- **One at a time:** flip through a selection as a row of covers with the arrow keys, a swipe or a click, and press `k` to keep one. Kept papers go to the watchlist.
 - A page per paper with an AI summary (contribution, innovation, problem solved, applications, limitations, significance), impact, momentum and innovation scores, citation history, related papers by embedding similarity, Research DNA, the GitHub repositories that implement it, and a chat that answers questions grounded in the paper.
 - Side-by-side comparison of up to four papers.
 
@@ -62,7 +64,7 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 - Bookmarks and topic watches with new-paper counts in the navigation, scoped to an anonymous per-browser id (there are no accounts).
 
 ### UI/UX
-- Papers set as sheets of paper on ultramarine, in light and night themes, a `Ctrl+K` command palette, a knowledge-graph explorer and an RSS feed.
+- Light and night themes, a `Ctrl+K` command palette, a knowledge-graph explorer and an RSS feed.
 
 ---
 

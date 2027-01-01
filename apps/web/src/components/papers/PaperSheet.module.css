@@ -1,49 +1,48 @@
 .sheet {
-  position: relative;
-  padding: 48px clamp(28px, 6%, 64px) 24px 72px;
-  background: var(--sheet);
   color: var(--sheet-ink);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: end;
+}
+.cover > span {
   box-shadow:
-    0 1px 0 var(--sheet-line),
-    0 18px 40px -18px color-mix(in srgb, var(--sheet-ink) 45%, transparent);
+    0 2px 4px rgb(var(--shadow) / 0.25),
+    14px 18px 30px -8px rgb(var(--shadow) / 0.4);
 }
-/* the index tab: a saved paper sticks out of the pile */
-.sheet::after {
-  content: "";
-  position: absolute;
-  top: 56px;
-  left: 100%;
-  width: 22px;
-  height: 64px;
-  border-radius: 0 4px 4px 0;
-  background: var(--tab);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s var(--ease);
-}
-.sheet[data-saved="true"]::after {
-  transform: scaleX(1);
-}
-.stamp {
-  position: absolute;
-  left: 20px;
-  top: 48px;
-  bottom: 24px;
-  max-height: 460px;
-  overflow: hidden;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  text-align: right;
-  white-space: nowrap;
-  font: 400 15px / 1 var(--serif);
+.cover p {
+  margin-top: 12px;
+  font-size: 14px;
   color: var(--sheet-ink-2);
 }
-.stamp span {
-  margin: 8px 0;
+.stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--sheet-ink-2);
+}
+.stamp b {
+  font-weight: 650;
+  color: var(--sheet-ink);
+}
+.stamp b::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 16px;
+  margin-right: 8px;
+  background: var(--stock);
+  vertical-align: -2px;
 }
 .title {
-  font: 700 clamp(22px, 2.2vw, 30px) / 1.2 var(--serif);
-  text-align: center;
+  font-size: clamp(25px, 2.3vw, 32px);
+  font-weight: 730;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
 .title a:hover {
   text-decoration: underline;
@@ -52,32 +51,27 @@
 }
 .authors {
   display: block;
-  margin-top: 16px;
-  text-align: center;
-  font: 400 17px / 1.4 var(--serif);
-  color: var(--sheet-ink);
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--sheet-ink-2);
 }
 .authors a:hover {
   color: var(--sheet-ink);
   text-decoration-color: currentcolor;
 }
-.label {
-  margin-top: 28px;
-  text-align: center;
-  font: 700 16px / 1.4 var(--serif);
-}
 .abstract {
-  max-width: 60ch;
-  margin: 4px auto 0;
-  font: 400 18px / 1.5 var(--serif);
+  max-width: 62ch;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.5;
 }
 .ask {
   display: block;
   min-height: 44px;
-  margin: 20px auto 0;
+  margin-top: 20px;
   padding: 0 16px;
   border: 1px solid var(--sheet-ink);
-  border-radius: 4px;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 600;
   transition:
@@ -90,7 +84,7 @@
 }
 .summary {
   max-width: 60ch;
-  margin: 24px auto 0;
+  margin-top: 24px;
   font-size: 16px;
 }
 .summary dt {
@@ -128,21 +122,10 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {
-  .sheet {
-    padding: 52px 20px 20px;
-  }
-  .stamp {
-    inset: 18px 20px auto;
-    writing-mode: horizontal-tb;
-    transform: none;
-    text-align: center;
-    font-size: 14px;
-    text-overflow: ellipsis;
-  }
   .abstract {
-    font-size: 17px;
+    font-size: 18px;
   }
-  .sheet::after {
-    width: 10px;
+  .head {
+    align-items: start;
   }
 }

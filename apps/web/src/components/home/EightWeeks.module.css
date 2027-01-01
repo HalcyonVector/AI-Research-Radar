@@ -1,4 +1,5 @@
 .section {
+  background: var(--bg-surface);
   padding: 72px max(var(--gutter), (100% - var(--page)) / 2);
 }
 .head {
@@ -8,7 +9,10 @@
   align-items: end;
 }
 .head h2 {
-  font: 700 clamp(32px, 4vw, 52px) / 1.05 var(--serif);
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 .head p {
   max-width: 52ch;
@@ -28,15 +32,15 @@
   align-items: flex-end;
   gap: 4px;
   height: calc(var(--tallest) * 148px + 2px);
-  border-bottom: 2px solid var(--text-primary);
+  border-bottom: 1px solid var(--text-primary);
 }
 .bars span {
   flex: 1;
   height: max(2px, calc(var(--h) * 148px));
-  background: repeating-linear-gradient(var(--accent-primary) 0 2px, var(--bg-base) 2px 3px);
+  background: color-mix(in srgb, var(--stock) 55%, var(--bg-surface));
 }
 .bars span:last-child {
-  background: repeating-linear-gradient(var(--tab) 0 2px, var(--bg-base) 2px 3px);
+  background: var(--stock);
 }
 .areas a {
   display: inline-block;

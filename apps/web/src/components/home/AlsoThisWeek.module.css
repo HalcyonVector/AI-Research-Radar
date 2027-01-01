@@ -4,7 +4,10 @@
 }
 .early h2,
 .briefing h2 {
-  font: 700 clamp(32px, 4vw, 52px) / 1.05 var(--serif);
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .early {
@@ -37,7 +40,9 @@
   border-top: 1px solid var(--border-strong);
 }
 .early li a {
-  font: 400 clamp(20px, 2vw, 26px) / 1.25 var(--serif);
+  font:
+    600 clamp(19px, 1.9vw, 25px) / 1.2 var(--font-grotesk),
+    sans-serif;
 }
 .early li a:hover,
 .shelf li a:hover {
@@ -50,21 +55,23 @@
 }
 
 .notes {
-  background: var(--blue-deep);
-  color: var(--on-blue);
+  background: #241c2b;
+  color: #f6f1f9;
 }
 .briefing blockquote {
   max-width: 34em;
   margin-top: 20px;
-  font: 400 clamp(20px, 2.1vw, 28px) / 1.4 var(--serif);
+  font:
+    400 clamp(19px, 1.9vw, 25px) / 1.4 var(--font-grotesk),
+    sans-serif;
 }
 .briefing p {
   margin-top: 16px;
-  color: var(--on-blue-soft);
+  color: #cbbfd3;
 }
 .briefing a,
 .shelf > a {
-  color: var(--on-blue);
+  color: #f6f1f9;
 }
 .shelves {
   display: grid;
@@ -74,7 +81,7 @@
 }
 .shelf h3 {
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--on-blue-soft);
+  border-bottom: 1px solid #cbbfd3;
   font-size: 18px;
   font-weight: 600;
 }
@@ -91,7 +98,7 @@
 }
 .shelf li span {
   font-size: 15px;
-  color: var(--on-blue-soft);
+  color: #cbbfd3;
 }
 @media (max-width: 900px) {
   .early,

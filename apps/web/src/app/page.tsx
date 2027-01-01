@@ -5,8 +5,8 @@ import { FreshnessStatus } from "@/components/dashboard/FreshnessStatus";
 import { SinceLastVisit } from "@/components/dashboard/SinceLastVisit";
 import { EarlySigns, WeekNotes } from "@/components/home/AlsoThisWeek";
 import { EightWeeks } from "@/components/home/EightWeeks";
+import { CoverField } from "@/components/home/CoverField";
 import { ReadingDesk } from "@/components/home/ReadingDesk";
-import { WeekStacks } from "@/components/home/WeekStacks";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useTrends } from "@/hooks/useTrends";
 
@@ -17,8 +17,8 @@ export default function ThisWeekPage() {
 
   return (
     <>
-      <WeekStacks trends={areas} loading={trends.isLoading} />
-      <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-b border-[var(--rule)] px-[max(var(--gutter),(100%-var(--page))/2)] py-3 text-[15px] text-[var(--text-secondary)]">
+      <CoverField trends={trends.data?.data} loading={trends.isLoading} />
+      <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-y border-[var(--rule)] px-[max(var(--gutter),(100%-var(--page))/2)] py-3 text-[15px] text-[var(--text-secondary)]">
         <FreshnessStatus freshness={data?.freshness} />
         <SinceLastVisit />
       </div>

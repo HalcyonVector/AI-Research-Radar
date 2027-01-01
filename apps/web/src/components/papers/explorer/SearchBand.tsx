@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "@/components/ui/Link";
 import { useCreateWatch } from "@/hooks/useWatches";
 import { CATEGORIES, SORT_OPTIONS, getCategory } from "@/lib/constants";
 import { formatDate, plural } from "@/lib/formatters";
+import { paperColor } from "@/lib/paperColors";
 import { useFilterStore } from "@/stores/filters";
 import styles from "./SearchBand.module.css";
 
@@ -122,6 +123,7 @@ export function SearchBand({
                 key={c.slug}
                 type="button"
                 aria-pressed={f.categories.includes(c.slug)}
+                style={{ "--stock": paperColor(c.slug) } as CSSProperties}
                 onClick={() => f.toggleCategory(c.slug)}
               >
                 {c.name}

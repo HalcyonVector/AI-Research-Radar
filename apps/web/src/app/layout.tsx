@@ -10,20 +10,9 @@ import { AppShell } from "@/components/layout/AppShell";
 // Bundled (OFL, latin subset, variable weight) rather than next/font/google,
 // so builds don't fail when the Google Fonts download hiccups.
 const grotesk = localFont({
-  src: "./fonts/SchibstedGrotesk-Variable.woff2",
-  weight: "400 900",
+  src: "./fonts/HankenGrotesk-Variable.woff2",
+  weight: "100 900",
   variable: "--font-grotesk",
-  display: "swap",
-});
-
-// Computer Modern, the face LaTeX papers are set in.
-const computerModern = localFont({
-  src: [
-    { path: "./fonts/CMUSerif-Roman.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/CMUSerif-Italic.woff2", weight: "400", style: "italic" },
-    { path: "./fonts/CMUSerif-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-cmu",
   display: "swap",
 });
 
@@ -50,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-theme="light"
-      className={`${grotesk.variable} ${jetbrains.variable} ${computerModern.variable}`}
+      className={`${grotesk.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>

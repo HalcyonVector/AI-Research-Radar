@@ -16,7 +16,7 @@
   scroll-margin: 80px;
 }
 .rows li[data-open="true"] {
-  background: var(--accent-subtle);
+  background: var(--sheet);
 }
 .rows li[data-saved="true"]::after {
   content: "";
@@ -25,11 +25,14 @@
   right: 0;
   width: 10px;
   height: 28px;
-  background: var(--tab);
+  background: var(--stock);
 }
 .rows a {
-  display: block;
-  padding: 14px 20px 14px 12px;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  column-gap: 16px;
+  align-content: center;
+  padding: 12px 20px 12px 12px;
   color: var(--text-secondary);
   font-size: 15px;
 }
@@ -41,10 +44,14 @@
   display: block;
   margin-bottom: 4px;
   color: var(--text-primary);
-  font: 700 19px / 1.25 var(--serif);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.rows span {
-  display: block;
+.rows a > :first-child {
+  grid-row: 1 / 4;
+  align-self: start;
 }
 .pane {
   position: sticky;
@@ -62,7 +69,7 @@
 .keys kbd {
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: 6px;
   font: inherit;
 }
 @media (max-width: 999px) {

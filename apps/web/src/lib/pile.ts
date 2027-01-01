@@ -1,16 +1,11 @@
-/** What has been decided about each paper in the pile, in order. Pure, so undo is easy to test. */
+/** Where a reader is in a pile of papers and what they kept. Pure, so it is easy to test. */
 
-export interface Decision {
-  id: string;
-  title: string;
-  kept: boolean;
-}
+/** Moves through the pile; one past the last paper is the end of it. */
+export const step = (at: number, by: number, length: number) =>
+  Math.min(length, Math.max(0, at + by));
 
-export const decide = (made: Decision[], decision: Decision): Decision[] => [...made, decision];
-
-export const undo = (made: Decision[]): { made: Decision[]; undone: Decision | undefined } => ({
-  made: made.slice(0, -1),
-  undone: made.at(-1),
-});
-
-export const keptOnes = (made: Decision[]): Decision[] => made.filter((d) => d.kept);
+/** Keeps a paper once, or takes it off again. */
+export const setKept = <T extends { id: string }>(kept: T[], paper: T, keep: boolean): T[] => {
+  const others = kept.filter((k) => k.id !== paper.id);
+  return keep ? [...others, paper] : others;
+};
