@@ -120,7 +120,9 @@ class ClientTests(unittest.TestCase):
         reply = io.BytesIO(json.dumps({"summary": [row]}).encode())
         with mock.patch("guard.urllib.request.urlopen", return_value=reply) as urlopen:
             self.assertEqual(self.client.requests_by_action(self.project, NOW), {"allow": 7})
-        body = json.loads(urlopen.call_args.args[0].data)
+        request = urlopen.call_args.args[0]
+        self.assertTrue(request.full_url.endswith("/metrics/v1?teamId=team_1"))
+        body = json.loads(request.data)
         self.assertEqual(body["scope"]["projectIds"], ["prj_1"])
         expected = {"start": "2027-01-02T06:30:00+00:00", "end": "2027-01-02T12:30:00+00:00"}
         self.assertEqual(body["timeRange"], expected)
@@ -140,6 +142,13 @@ class ClientTests(unittest.TestCase):
         with mock.patch("guard.urllib.request.urlopen", side_effect=replies) as urlopen:
             self.client.pause(self.project)
         self.assertEqual(urlopen.call_count, 2)
+
+    def test_a_refusal_shows_the_reason_from_vercel(self, _sleep):
+        body = io.BytesIO(b'{"error": {"message": "Bad time range"}}')
+        error = urllib.error.HTTPError("https://example.test", 400, "", {}, body)
+        with mock.patch("guard.urllib.request.urlopen", side_effect=error):
+            with self.assertRaisesRegex(guard.GuardError, "returned 400 Bad time range"):
+                self.client.projects()
 
     def test_a_refused_token_fails_at_once_without_showing_it(self, _sleep):
         with mock.patch("guard.urllib.request.urlopen", side_effect=self.http_error(403)) as urlopen:

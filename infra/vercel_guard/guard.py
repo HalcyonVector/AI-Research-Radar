@@ -46,13 +46,23 @@ class Project:
     paused: bool
 
 
+def refusal(error):
+    """Vercel's own explanation for a refused request, or an empty string."""
+    try:
+        return json.loads(error.read())["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return ""
+
+
 class VercelClient:
     def __init__(self, token, team):
         self._token = token
         self._team = team
 
     def _request(self, method, path, body=None, **query):
-        url = f"{API}{path}?{urllib.parse.urlencode({'slug': self._team, **query})}"
+        # The usage query accepts only the team's id, so callers that know it pass it instead of the slug.
+        team = {} if "teamId" in query else {"slug": self._team}
+        url = f"{API}{path}?{urllib.parse.urlencode({**team, **query})}"
         data = None if body is None else json.dumps(body).encode()
         headers = {"Authorization": f"Bearer {self._token}", "Content-Type": "application/json"}
         request = urllib.request.Request(url, data=data, method=method, headers=headers)
@@ -64,7 +74,7 @@ class VercelClient:
                     return json.loads(text) if text else {}
             except urllib.error.HTTPError as error:
                 if error.code < 500 and error.code != 429:
-                    raise GuardError(f"{method} {path} returned {error.code}") from error
+                    raise GuardError(f"{method} {path} returned {error.code} {refusal(error)}") from error
                 problem = f"{method} {path} returned {error.code}"
             except (urllib.error.URLError, TimeoutError) as error:
                 problem = f"{method} {path} failed: {error}"
@@ -100,14 +110,15 @@ class VercelClient:
                     "rankBy": [{"metric": "value", "direction": "desc"}],
                 },
             },
+            teamId=project.team_id,
         )
         return {row["dimensions"]["wafAction"]: row["values"]["value"] for row in answer["summary"]}
 
     def pause(self, project):
-        self._request("POST", f"/v1/projects/{project.id}/pause")
+        self._request("POST", f"/v1/projects/{project.id}/pause", teamId=project.team_id)
 
     def resume(self, project):
-        self._request("POST", f"/v1/projects/{project.id}/unpause")
+        self._request("POST", f"/v1/projects/{project.id}/unpause", teamId=project.team_id)
 
 
 def billed_requests(by_action):

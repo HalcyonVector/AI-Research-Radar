@@ -225,7 +225,7 @@ pytest tests/unit -q
 
 **52 tests (pytest)** cover scoring formulas and growth on category share, cursor pagination, arXiv id extraction, the job lock, LLM retry behaviour (a long `Retry-After` gives up without waiting, short waits are honoured, total back-off is capped) and snapshot key construction, which must match the web app's. The scoring, graph and citation jobs also run against a real Postgres, in a schema that is rolled back afterwards; those tests are skipped when `DATABASE_URL` points to no database. CI also runs Ruff and a production build of the web app on every push.
 
-The request guard has 18 tests of its own (`cd infra/vercel_guard && python -m unittest`), which use a fake client and never call Vercel.
+The request guard has 19 tests of its own (`cd infra/vercel_guard && python -m unittest`), which use a fake client and never call Vercel.
 
 Ingestion, scoring and the intelligence jobs are validated against live data: each fix under Architecture was checked with a read-only dry run against the production database before it shipped, and every scheduled run reports per-job results and warnings in the Actions log.
 
