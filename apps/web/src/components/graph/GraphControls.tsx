@@ -45,9 +45,7 @@ export function GraphControls({
     <div className="absolute left-3 top-3 z-20 w-52 select-none rounded-xl border border-[var(--border-base)] bg-[var(--bg-surface)]/90 p-3 shadow-lg shadow-black/30 backdrop-blur">
       {/* Depth */}
       <div className="mb-3">
-        <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-          Depth
-        </p>
+        <p className="mb-1.5 text-xs font-medium text-[var(--text-tertiary)]">Depth</p>
         <div className="flex gap-1">
           {DEPTHS.map((d) => (
             <button
@@ -70,9 +68,7 @@ export function GraphControls({
       {/* Edge type filters */}
       {edgeTypes.length > 0 && (
         <div className="mb-3">
-          <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-            Relations
-          </p>
+          <p className="mb-1.5 text-xs font-medium text-[var(--text-tertiary)]">Relations</p>
           <div className="flex flex-wrap gap-1">
             {edgeTypes.map((t) => {
               const active = activeEdgeTypes.includes(t);
@@ -82,7 +78,7 @@ export function GraphControls({
                   type="button"
                   onClick={() => onToggleEdgeType(t)}
                   className={cn(
-                    "rounded-md border px-1.5 py-0.5 text-[10px] font-medium capitalize transition-colors",
+                    "rounded-md border px-1.5 py-0.5 text-xs font-medium capitalize transition-colors",
                     active
                       ? "border-[var(--accent-primary)]/60 bg-[var(--accent-primary)]/15 text-[var(--text-primary)]"
                       : "border-[var(--border-base)] bg-transparent text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]",
@@ -129,9 +125,7 @@ export function GraphControls({
 
       {/* Legend */}
       <div className="mb-3">
-        <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
-          Node types
-        </p>
+        <p className="mb-1.5 text-xs font-medium text-[var(--text-tertiary)]">Node types</p>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {LEGEND.map((l) => (
             <div key={l.type} className="flex items-center gap-1.5">
@@ -139,14 +133,14 @@ export function GraphControls({
                 className="h-2 w-2 flex-shrink-0 rounded-full"
                 style={{ backgroundColor: NODE_TYPE_COLORS[l.type] }}
               />
-              <span className="truncate text-[10px] text-[var(--text-secondary)]">{l.label}</span>
+              <span className="truncate text-xs text-[var(--text-secondary)]">{l.label}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Counts */}
-      <div className="flex items-center justify-between border-t border-[var(--border-base)] pt-2 text-[10px] text-[var(--text-tertiary)]">
+      <div className="flex items-center justify-between border-t border-[var(--border-base)] pt-2 text-xs text-[var(--text-tertiary)]">
         <span>
           <span className="font-mono font-semibold text-[var(--text-secondary)]">{nodeCount}</span>{" "}
           nodes

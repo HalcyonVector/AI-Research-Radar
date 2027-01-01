@@ -60,7 +60,7 @@ function ExploreCard({ entry }: { entry: ExploreEntry }) {
           <Skeleton className="h-3 w-4/5" />
         ) : entry.isError ? (
           <p className="text-xs leading-relaxed text-[#ef4444]">
-            Couldn&apos;t load — try again shortly
+            Couldn&apos;t load. Try again shortly.
           </p>
         ) : (
           <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-tertiary)]">
@@ -148,7 +148,7 @@ export default function IntelligencePage() {
       isLoading: giantsLoading,
       isError: giantsError,
       teaser: topGiant
-        ? `Top pick: "${topGiant.paper.title}" — breakout score ${formatScore(topGiant.emerging_breakthrough_score)}`
+        ? `Top pick: “${topGiant.paper.title}”, breakout score ${formatScore(topGiant.emerging_breakthrough_score)}`
         : null,
     },
     {
@@ -224,7 +224,7 @@ export default function IntelligencePage() {
       isLoading: labLoading,
       isError: labError,
       teaser: topLab
-        ? `#1 ${topLab.org.name} — composite ${formatScore(topLab.composite_score)}, ${topLab.papers_30d} papers/30d`
+        ? `#1 ${topLab.org.name}, composite ${formatScore(topLab.composite_score)}, ${topLab.papers_30d} papers/30d`
         : null,
     },
     {
@@ -237,7 +237,7 @@ export default function IntelligencePage() {
         ? `"Attention" crossed ${cpChain.length} field${cpChain.length === 1 ? "" : "s"}: ${cpChain
             .slice(0, 3)
             .map((s) => s.category)
-            .join(" → ")}`
+            .join(", then ")}`
         : null,
     },
     {
@@ -247,7 +247,7 @@ export default function IntelligencePage() {
       isLoading: evoLoading,
       isError: evoError,
       teaser: evoStages.length
-        ? `${evoStages.length} stage${evoStages.length === 1 ? "" : "s"} tracked — latest: ${
+        ? `${evoStages.length} stage${evoStages.length === 1 ? "" : "s"} tracked, latest: ${
             evoStages[evoStages.length - 1].label
           }`
         : null,

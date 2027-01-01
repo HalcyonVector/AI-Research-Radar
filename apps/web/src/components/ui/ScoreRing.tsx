@@ -84,16 +84,12 @@ export function ScoreRing({
               className="font-mono font-semibold tabular-nums"
               style={{ fontSize: size * 0.28, color }}
             >
-              {score === null ? "—" : formatScore(display)}
+              {score === null ? "n/a" : formatScore(display)}
             </span>
           </div>
         )}
       </div>
-      {label && (
-        <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-          {label}
-        </span>
-      )}
+      {label && <span className="text-xs text-[var(--text-tertiary)]">{label}</span>}
     </div>
   );
 }

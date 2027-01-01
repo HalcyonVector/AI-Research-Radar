@@ -1,4 +1,4 @@
-/* Hallmark · custom direction · every paper a book with its own cover, on warm paper; Hanken Grotesk */
+/* Hallmark: custom direction, every paper a book with its own cover, on warm paper; Hanken Grotesk */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,6 +16,10 @@
   --sheet-line: #d3cabc;
 
   --warn-ink: #a5330f;
+
+  --slab: #26211c;
+  --slab-ink: #f5f0e8;
+  --slab-ink-2: #c9c0b3;
 
   --bg-base: #ece6dd;
   --bg-surface: #e3dcd0;
@@ -59,6 +63,7 @@
   --sheet-line: #443d35;
 
   --warn-ink: #ff9b7a;
+  --slab: #2b2621;
 
   --bg-base: #191613;
   --bg-surface: #231f1b;
@@ -115,6 +120,11 @@ h3 {
 
 .skeleton {
   background-color: var(--bg-elevated);
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 :focus-visible {

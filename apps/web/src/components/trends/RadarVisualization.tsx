@@ -133,7 +133,7 @@ export function RadarVisualization({ trends, onSelectCategory }: RadarVisualizat
                 y={a.ly}
                 textAnchor={a.lx > CENTER + 4 ? "start" : a.lx < CENTER - 4 ? "end" : "middle"}
                 dominantBaseline="middle"
-                className="cursor-pointer select-none text-[11px] font-medium"
+                className="cursor-pointer select-none text-xs font-medium"
                 fill={active ? a.color : "var(--text-tertiary)"}
                 onMouseEnter={() => setHovered(a.slug)}
                 onMouseLeave={() => setHovered(null)}
@@ -196,7 +196,7 @@ export function RadarVisualization({ trends, onSelectCategory }: RadarVisualizat
           }}
         >
           <p className="text-xs font-semibold text-[var(--text-primary)]">{hoveredAxis.name}</p>
-          <p className="mt-0.5 text-[11px] tabular-nums" style={{ color: hoveredAxis.color }}>
+          <p className="mt-0.5 text-xs tabular-nums" style={{ color: hoveredAxis.color }}>
             Growth {formatScore(hoveredAxis.growth)}
           </p>
         </div>

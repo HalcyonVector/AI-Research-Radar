@@ -4,8 +4,17 @@ import type { ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import { useReached } from "@/hooks/useReached";
 import { useWhatsNew, type DashboardData } from "@/hooks/useDashboard";
-import { formatCompact, formatDate, plainTitle, plural, wholeWords } from "@/lib/formatters";
+import {
+  formatCompact,
+  formatDate,
+  formatDelta,
+  formatNumber,
+  plainTitle,
+  plural,
+  wholeWords,
+} from "@/lib/formatters";
 import type { Model } from "@/types/model";
+import type { Trend } from "@/types/trend";
 import styles from "./AlsoThisWeek.module.css";
 
 /** The briefing is markdown; take its first real paragraph as the preview. */
@@ -65,6 +74,39 @@ function ModelRow({ model, figure }: { model: Model; figure: string }) {
   );
 }
 
+/** Growth scores stop at 100 either way, so 100 means "at least this much". */
+const growthFigure = (growth: number | null) => {
+  if (growth === null) return "too new to score";
+  return growth >= 100 ? "growth score 100 or more" : `growth score ${formatDelta(growth)}`;
+};
+
+/** What the radar took in over the last seven days, beside the paper count at the top. */
+function WeekTotals({ stats }: { stats: DashboardData["stats"] }) {
+  return (
+    <p className={styles.totals}>
+      Also in the last seven days: <b>{plural(stats.models, "new model")}</b>,{" "}
+      <b>{formatNumber(stats.repos)}</b> new code{" "}
+      {stats.repos === 1 ? "repository" : "repositories"} and{" "}
+      <b>{plural(stats.summarized, "paper")}</b> explained in plain words.
+    </p>
+  );
+}
+
+function GrowingAreas({ trends }: { trends: Trend[] }) {
+  return (
+    <Shelf title="Areas growing fastest" more={<Link href="/trends">All areas</Link>}>
+      {trends.slice(0, 5).map((t) => (
+        <li key={t.category.slug}>
+          <Link href={`/trends/${t.category.slug}`}>{t.category.name}</Link>
+          <span>
+            {growthFigure(t.scores.growth)}, {plural(t.papers_7d, "paper")}
+          </span>
+        </li>
+      ))}
+    </Shelf>
+  );
+}
+
 export function WeekNotes({ data }: { data: DashboardData }) {
   const { ref, reached } = useReached<HTMLElement>();
   const { data: added, isError } = useWhatsNew(7, reached);
@@ -83,7 +125,9 @@ export function WeekNotes({ data }: { data: DashboardData }) {
           </p>
         </div>
       )}
+      <WeekTotals stats={data.stats} />
       <div className={styles.shelves}>
+        <GrowingAreas trends={data.emerging_categories} />
         <Shelf title="Models taking off" more={<Link href="/models">All models</Link>}>
           {data.breakout_models.slice(0, 5).map((m) => (
             <ModelRow

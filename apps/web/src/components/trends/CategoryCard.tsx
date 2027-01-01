@@ -47,11 +47,9 @@ function MiniStat({ label, value, color }: { label: string; value: number | null
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between">
-        <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-          {label}
-        </span>
+        <span className="text-xs text-[var(--text-tertiary)]">{label}</span>
         <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-          {value === null ? "—" : formatScore(pct)}
+          {value === null ? "n/a" : formatScore(pct)}
         </span>
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-[var(--border-base)]">

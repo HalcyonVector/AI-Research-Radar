@@ -42,11 +42,7 @@ function GenerateSummary({ paperId }: { paperId: string }) {
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-      {children}
-    </p>
-  );
+  return <p className="mb-1 text-xs font-semibold text-[var(--text-tertiary)]">{children}</p>;
 }
 
 function Section({ label, text }: { label: string; text: string }) {
@@ -149,7 +145,7 @@ export function AISummaryPanel({ summary, loading, paperId }: AISummaryPanelProp
               <div className="rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-subtle)]/30 p-3">
                 <div className="mb-1 flex items-center gap-2">
                   <Zap size={13} className="text-[var(--accent-hover)]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-hover)]">
+                  <span className="text-xs font-semibold text-[var(--accent-hover)]">
                     Significance
                   </span>
                 </div>

@@ -75,7 +75,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
                 {plainTitle(paper.title)}
               </p>
               <p className="mt-1 truncate text-xs text-[var(--text-tertiary)]">
-                {authorList(paper.authors, 2)} · {formatDate(paper.published_at)}
+                {authorList(paper.authors, 2)}, {formatDate(paper.published_at)}
               </p>
             </div>
           </div>

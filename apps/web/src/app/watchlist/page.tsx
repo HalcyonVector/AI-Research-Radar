@@ -50,7 +50,7 @@ function BookmarksSection() {
                 href={`/papers/${b.entity_id}`}
                 className="min-w-0 flex-1 truncate text-sm text-[var(--text-primary)] hover:underline"
               >
-                <span className="mr-2 font-mono text-[11px] uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span className="mr-2 font-mono text-xs text-[var(--text-tertiary)]">
                   {b.entity_type}
                 </span>
                 {b.note || b.entity_id}
@@ -58,7 +58,7 @@ function BookmarksSection() {
               <button
                 type="button"
                 onClick={() => remove.mutate({ id: b.id, entityId: b.entity_id })}
-                className="shrink-0 border border-[var(--rule-strong)] px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+                className="shrink-0 border border-[var(--rule-strong)] px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
               >
                 Remove
               </button>
@@ -80,7 +80,7 @@ function DigestExpander({ watchId }: { watchId: string }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+        className="text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
       >
         {open ? "Hide digest" : "Show digest"}
       </button>
@@ -118,7 +118,7 @@ function WatchRow({ watch, unread }: { watch: Watch; unread?: number }) {
           <p className="text-sm font-medium text-[var(--text-primary)]">
             {watch.label}
             {!!unread && (
-              <span className="ml-2 bg-[var(--text-primary)] px-1.5 py-px font-mono text-[10px] text-[var(--bg-base)]">
+              <span className="ml-2 bg-[var(--text-primary)] px-1.5 py-px font-mono text-xs text-[var(--bg-base)]">
                 {unread > 99 ? "99+" : unread} new
               </span>
             )}
@@ -140,7 +140,7 @@ function WatchRow({ watch, unread }: { watch: Watch; unread?: number }) {
         <button
           type="button"
           onClick={() => remove.mutate(watch.id)}
-          className="shrink-0 border border-[var(--rule-strong)] px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+          className="shrink-0 border border-[var(--rule-strong)] px-2 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
         >
           Remove
         </button>
@@ -190,9 +190,7 @@ function WatchesSection() {
       <Card className="mb-4">
         <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-              Label
-            </span>
+            <span className="text-xs font-medium text-[var(--text-tertiary)]">Label</span>
             <input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
@@ -201,7 +199,7 @@ function WatchesSection() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+            <span className="text-xs font-medium text-[var(--text-tertiary)]">
               Query (optional)
             </span>
             <input
@@ -212,7 +210,7 @@ function WatchesSection() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+            <span className="text-xs font-medium text-[var(--text-tertiary)]">
               Category (optional)
             </span>
             <div className="flex items-end gap-2">

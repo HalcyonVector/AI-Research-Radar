@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/providers/ThemeProvider";
@@ -22,6 +22,13 @@ const jetbrains = localFont({
   variable: "--font-jetbrains",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ece6dd" },
+    { media: "(prefers-color-scheme: dark)", color: "#191613" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "AI Research Radar",

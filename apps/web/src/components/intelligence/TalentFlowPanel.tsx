@@ -33,7 +33,7 @@ function MoveRow({ move }: { move: TalentMove }) {
           <span className="rounded-md border border-[var(--accent-hover)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[var(--accent-hover)]">
             {move.to_org?.name ?? "Unknown org"}
           </span>
-          <span className="text-[var(--text-tertiary)]">· {formatDate(move.moved_around)}</span>
+          <span className="text-[var(--text-tertiary)]">{formatDate(move.moved_around)}</span>
         </div>
         <Link
           href={`/papers/${move.via_paper.id}`}
@@ -76,7 +76,7 @@ export function TalentFlowPanel({ limit = 20, orgId }: { limit?: number; orgId?:
           icon={UserRoundSearch}
           compact
           title="No moves detected yet"
-          description="Affiliation data is still being enriched — check back after the next OpenAlex enrichment run."
+          description="Affiliation data is still being enriched. Check back after the next OpenAlex enrichment run."
         />
       ) : (
         <div className="flex flex-col gap-3">

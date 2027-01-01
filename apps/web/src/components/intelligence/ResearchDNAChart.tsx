@@ -56,7 +56,7 @@ function DonutSegment({
       strokeDasharray={`${dash} ${CIRC - dash}`}
       strokeDashoffset={dashOffset}
     >
-      <title>{`${component.concept} — ${(frac * 100).toFixed(0)}%`}</title>
+      <title>{`${component.concept}: ${(frac * 100).toFixed(0)}%`}</title>
     </circle>
   );
 }
@@ -88,7 +88,7 @@ export function ResearchDNAChart({ paperId }: ResearchDNAChartProps) {
           <p className="-mt-2 mb-3 flex items-center gap-1.5 text-xs text-[var(--text-tertiary)]">
             <Dna size={12} className="animate-pulse text-[var(--accent-hover)]" />
             Analyzing composition
-            <span className="inline-flex w-4 animate-pulse">…</span>
+            <span className="inline-flex w-4">…</span>
           </p>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
             <Skeleton className="h-[180px] w-[180px] shrink-0 rounded-full" />
@@ -132,9 +132,7 @@ export function ResearchDNAChart({ paperId }: ResearchDNAChartProps) {
               ))}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Research
-              </span>
+              <span className="text-xs font-semibold text-[var(--text-tertiary)]">Research</span>
               <span className="text-sm font-semibold text-[var(--text-primary)]">DNA</span>
             </div>
           </div>

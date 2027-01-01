@@ -15,9 +15,7 @@ import { formatNumber } from "@/lib/formatters";
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 border border-[var(--rule)] bg-[var(--bg-surface)] px-4 py-3">
-      <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-[var(--text-tertiary)]">{label}</span>
       <span className="font-mono text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
         {value}
       </span>
@@ -86,7 +84,7 @@ export default function AuthorPage() {
             <Stat label="Papers" value={formatNumber(author.paper_count)} />
             <Stat label="Citations" value={formatNumber(author.citation_count)} />
             <Stat label="h-index" value={formatNumber(author.h_index)} />
-            <Stat label="Affiliation" value={author.organization ? "Yes" : "—"} />
+            <Stat label="Affiliation" value={author.organization ? "Yes" : "n/a"} />
           </div>
 
           <div>

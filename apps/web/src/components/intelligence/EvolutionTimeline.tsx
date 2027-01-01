@@ -27,9 +27,7 @@ function Stage({ stage, last }: { stage: EvolutionStage; last: boolean }) {
           </span>
         </div>
         <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{stage.label}</p>
-        <p className="mt-0.5 text-[11px] capitalize text-[var(--text-tertiary)]">
-          {stage.entity_type}
-        </p>
+        <p className="mt-0.5 text-xs capitalize text-[var(--text-tertiary)]">{stage.entity_type}</p>
       </div>
     </li>
   );

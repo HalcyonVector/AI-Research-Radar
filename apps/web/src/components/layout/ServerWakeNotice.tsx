@@ -29,7 +29,7 @@ export function ServerWakeNotice() {
       role="status"
       className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 border border-[var(--rule-strong)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-secondary)] shadow-lg"
     >
-      <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-[var(--text-primary)] align-middle" />
+      <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[var(--text-primary)] align-middle" />
       Waking up the server. It sleeps when idle, so the first load can take up to a minute.
     </div>
   );

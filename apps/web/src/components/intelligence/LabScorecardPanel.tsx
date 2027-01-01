@@ -28,7 +28,7 @@ function Row({ rank, entry }: { rank: number; entry: LabScorecardEntry }) {
               <span className="text-[var(--text-tertiary)]">{entry.org.country}</span>
             )}
             <span className="text-[var(--text-tertiary)]">
-              · {entry.paper_count} paper{entry.paper_count === 1 ? "" : "s"} · {entry.author_count}{" "}
+              {entry.paper_count} paper{entry.paper_count === 1 ? "" : "s"}, {entry.author_count}{" "}
               researcher
               {entry.author_count === 1 ? "" : "s"}
             </span>
@@ -45,25 +45,19 @@ function Row({ rank, entry }: { rank: number; entry: LabScorecardEntry }) {
       </div>
       <div className="flex shrink-0 items-center gap-4 self-end sm:self-auto">
         <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-            Output
-          </span>
+          <span className="text-xs text-[var(--text-tertiary)]">Output</span>
           <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
             {entry.output_score.toFixed(0)}
           </span>
         </div>
         <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-            Impact
-          </span>
+          <span className="text-xs text-[var(--text-tertiary)]">Impact</span>
           <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
             {entry.impact_score.toFixed(0)}
           </span>
         </div>
         <div className="flex flex-col items-center gap-0.5">
-          <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-            Momentum
-          </span>
+          <span className="text-xs text-[var(--text-tertiary)]">Momentum</span>
           <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
             {entry.momentum_score.toFixed(0)}
           </span>
@@ -87,7 +81,7 @@ export function LabScorecardPanel({ limit = 20, orgType }: { limit?: number; org
         </CardTitle>
       </CardHeader>
       <p className="-mt-2 mb-4 text-xs text-[var(--text-tertiary)]">
-        Organizations ranked by research output, paper impact, and recent momentum — derived from
+        Organizations ranked by research output, paper impact, and recent momentum, derived from
         per-paper author affiliations.
       </p>
 
@@ -104,7 +98,7 @@ export function LabScorecardPanel({ limit = 20, orgType }: { limit?: number; org
           icon={Trophy}
           compact
           title="No labs ranked yet"
-          description="Affiliation data is still being enriched — check back after the next OpenAlex enrichment run."
+          description="Affiliation data is still being enriched. Check back after the next OpenAlex enrichment run."
         />
       ) : (
         <div className="flex flex-col gap-3">

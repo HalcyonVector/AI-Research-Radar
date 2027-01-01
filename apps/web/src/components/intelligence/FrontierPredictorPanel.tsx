@@ -49,9 +49,9 @@ function PredictionRow({ pred }: { pred: FrontierPrediction }) {
           {pred.top_contributing_signals.slice(0, 3).map((s, i) => (
             <span
               key={i}
-              className="rounded border border-[var(--border-base)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
+              className="rounded border border-[var(--border-base)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-xs text-[var(--text-secondary)]"
             >
-              {s.signal} · {formatPercent(s.weight)}
+              {s.signal}, {formatPercent(s.weight)}
             </span>
           ))}
         </div>
@@ -75,7 +75,7 @@ export function FrontierPredictorPanel({ limit }: { limit?: number }) {
 
       <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#f59e0b33] bg-[#f59e0b0f] px-3 py-2">
         <Info size={13} className="mt-0.5 shrink-0 text-[#f59e0b]" />
-        <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+        <p className="text-xs leading-snug text-[var(--text-secondary)]">
           These probabilities are an{" "}
           <span className="font-semibold text-[var(--text-primary)]">
             estimate, not a guarantee

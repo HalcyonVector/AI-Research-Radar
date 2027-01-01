@@ -13,7 +13,7 @@ export function formatNumber(n: number | null | undefined): string {
 }
 
 export function formatScore(n: number | null | undefined): string {
-  if (n === null || n === undefined || Number.isNaN(n)) return "—";
+  if (n === null || n === undefined || Number.isNaN(n)) return "n/a";
   return Math.round(n).toString();
 }
 
@@ -29,23 +29,23 @@ export function formatDelta(n: number | null | undefined): string {
 }
 
 export function formatDate(input: string | Date | null | undefined): string {
-  if (!input) return "—";
+  if (!input) return "n/a";
   const d = typeof input === "string" ? new Date(input) : input;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "n/a";
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function formatDateShort(input: string | Date | null | undefined): string {
-  if (!input) return "—";
+  if (!input) return "n/a";
   const d = typeof input === "string" ? new Date(input) : input;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "n/a";
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export function relativeTime(input: string | Date | null | undefined): string {
-  if (!input) return "—";
+  if (!input) return "n/a";
   const d = typeof input === "string" ? new Date(input) : input;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "n/a";
   const diff = Date.now() - d.getTime();
   const sec = Math.round(diff / 1000);
   const min = Math.round(sec / 60);

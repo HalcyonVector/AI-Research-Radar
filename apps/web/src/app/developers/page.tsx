@@ -71,7 +71,7 @@ const CURL = `curl -s https://ai-research-radar-api.onrender.com/api/v1/papers \
 
 function MethodTag({ method }: { method: string }) {
   return (
-    <span className="inline-block w-12 shrink-0 border border-[var(--rule-strong)] px-1.5 py-0.5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+    <span className="inline-block w-12 shrink-0 border border-[var(--rule-strong)] px-1.5 py-0.5 text-center font-mono text-xs text-[var(--text-secondary)]">
       {method}
     </span>
   );
@@ -125,12 +125,10 @@ export default function DevelopersPage() {
       </div>
 
       <Card>
-        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-          Rate limits
-        </p>
+        <p className="text-xs font-medium text-[var(--text-tertiary)]">Rate limits</p>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-          Anonymous requests are limited per IP — no key required to explore the data. The API
-          supports a higher-limit{" "}
+          Anonymous requests are limited per IP address. No key is needed to explore the data. The
+          API supports a higher-limit{" "}
           <code className="font-mono text-[var(--text-primary)]">X-API-Key</code> tier internally,
           but there&apos;s no public self-serve signup for one yet.
         </p>

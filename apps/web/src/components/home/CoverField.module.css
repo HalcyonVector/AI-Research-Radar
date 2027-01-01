@@ -189,7 +189,8 @@
   .view {
     position: relative;
     inset: auto;
-    height: 380px;
+    height: clamp(360px, 52vw, 480px);
+    margin-top: 40px;
     overflow: clip;
   }
   .field {

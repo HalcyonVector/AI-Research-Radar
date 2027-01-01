@@ -20,9 +20,7 @@ function Metric({ value, label }: { value: number; label: string }) {
       <span className="text-sm font-medium tabular-nums text-[var(--text-primary)]">
         {formatCompact(value)}
       </span>
-      <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-        {label}
-      </span>
+      <span className="text-xs text-[var(--text-tertiary)]">{label}</span>
     </div>
   );
 }
@@ -65,9 +63,7 @@ export function ModelCard({ model, index }: ModelCardProps) {
                 <Heart size={12} className="text-[var(--text-tertiary)]" />
                 {formatCompact(model.likes ?? 0)}
               </span>
-              <span className="text-[10px] uppercase tracking-wide text-[var(--text-tertiary)]">
-                likes
-              </span>
+              <span className="text-xs text-[var(--text-tertiary)]">likes</span>
             </div>
           </div>
           <GrowthBadge value={model.growth_score ?? 0} suffix="%" />

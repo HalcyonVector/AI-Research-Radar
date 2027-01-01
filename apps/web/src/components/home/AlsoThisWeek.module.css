@@ -55,8 +55,8 @@
 }
 
 .notes {
-  background: #241c2b;
-  color: #f6f1f9;
+  background: var(--slab);
+  color: var(--slab-ink);
 }
 .briefing blockquote {
   max-width: 34em;
@@ -67,21 +67,28 @@
 }
 .briefing p {
   margin-top: 16px;
-  color: #cbbfd3;
+  color: var(--slab-ink-2);
 }
 .briefing a,
 .shelf > a {
-  color: #f6f1f9;
+  color: var(--slab-ink);
+}
+.totals {
+  margin-top: 56px;
+  font-size: 18px;
+}
+.totals b {
+  font-weight: 650;
 }
 .shelves {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 40px 48px;
-  margin-top: 56px;
+  margin-top: 32px;
 }
 .shelf h3 {
   padding-bottom: 8px;
-  border-bottom: 1px solid #cbbfd3;
+  border-bottom: 1px solid var(--slab-ink-2);
   font-size: 18px;
   font-weight: 600;
 }
@@ -98,7 +105,7 @@
 }
 .shelf li span {
   font-size: 15px;
-  color: #cbbfd3;
+  color: var(--slab-ink-2);
 }
 @media (max-width: 900px) {
   .early,

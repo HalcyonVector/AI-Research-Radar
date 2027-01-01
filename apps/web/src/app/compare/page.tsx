@@ -31,7 +31,7 @@ function DnaBars({ dna }: { dna: CompareDnaEntry[] }) {
             <span className="truncate text-xs text-[var(--text-secondary)]" title={d.rationale}>
               {d.concept}
             </span>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">
+            <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--text-tertiary)]">
               {(d.weight * 100).toFixed(0)}%
             </span>
           </div>
@@ -120,8 +120,8 @@ function CompareBody({ ids }: { ids: string[] }) {
               >
                 {p.title}
               </Link>
-              <p className="mt-1 font-mono text-[11px] text-[var(--text-tertiary)]">
-                {p.arxiv_id} · {formatDate(p.published_at)}
+              <p className="mt-1 font-mono text-xs text-[var(--text-tertiary)]">
+                {p.arxiv_id}, {formatDate(p.published_at)}
               </p>
             </div>
 
@@ -136,9 +136,7 @@ function CompareBody({ ids }: { ids: string[] }) {
               <div className="flex flex-col gap-1">
                 {(["impact", "momentum", "innovation"] as const).map((k) => (
                   <div key={k} className="flex items-center justify-between gap-3 text-xs">
-                    <span className="uppercase tracking-wider text-[var(--text-tertiary)]">
-                      {k}
-                    </span>
+                    <span className=" text-[var(--text-tertiary)]">{k}</span>
                     <span className="font-mono tabular-nums text-[var(--text-secondary)]">
                       {Math.round(p.scores?.[k] ?? 0)}
                     </span>
@@ -148,9 +146,7 @@ function CompareBody({ ids }: { ids: string[] }) {
             </div>
 
             <div>
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-                Metrics
-              </p>
+              <p className="mb-2 text-xs font-medium text-[var(--text-tertiary)]">Metrics</p>
               <ul className="space-y-1.5">
                 {METRIC_ROWS.map((row) => (
                   <li key={row.key} className="flex items-center justify-between text-xs">
@@ -164,9 +160,7 @@ function CompareBody({ ids }: { ids: string[] }) {
             </div>
 
             <div>
-              <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-                Research DNA
-              </p>
+              <p className="mb-2 text-xs font-medium text-[var(--text-tertiary)]">Research DNA</p>
               {dna.length > 0 ? (
                 <DnaBars dna={dna} />
               ) : (

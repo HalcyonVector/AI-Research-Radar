@@ -34,13 +34,13 @@ function Step({ step, last }: { step: PropagationStep; last: boolean }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-[var(--text-primary)]">{step.label}</span>
           {step.org_name && (
-            <span className="rounded border border-[var(--border-base)] bg-[var(--bg-base)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+            <span className="rounded border border-[var(--border-base)] bg-[var(--bg-base)] px-1.5 py-0.5 text-xs text-[var(--text-secondary)]">
               {step.org_name}
             </span>
           )}
         </div>
         <p className="mt-0.5 text-xs capitalize text-[var(--text-tertiary)]">
-          {step.entity_type} · {formatDate(step.date)}
+          {step.entity_type}, {formatDate(step.date)}
         </p>
       </div>
     </li>

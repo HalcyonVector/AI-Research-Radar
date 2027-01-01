@@ -56,9 +56,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
     <Card>
       <CardHeader>
         <CardTitle>Ask This Paper</CardTitle>
-        <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--text-tertiary)]">
-          Grounded Q&amp;A
-        </span>
+        <span className="text-xs text-[var(--text-tertiary)]">Grounded Q&amp;A</span>
       </CardHeader>
 
       <div ref={listRef} className="max-h-80 space-y-4 overflow-y-auto pr-1" aria-live="polite">
@@ -70,7 +68,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
 
         {messages.map((m, i) => (
           <div key={i} className="space-y-1.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+            <p className="text-xs font-medium text-[var(--text-tertiary)]">
               {m.role === "user" ? "You" : "Radar"}
             </p>
             <div
@@ -83,9 +81,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
               {m.content}
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-3 border-t border-[var(--rule)] pt-2">
-                  <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-                    Sources
-                  </p>
+                  <p className="mb-1.5 text-xs font-medium text-[var(--text-tertiary)]">Sources</p>
                   <ul className="space-y-1">
                     {m.sources.map((s) => (
                       <li key={s.id}>
@@ -111,9 +107,7 @@ export function PaperChat({ paperId }: PaperChatProps) {
 
         {chat.isPending && (
           <div className="space-y-1.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
-              Radar
-            </p>
+            <p className="text-xs font-medium text-[var(--text-tertiary)]">Radar</p>
             <div className="border border-[var(--rule)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--text-tertiary)]">
               Thinking…
             </div>

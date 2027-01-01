@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "@/components/ui/Link";
-import { BookOpen, ArrowUpRight, Sparkles } from "lucide-react";
+import { BookOpen, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -18,10 +18,9 @@ export function NarrativeCardSkeleton() {
     <Card className="flex flex-col">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles size={15} className="animate-pulse text-[var(--accent-hover)]" />
           <span className="text-sm font-semibold text-[var(--text-primary)]">
             Synthesizing ecosystem narrative
-            <span className="inline-flex w-4 animate-pulse">…</span>
+            <span className="inline-flex w-4">…</span>
           </span>
         </div>
         <Skeleton className="h-3 w-28" />
@@ -34,9 +33,7 @@ export function NarrativeCardSkeleton() {
       </div>
 
       <div className="mt-4 border-t border-[var(--border-base)] pt-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Referenced
-        </p>
+        <p className="mb-2 text-xs font-semibold text-[var(--text-tertiary)]">Referenced</p>
         <div className="flex flex-wrap gap-1.5">
           <Skeleton className="h-5 w-24 rounded-full" />
           <Skeleton className="h-5 w-32 rounded-full" />
@@ -114,7 +111,7 @@ export function NarrativeCard({ narrative }: { narrative: Narrative }) {
           <span className="text-sm font-semibold text-[var(--text-primary)]">
             {narrative.scope === "global"
               ? "Ecosystem Narrative"
-              : `Narrative · ${narrative.scope_ref}`}
+              : `Narrative: ${narrative.scope_ref}`}
           </span>
         </div>
         <span className="text-xs text-[var(--text-tertiary)]">
@@ -128,9 +125,7 @@ export function NarrativeCard({ narrative }: { narrative: Narrative }) {
 
       {narrative.referenced_entities?.length > 0 && (
         <div className="mt-4 border-t border-[var(--border-base)] pt-3">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Referenced
-          </p>
+          <p className="mb-2 text-xs font-semibold text-[var(--text-tertiary)]">Referenced</p>
           <div className="flex flex-wrap gap-1.5">
             {narrative.referenced_entities.map((e, i) => (
               <Link key={i} href={entityHref(e)} className="inline-flex hover:opacity-80">

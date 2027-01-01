@@ -56,7 +56,7 @@ function MetricTile({
     <div className="rounded-lg border border-[var(--border-base)] bg-[var(--bg-base)] p-3">
       <div className="mb-1 flex items-center gap-1.5 text-[var(--text-tertiary)]">
         <Icon size={13} />
-        <span className="text-[11px] uppercase tracking-wide">{label}</span>
+        <span className="text-xs">{label}</span>
       </div>
       <p className="font-mono text-lg font-semibold tabular-nums text-[var(--text-primary)]">
         {formatCompact(value)}
@@ -111,9 +111,7 @@ export function PaperMetrics({ paper, paperId }: PaperMetricsProps) {
       </div>
 
       <div className="mt-5 border-t border-[var(--border-base)] pt-4">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Momentum History
-        </p>
+        <p className="mb-3 text-xs font-semibold text-[var(--text-tertiary)]">Momentum History</p>
         <CitationChart paperId={paperId} />
       </div>
     </Card>

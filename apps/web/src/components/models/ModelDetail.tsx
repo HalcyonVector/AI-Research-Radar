@@ -93,7 +93,7 @@ export function ModelDetail({ model }: ModelDetailProps) {
           {model.tags.slice(0, 12).map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-tertiary)]"
+              className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 text-xs text-[var(--text-tertiary)]"
             >
               {tag}
             </span>

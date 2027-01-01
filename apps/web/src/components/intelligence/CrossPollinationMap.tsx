@@ -52,7 +52,7 @@ export function CrossPollinationMap({ concept }: { concept: string }) {
                     {step.label}
                   </p>
                 )}
-                <p className="mt-1.5 text-[11px] text-[var(--text-tertiary)]">
+                <p className="mt-1.5 text-xs text-[var(--text-tertiary)]">
                   {formatDate(step.date)}
                 </p>
               </div>

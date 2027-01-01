@@ -18,7 +18,7 @@ function ClusterCard({ cluster }: { cluster: Collaboration }) {
           <Sparkles size={12} />
           <span className="font-medium">{cluster.formed_around_concept}</span>
         </div>
-        <span className="rounded-md border border-[var(--border-base)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+        <span className="rounded-md border border-[var(--border-base)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
           {formatPercent(cluster.cohesion_score)} cohesion
         </span>
       </div>

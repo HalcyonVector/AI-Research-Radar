@@ -83,7 +83,7 @@ export default function BriefingsPage() {
         actions={
           <a
             href="/rss.xml"
-            className="inline-flex items-center gap-2 border border-[var(--rule-strong)] px-3 py-1.5 text-[11px] uppercase tracking-widest text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-2 border border-[var(--rule-strong)] px-3 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
           >
             <Rss size={12} />
             RSS
@@ -102,7 +102,7 @@ export default function BriefingsPage() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--accent-hover)]">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-medium text-[var(--accent-hover)]">
                     <Newspaper size={13} />
                     Latest briefing
                   </div>
