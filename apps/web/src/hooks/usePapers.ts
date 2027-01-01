@@ -30,8 +30,9 @@ interface DataEnvelope<T> {
   data: T;
 }
 
-export function usePapers(params: PapersParams) {
+export function usePapers(params: PapersParams, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: ["papers", params],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>

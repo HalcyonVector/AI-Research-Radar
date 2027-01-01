@@ -1,5 +1,14 @@
 import { create } from "zustand";
 
+const initial = {
+  query: "",
+  categories: [] as string[],
+  dateFrom: null as string | null,
+  dateTo: null as string | null,
+  sort: "composite",
+  hasSummary: false,
+};
+
 export interface FilterState {
   query: string;
   categories: string[];
@@ -13,17 +22,10 @@ export interface FilterState {
   setDateRange: (from: string | null, to: string | null) => void;
   setSort: (s: string) => void;
   setHasSummary: (v: boolean) => void;
+  /** Start over from the given filters, used when a link opens the page on a selection. */
+  start: (from: Partial<typeof initial>) => void;
   reset: () => void;
 }
-
-const initial = {
-  query: "",
-  categories: [] as string[],
-  dateFrom: null as string | null,
-  dateTo: null as string | null,
-  sort: "composite",
-  hasSummary: false,
-};
 
 export const useFilterStore = create<FilterState>((set) => ({
   ...initial,
@@ -38,5 +40,6 @@ export const useFilterStore = create<FilterState>((set) => ({
   setDateRange: (dateFrom, dateTo) => set({ dateFrom, dateTo }),
   setSort: (sort) => set({ sort }),
   setHasSummary: (hasSummary) => set({ hasSummary }),
+  start: (from) => set({ ...initial, ...from }),
   reset: () => set({ ...initial }),
 }));

@@ -58,9 +58,8 @@ export default function OrgPage() {
       ) : (
         <>
           <PageHeader
-            eyebrow={org.org_type || "Organization"}
             title={org.name}
-            description={org.country || undefined}
+            description={[org.org_type, org.country].filter(Boolean).join(", ") || undefined}
           />
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

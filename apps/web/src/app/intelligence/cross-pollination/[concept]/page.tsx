@@ -10,7 +10,6 @@ export default function CrossPollinationPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Cross-Pollination"
         description="How a concept traveled between research domains over time."
       />

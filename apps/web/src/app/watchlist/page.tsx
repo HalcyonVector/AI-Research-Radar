@@ -269,7 +269,6 @@ export default function WatchlistPage() {
   return (
     <div className="space-y-10">
       <PageHeader
-        eyebrow="Your Radar"
         title="Watchlist"
         description="Saved papers and standing topic watches with fresh digests."
       />

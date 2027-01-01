@@ -7,7 +7,6 @@ export default function TalentFlowPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Talent Flow"
         description="Researchers moving between organizations, detected from per-paper author affiliations over time."
       />

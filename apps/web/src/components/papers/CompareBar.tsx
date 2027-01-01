@@ -16,9 +16,9 @@ export function CompareBar() {
   const canCompare = selectedIds.length >= 2;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--text-primary)] bg-[var(--bg-base)]">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule-strong)] bg-[var(--bg-base)]">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-5 py-3 sm:px-8">
-        <span className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+        <span className="shrink-0 text-sm font-medium text-[var(--text-secondary)]">
           {selectedIds.length} selected
         </span>
 
@@ -26,7 +26,7 @@ export function CompareBar() {
           {selectedIds.map((id) => (
             <span
               key={id}
-              className="inline-flex max-w-[220px] items-center gap-1.5 border border-[var(--rule-strong)] px-2 py-1 text-xs text-[var(--text-secondary)]"
+              className="inline-flex max-w-[220px] items-center gap-1.5 border border-[var(--rule-strong)] rounded px-2 py-1 text-sm text-[var(--text-secondary)]"
             >
               <span className="truncate">{selectedTitles[id] ?? id}</span>
               <button type="button" onClick={() => remove(id)} aria-label="Remove from compare">
@@ -40,21 +40,21 @@ export function CompareBar() {
           <button
             type="button"
             onClick={clear}
-            className="border border-[var(--rule-strong)] px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+            className="border border-[var(--rule-strong)] rounded px-3 py-2 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
           >
             Clear
           </button>
           {canCompare ? (
             <Link
               href={`/compare?ids=${selectedIds.join(",")}`}
-              className="border border-[var(--text-primary)] bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--bg-base)] transition-opacity hover:opacity-90"
+              className="border border-[var(--text-primary)] bg-[var(--text-primary)] rounded px-3 py-2 text-sm font-medium text-[var(--bg-base)] transition-opacity hover:opacity-90"
             >
               Compare ({selectedIds.length})
             </Link>
           ) : (
             <span
               className={cn(
-                "cursor-not-allowed border px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em]",
+                "cursor-not-allowed border rounded px-3 py-2 text-sm font-medium",
                 "border-[var(--rule)] text-[var(--text-tertiary)]",
               )}
               title="Select at least 2 papers to compare"

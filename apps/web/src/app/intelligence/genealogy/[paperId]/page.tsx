@@ -10,7 +10,6 @@ export default function GenealogyPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Intellectual Genealogy"
         description="The ancestral lineage of ideas a paper builds upon."
       />

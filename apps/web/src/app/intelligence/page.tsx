@@ -257,7 +257,6 @@ export default function IntelligencePage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Layer 3 Reasoning"
         title="Intelligence Engine"
         description="Why it's happening, where it's going, and what it means. The reasoning layer over the raw research signal."
       />

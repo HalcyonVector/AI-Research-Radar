@@ -31,12 +31,6 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3
-      className={cn(
-        "text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]",
-        className,
-      )}
-      {...props}
-    />
+    <h3 className={cn("text-sm font-medium text-[var(--text-secondary)]", className)} {...props} />
   );
 }

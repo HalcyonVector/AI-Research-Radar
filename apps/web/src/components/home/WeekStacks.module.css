@@ -1,0 +1,194 @@
+.hero {
+  --stack-room: clamp(260px, 100svh - 300px, 520px);
+  position: relative;
+  background: var(--blue);
+  color: var(--on-blue);
+}
+/* the floor the stacks stand on */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 92px;
+  background: var(--blue-deep);
+}
+.scene {
+  position: relative;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 28px var(--gutter) 0;
+}
+.words {
+  max-width: 720px;
+}
+.words h1 {
+  font: 700 clamp(40px, 5.4vw, 80px) / 0.98 var(--serif);
+  letter-spacing: -0.015em;
+}
+.words p {
+  margin-top: 16px;
+  max-width: 40ch;
+  font-size: 18px;
+  color: var(--on-blue-soft);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--on-blue);
+  border-radius: 4px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.primary {
+  background: var(--on-blue);
+  color: var(--blue);
+}
+.primary:hover {
+  background: var(--tab);
+  border-color: var(--tab);
+  color: var(--sheet-ink);
+}
+.secondary:hover {
+  background: var(--on-blue);
+  color: var(--blue);
+}
+
+.stacks {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 1.1vw, 16px);
+  min-height: calc(var(--stack-room) + 100px);
+}
+.stacks li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.stack {
+  display: block;
+  text-align: center;
+}
+.count {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 22px / 1 var(--serif);
+}
+.drawing {
+  display: block;
+  position: relative;
+  transform-origin: bottom;
+  animation: pile-up 0.7s var(--ease) calc(var(--i) * 35ms) both;
+}
+@keyframes pile-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* shadow lying on the floor */
+.drawing::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  bottom: -12px;
+  width: 94%;
+  height: 12px;
+  background: color-mix(in srgb, var(--sheet-ink) 45%, transparent);
+  transform: skewX(52deg);
+  transform-origin: top;
+}
+.top,
+.front {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+.top {
+  height: 12px;
+}
+.front {
+  height: calc(var(--stack-room) * var(--n) / var(--tallest));
+}
+.face,
+.sheets {
+  fill: var(--sheet);
+}
+.print,
+.gaps {
+  fill: none;
+  stroke: var(--sheet-edge);
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+}
+.print {
+  stroke-width: 1px;
+}
+.name {
+  display: block;
+  height: 88px;
+  margin-inline: -6px;
+  padding-top: 20px;
+  font-size: clamp(13px, 0.95vw, 14px);
+  line-height: 1.2;
+  font-weight: 500;
+  hyphens: manual;
+}
+.stack:hover .name,
+.stack:focus-visible .name {
+  text-decoration: underline;
+  text-decoration-color: var(--tab);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.stack:hover .face,
+.stack:hover .sheets {
+  fill: var(--tab);
+}
+
+/* wide screens: the headline stands in the space above the short stacks */
+@media (min-width: 1000px) {
+  .hero[data-room="true"] .words {
+    position: absolute;
+    top: 40px;
+    left: calc(var(--gutter) + (100% - 2 * var(--gutter)) * var(--tall-share) + 32px);
+    right: var(--gutter);
+  }
+  .hero[data-room="true"] .stacks {
+    padding-top: 12px;
+  }
+}
+/* narrower: the stacks keep their size and scroll sideways */
+@media (max-width: 999px) {
+  .hero {
+    --stack-room: clamp(200px, 38svh, 340px);
+  }
+  .stacks {
+    margin: 24px calc(-1 * var(--gutter)) 0;
+    padding: 0 var(--gutter);
+    min-height: calc(var(--stack-room) + 124px);
+    overflow-x: auto;
+    scroll-padding: 0 var(--gutter);
+  }
+  .stacks li {
+    flex: 0 0 74px;
+  }
+}
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .name {
+    font-size: 13px;
+  }
+}

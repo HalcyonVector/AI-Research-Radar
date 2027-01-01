@@ -13,7 +13,6 @@ export default function DNAPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Research DNA"
         description="The conceptual composition of a paper and its genetically closest relatives."
       />

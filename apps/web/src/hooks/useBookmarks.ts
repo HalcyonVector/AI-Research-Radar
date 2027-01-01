@@ -4,11 +4,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/client";
 import type { Bookmark } from "@/types/paper";
 
-interface BookmarksResponse {
+export interface BookmarksResponse {
   data: Bookmark[];
 }
 
 const LS_KEY = "arr:bookmarks";
+
+/** Fired on window when this tab changes the local list, so every button follows. */
+export const BOOKMARKS_CHANGED = "arr:bookmarks-changed";
 
 /** Read the local bookmark id set. Guards against SSR / disabled storage. */
 export function readLocalBookmarks(): string[] {
@@ -25,6 +28,7 @@ function writeLocalBookmarks(ids: string[]): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(LS_KEY, JSON.stringify(Array.from(new Set(ids))));
+    window.dispatchEvent(new Event(BOOKMARKS_CHANGED));
   } catch {
     /* storage unavailable */
   }

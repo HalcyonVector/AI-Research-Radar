@@ -33,8 +33,8 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 /** Compact two-line footer: what this is, where the data comes from, who built it. */
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--rule)] px-5 py-4 sm:px-8">
-      <div className="mx-auto max-w-[1400px] space-y-1.5 text-xs leading-relaxed text-[var(--text-tertiary)]">
+    <footer className="border-t border-[var(--rule)] px-[var(--gutter)] py-5">
+      <div className="mx-auto max-w-[var(--page)] space-y-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
         <p className="break-words">
           Tracks new AI papers, models and code and how they connect. Scores and summaries are
           heuristics and LLM output, not peer review. Data:{" "}

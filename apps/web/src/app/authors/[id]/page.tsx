@@ -59,7 +59,6 @@ export default function AuthorPage() {
       ) : (
         <>
           <PageHeader
-            eyebrow="Author"
             title={author.name}
             description={author.organization ? undefined : "Independent / unaffiliated researcher."}
           >

@@ -5,6 +5,7 @@ import { fetchJson } from "@/lib/client";
 import type { Paper } from "@/types/paper";
 import type { Model } from "@/types/model";
 import type { Trend } from "@/types/trend";
+import type { SleepingGiant } from "@/types/intelligence";
 import type { Freshness } from "@/components/dashboard/FreshnessStatus";
 
 export interface HeatmapCell {
@@ -31,7 +32,7 @@ export interface DashboardData {
     summarized: number;
   };
   recently_added_models: Model[];
-  sleeping_giants: unknown[];
+  sleeping_giants: SleepingGiant[];
 }
 
 export function useDashboard() {
@@ -59,9 +60,11 @@ export interface WhatsNewData {
   repos: RepoSummary[];
 }
 
-export function useWhatsNew(days = 7) {
+/** `enabled` lets a section far down the page wait until it is reached. */
+export function useWhatsNew(days = 7, enabled = true) {
   return useQuery({
     queryKey: ["dashboard-whats-new", days],
     queryFn: () => fetchJson<WhatsNewData>("/api/dashboard/whats-new", { days }),
+    enabled,
   });
 }

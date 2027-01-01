@@ -21,10 +21,10 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs rounded-md gap-1.5",
-  md: "h-9 px-4 text-sm rounded-lg gap-2",
-  lg: "h-11 px-6 text-sm rounded-lg gap-2",
-  icon: "h-9 w-9 rounded-lg",
+  sm: "h-9 px-3 text-sm gap-1.5",
+  md: "h-11 px-4 text-[15px] gap-2",
+  lg: "h-12 px-6 text-base gap-2",
+  icon: "h-11 w-11",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -35,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center font-medium transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center font-medium rounded transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
         className,

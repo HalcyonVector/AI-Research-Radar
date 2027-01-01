@@ -10,7 +10,6 @@ export default function EvolutionPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Concept Evolution"
         description="The lifecycle of a concept, from first appearance to productization."
       />

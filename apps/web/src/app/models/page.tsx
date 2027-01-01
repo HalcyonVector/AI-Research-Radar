@@ -30,7 +30,6 @@ export default function ModelsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Cross-Source Fusion"
         title="Model Radar"
         description="Track model adoption velocity on Hugging Face."
       />

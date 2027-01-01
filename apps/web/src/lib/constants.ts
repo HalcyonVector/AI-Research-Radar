@@ -76,11 +76,11 @@ export function scoreColor(score: number): string {
 }
 
 export const SORT_OPTIONS = [
-  { value: "composite", label: "Composite Score" },
+  { value: "composite", label: "Overall score" },
   { value: "impact", label: "Impact" },
   { value: "momentum", label: "Momentum" },
-  { value: "innovation", label: "Innovation" },
-  { value: "recent", label: "Most Recent" },
+  { value: "innovation", label: "Novelty" },
+  { value: "recent", label: "Newest" },
   { value: "citations", label: "Citations" },
 ];
 

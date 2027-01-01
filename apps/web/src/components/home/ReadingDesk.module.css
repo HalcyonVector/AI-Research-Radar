@@ -1,0 +1,90 @@
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(32px, 5vw, 80px);
+  background: var(--bg-surface);
+  padding: 72px max(var(--gutter), (100% - var(--page)) / 2);
+}
+.list h2 {
+  font: 700 clamp(32px, 4vw, 52px) / 1.05 var(--serif);
+}
+.lead {
+  margin-top: 8px;
+  color: var(--text-secondary);
+}
+.windows {
+  display: flex;
+  gap: 20px;
+  margin: 20px 0 8px;
+}
+.windows button {
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.windows button:hover {
+  color: var(--text-primary);
+}
+.windows button[aria-pressed="true"] {
+  border-color: var(--tab);
+  color: var(--text-primary);
+}
+.list ol {
+  border-top: 1px solid var(--border-strong);
+}
+.list li {
+  border-bottom: 1px solid var(--border-base);
+}
+.list li a {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.list li a:hover {
+  background: var(--bg-elevated);
+}
+.list li a[aria-current] {
+  background: var(--accent-subtle);
+}
+.list li span {
+  display: block;
+  font: 700 19px / 1.25 var(--serif);
+}
+.list li small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.retry,
+.more {
+  color: var(--accent-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.more {
+  display: inline-block;
+  margin-top: 20px;
+}
+.page {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  padding-right: 22px;
+}
+@media (max-width: 999px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 48px;
+  }
+  .page {
+    display: none;
+  }
+  .list li a[aria-current] {
+    background: none;
+  }
+}

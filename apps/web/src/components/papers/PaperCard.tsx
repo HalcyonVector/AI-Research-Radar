@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import { BookmarkButton } from "@/components/ui/BookmarkButton";
 import { CompareToggle } from "@/components/ui/CompareToggle";
 import { AuthorLinks } from "@/components/papers/AuthorLinks";
-import { authorList, formatCompact, formatDate, truncate } from "@/lib/formatters";
+import { authorList, formatCompact, formatDate, plainTitle, truncate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 interface PaperCardProps {
@@ -72,7 +72,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
                 )}
               </div>
               <p className="line-clamp-2 text-sm font-medium leading-snug text-[var(--text-primary)]">
-                {paper.title}
+                {plainTitle(paper.title)}
               </p>
               <p className="mt-1 truncate text-xs text-[var(--text-tertiary)]">
                 {authorList(paper.authors, 2)} · {formatDate(paper.published_at)}
@@ -109,13 +109,8 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
             )}
           </div>
           <div className="flex items-start gap-2">
-            <CompareToggle paperId={paper.id} title={paper.title} stopPropagation />
-            <BookmarkButton
-              entityId={paper.id}
-              entityType="paper"
-              variant="compact"
-              stopPropagation
-            />
+            <CompareToggle paperId={paper.id} title={plainTitle(paper.title)} stopPropagation />
+            <BookmarkButton entityId={paper.id} entityType="paper" stopPropagation />
             <ScoreRing
               score={paper.scores?.composite ?? 0}
               size={featured ? 54 : 46}
@@ -131,7 +126,7 @@ export function PaperCard({ paper, variant = "default", index }: PaperCardProps)
             featured ? "text-lg line-clamp-3" : "text-[15px] line-clamp-2",
           )}
         >
-          {paper.title}
+          {plainTitle(paper.title)}
         </h3>
 
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-[var(--text-secondary)]">

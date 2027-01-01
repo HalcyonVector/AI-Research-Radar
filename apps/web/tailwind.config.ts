@@ -49,15 +49,10 @@ const config: Config = {
           synth: "#06b6d4",
           evals: "#fbbf24",
         },
-        score: {
-          low: "#565656",
-          mid: "#8a8a8a",
-          high: "#cfcfcf",
-          top: "#ffffff",
-        },
       },
       fontFamily: {
         sans: ["var(--font-grotesk)", "system-ui", "sans-serif"],
+        serif: ["var(--font-cmu)", "Georgia", "serif"],
         mono: ["var(--font-jetbrains)", "ui-monospace", "monospace"],
       },
       borderRadius: {
@@ -67,33 +62,14 @@ const config: Config = {
       transitionDuration: {
         "150": "150ms",
       },
-      backgroundImage: {
-        "gradient-brand": "none",
-        "gradient-radial": "none",
-      },
-      boxShadow: {
-        glow: "none",
-        "glow-cyan": "none",
-        "glow-sm": "none",
-        card: "none",
-      },
       keyframes: {
         "fade-in": {
           "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
-        },
-        "pulse-glow": {
-          "0%,100%": { opacity: "0.6" },
-          "50%": { opacity: "1" },
-        },
       },
       animation: {
         "fade-in": "fade-in 0.35s ease-out",
-        shimmer: "shimmer 1.5s infinite",
-        "pulse-glow": "pulse-glow 2.4s ease-in-out infinite",
       },
     },
   },

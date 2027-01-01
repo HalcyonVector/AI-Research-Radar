@@ -89,7 +89,7 @@ export default function BriefingDetailPage() {
       ) : (
         <>
           <PageHeader
-            eyebrow={`Week of ${formatDate(data.week_start)}`}
+            description={`Week of ${formatDate(data.week_start)}`}
             title={data.title ?? "Weekly Briefing"}
           />
           <div className="flex flex-wrap gap-4">

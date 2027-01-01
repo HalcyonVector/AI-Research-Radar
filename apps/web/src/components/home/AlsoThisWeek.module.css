@@ -1,0 +1,108 @@
+.early,
+.notes {
+  padding: 72px max(var(--gutter), (100% - var(--page)) / 2);
+}
+.early h2,
+.briefing h2 {
+  font: 700 clamp(32px, 4vw, 52px) / 1.05 var(--serif);
+  text-wrap: balance;
+}
+.early {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 32px clamp(32px, 5vw, 80px);
+}
+.early p {
+  margin: 12px 0;
+  max-width: 36ch;
+  color: var(--text-secondary);
+}
+.early div > a,
+.briefing a,
+.shelf > a {
+  color: var(--accent-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.early li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 32px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-base);
+}
+.early li:first-child {
+  border-top: 1px solid var(--border-strong);
+}
+.early li a {
+  font: 400 clamp(20px, 2vw, 26px) / 1.25 var(--serif);
+}
+.early li a:hover,
+.shelf li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.early li span {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.notes {
+  background: var(--blue-deep);
+  color: var(--on-blue);
+}
+.briefing blockquote {
+  max-width: 34em;
+  margin-top: 20px;
+  font: 400 clamp(20px, 2.1vw, 28px) / 1.4 var(--serif);
+}
+.briefing p {
+  margin-top: 16px;
+  color: var(--on-blue-soft);
+}
+.briefing a,
+.shelf > a {
+  color: var(--on-blue);
+}
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 48px;
+  margin-top: 56px;
+}
+.shelf h3 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--on-blue-soft);
+  font-size: 18px;
+  font-weight: 600;
+}
+.shelf ul {
+  margin-bottom: 12px;
+}
+.shelf li {
+  padding: 8px 0;
+}
+.shelf li a {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.shelf li span {
+  font-size: 15px;
+  color: var(--on-blue-soft);
+}
+@media (max-width: 900px) {
+  .early,
+  .notes {
+    padding-block: 48px;
+  }
+  .early,
+  .shelves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .early li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

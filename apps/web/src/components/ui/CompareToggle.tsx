@@ -45,7 +45,7 @@ export function CompareToggle({
             : "Add to compare"
       }
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 border px-2 py-1 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors",
+        "inline-flex shrink-0 items-center gap-1.5 rounded border px-3 min-h-9 text-sm font-medium transition-colors",
         selected
           ? "border-[var(--accent-hover)] bg-[var(--accent-hover)] text-[var(--bg-base)]"
           : atLimit
@@ -54,10 +54,7 @@ export function CompareToggle({
         className,
       )}
     >
-      <span aria-hidden className="font-mono leading-none">
-        {selected ? "■" : "□"}
-      </span>
-      <span>Compare</span>
+      {selected ? "Comparing" : "Compare"}
     </button>
   );
 }

@@ -195,7 +195,6 @@ export default function ComparePage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Side by Side"
         title="Compare Papers"
         description="Up to four papers, aligned on scores, adoption metrics, and conceptual DNA."
       />

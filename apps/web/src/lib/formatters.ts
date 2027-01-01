@@ -79,3 +79,28 @@ export function authorList(authors: { name: string }[] | undefined, max = 3): st
 export function prettifySlug(slug: string): string {
   return slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 }
+
+const SUPERSCRIPT: Record<string, string> = Object.fromEntries(
+  [..."0123456789+-n"].map((c, i) => [c, [..."⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ"][i]]),
+);
+
+/** arXiv titles carry a little LaTeX ("$π^2$"). Show simple cases as text. */
+export function plainTitle(title: string): string {
+  return title
+    .replace(/\$([^$]+)\$/g, "$1")
+    .replace(/\^\{?([0-9+\-n]+)\}?/g, (whole, power: string) =>
+      [...power].map((c) => SUPERSCRIPT[c] ?? c).join(""),
+    )
+    .replace(/\\(?:text|mathrm|mathbf|mathcal)\{([^}]*)\}/g, "$1");
+}
+
+/** Snippets are cut at a fixed length, often mid-word. End on a whole word instead. */
+export function wholeWords(snippet: string): string {
+  const text = snippet.trim();
+  if (!text || /[.!?]$/.test(text)) return text;
+  return `${text.slice(0, text.lastIndexOf(" ") + 1).trimEnd()}…`;
+}
+
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${formatNumber(n)} ${n === 1 ? one : many}`;
+}

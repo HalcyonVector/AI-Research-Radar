@@ -7,7 +7,6 @@ export default function CollaborationsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Collaboration Clusters"
         description="Organizations that are converging around shared research concepts."
       />

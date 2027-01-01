@@ -3,7 +3,7 @@
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useCommandPalette } from "@/components/providers/CommandPaletteProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useWatchUnread } from "@/hooks/useWatches";
@@ -14,7 +14,7 @@ function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
-      className="ml-1.5 inline-flex min-w-[18px] items-center justify-center bg-[var(--text-primary)] px-1 font-mono text-[10px] leading-[16px] text-[var(--bg-base)]"
+      className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded bg-[var(--tab)] px-1 text-[13px] leading-5 text-[var(--sheet-ink)]"
       aria-label={`${count} new papers in your watches`}
     >
       {count > 99 ? "99+" : count}
@@ -23,7 +23,7 @@ function UnreadBadge({ count }: { count: number }) {
 }
 
 const NAV = [
-  { href: "/", label: "Dashboard" },
+  { href: "/", label: "This week" },
   { href: "/papers", label: "Papers" },
   { href: "/trends", label: "Trends" },
   { href: "/models", label: "Models" },
@@ -49,86 +49,77 @@ export function TopNav() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   const iconButton =
-    "flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--rule-strong)] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded transition-colors hover:bg-[var(--blue-deep)]";
 
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-[var(--text-primary)] bg-[var(--bg-base)]">
-      <div className="px-4 sm:px-8">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-x-6 py-3.5">
-          <Link
-            href="/"
-            className="shrink-0 text-sm font-bold uppercase tracking-tight text-[var(--text-primary)]"
-          >
+    <header className="sticky top-0 z-30 bg-[var(--blue)] text-[var(--on-blue)]">
+      <div className="mx-auto max-w-[calc(var(--page)+2*var(--gutter))] px-[var(--gutter)]">
+        <div className="flex h-16 items-center gap-x-2 sm:gap-x-6">
+          <Link href="/" className="shrink-0 font-serif text-[19px] sm:text-[21px] font-bold">
             AI Research Radar
           </Link>
 
-          <nav className="hidden flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-[var(--text-secondary)] lg:flex">
-            {NAV.map((item, i) => (
-              <span key={item.href} className="flex items-center gap-x-3">
-                {i > 0 && <span className="text-[var(--text-tertiary)]">/</span>}
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "transition-colors hover:text-[var(--text-primary)]",
-                    isActive(item.href)
-                      ? "font-medium text-[var(--text-primary)] underline decoration-2 underline-offset-[6px]"
-                      : "text-[var(--text-secondary)]",
-                  )}
-                >
-                  {item.label}
-                  {badgeFor(item.href)}
-                </Link>
-              </span>
+          <nav aria-label="Main" className="hidden flex-1 items-center gap-x-5 text-[15px] xl:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={cn(
+                  "flex h-16 items-center border-b-4 border-transparent pt-1 transition-colors",
+                  isActive(item.href)
+                    ? "border-[var(--tab)] font-semibold"
+                    : "text-[var(--on-blue-soft)] hover:text-[var(--on-blue)]",
+                )}
+              >
+                {item.label}
+                {badgeFor(item.href)}
+              </Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-            <span className="hidden items-center gap-2 text-[10px] uppercase tracking-widest text-[var(--text-secondary)] xl:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" />
-              Live
-            </span>
-
+          <div className="-mr-3 ml-auto flex shrink-0 items-center gap-1">
             <button
+              type="button"
               onClick={() => setOpen(true)}
-              className="flex h-8 items-center gap-2 border border-[var(--rule-strong)] px-3 text-[11px] uppercase tracking-widest text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]"
+              className={iconButton}
+              aria-label="Search everything"
+              title="Search (Ctrl K)"
             >
-              Search
-              <kbd className="hidden font-mono text-[10px] text-[var(--text-tertiary)] [@media(hover:hover)]:inline">
-                ⌘K
-              </kbd>
+              <Search size={20} />
             </button>
-
             <button
+              type="button"
               onClick={toggle}
               className={iconButton}
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               title={theme === "dark" ? "Light mode" : "Dark mode"}
             >
-              {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-
             <button
+              type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className={cn(iconButton, "lg:hidden")}
+              className={cn(iconButton, "xl:hidden")}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
             >
-              {menuOpen ? <X size={16} /> : <Menu size={16} />}
+              {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
 
         {menuOpen && (
-          <nav className="mx-auto max-w-[1400px] border-t border-[var(--rule)] pb-3 lg:hidden">
+          <nav aria-label="Main" className="grid grid-cols-2 gap-x-6 pb-4 sm:grid-cols-3 xl:hidden">
             {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "block border-b border-[var(--rule)] py-3 text-sm",
-                  isActive(item.href)
-                    ? "font-medium text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)]",
+                  "flex min-h-12 items-center border-t border-[var(--on-blue-soft)]",
+                  isActive(item.href) &&
+                    "font-semibold underline decoration-[var(--tab)] decoration-4 underline-offset-4",
                 )}
               >
                 {item.label}

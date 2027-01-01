@@ -78,7 +78,6 @@ export default function BriefingsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Weekly Digest"
         title="Research Briefings"
         description="AI-generated weekly syntheses of the most important developments across the ecosystem."
         actions={

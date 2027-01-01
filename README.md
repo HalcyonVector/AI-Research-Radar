@@ -8,7 +8,7 @@ Built with Python (FastAPI, SQLAlchemy, scikit-learn, NetworkX), PostgreSQL with
 
 **Live demo:** [ai-research-radar.vercel.app](https://ai-research-radar.vercel.app) (API docs at [ai-research-radar-api-xdkz.onrender.com/docs](https://ai-research-radar-api-xdkz.onrender.com/docs))
 
-![Dashboard: trending papers with a week, month and all-time toggle, emerging areas, this week in numbers and the weekly briefing](docs/screenshots/overview.png)
+![Front page: this week's papers as 15 stacks, one line per paper, from 368 in Reinforcement Learning down to 3 in MCP Ecosystem](docs/screenshots/overview.png)
 
 ---
 
@@ -32,12 +32,14 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 
 ## Features
 
-### Dashboard
-- Trending papers for the week, month or all time, emerging areas with this week's paper counts, a weekly briefing preview, breakout and newly added models, new repositories, an activity heatmap and Sleeping Giants.
-- A "since your last visit" bar and a data-freshness line: when the data was built, the newest paper, when arXiv publishes next, and a flag when a source stops updating.
+### This Week
+- **The stacks:** every paper of the last seven days as one line in the stack for its area. A stack opens its papers.
+- Papers getting noticed this week, this month or of all time, each readable on the spot; eight weeks of paper counts per area on one scale, with a word on whether its share is growing (or that there are too few papers to call); papers that could matter later; the weekly briefing; models taking off and new code.
+- A "since you were here" line and a data-freshness line: when the data was built, the newest paper, when arXiv publishes next, and a flag when a source stops updating.
 
 ### Papers
-- Search by keyword with category, date, sort and "has AI summary" filters; save any search as a watch.
+- Search by keyword with area, date, order and summary filters, with the chosen paper open beside the list (`j` and `k` move through it). The selection is kept in the address, so Back, refresh and a shared link all return to it. Any search can be saved as a watch.
+- **One at a time:** go through a selection paper by paper, keep or put aside with the arrow keys, undo with `z`. Kept papers go to the watchlist.
 - A page per paper with an AI summary (contribution, innovation, problem solved, applications, limitations, significance), impact, momentum and innovation scores, citation history, related papers by embedding similarity, Research DNA, the GitHub repositories that implement it, and a chat that answers questions grounded in the paper.
 - Side-by-side comparison of up to four papers.
 
@@ -60,7 +62,7 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 - Bookmarks and topic watches with new-paper counts in the navigation, scoped to an anonymous per-browser id (there are no accounts).
 
 ### UI/UX
-- A square, monochrome editorial design in light and dark themes, a `Ctrl+K` command palette, a knowledge-graph explorer and an RSS feed.
+- Papers set as sheets of paper on ultramarine, in light and night themes, a `Ctrl+K` command palette, a knowledge-graph explorer and an RSS feed.
 
 ---
 
@@ -92,7 +94,7 @@ From the database on 23 November 2026: 9,645 papers published from 14 June to 19
 | **AI** | Groq (OpenAI-compatible), Gemini embeddings, or Ollama locally | Per-lane provider routing with failover and rate-limit handling |
 | **ML** | scikit-learn, NetworkX, python-louvain | Frontier predictor and community detection |
 | **Hosting** | Vercel (web), Render (API), Supabase, Upstash | Blueprint in `render.yaml` |
-| **CI** | GitHub Actions | Ruff and pytest for the API, a production build for the web app |
+| **CI** | GitHub Actions | Ruff and pytest for the API, lint, format check, tests and a production build for the web app |
 
 ---
 
@@ -159,7 +161,7 @@ AI-Research-Radar/
 │   └── web/                     # Next.js 15 frontend
 │       └── src/
 │           ├── app/             # Pages and /api route handlers
-│           ├── components/      # dashboard, papers, trends, models, graph, intelligence
+│           ├── components/      # home, papers, trends, models, graph, intelligence
 │           ├── hooks/ lib/ stores/ types/
 ├── infra/
 │   ├── docker/                  # Dockerfiles and docker-compose.yml
@@ -223,7 +225,7 @@ cd apps/api
 pytest tests/unit -q
 ```
 
-**52 tests (pytest)** cover scoring formulas and growth on category share, cursor pagination, arXiv id extraction, the job lock, LLM retry behaviour (a long `Retry-After` gives up without waiting, short waits are honoured, total back-off is capped) and snapshot key construction, which must match the web app's. The scoring, graph and citation jobs also run against a real Postgres, in a schema that is rolled back afterwards; those tests are skipped when `DATABASE_URL` points to no database. CI also runs Ruff and a production build of the web app on every push.
+**52 tests (pytest)** cover scoring formulas and growth on category share, cursor pagination, arXiv id extraction, the job lock, LLM retry behaviour (a long `Retry-After` gives up without waiting, short waits are honoured, total back-off is capped) and snapshot key construction, which must match the web app's. The scoring, graph and citation jobs also run against a real Postgres, in a schema that is rolled back afterwards; those tests are skipped when `DATABASE_URL` points to no database. The web app has 11 tests (`npm test` in `apps/web`) for the stack counts, the wording of growth, undo in the pile and the selection kept in the address. CI also runs Ruff, ESLint, Prettier and a production build of the web app on every push.
 
 The request guard has 19 tests of its own (`cd infra/vercel_guard && python -m unittest`), which use a fake client and never call Vercel.
 

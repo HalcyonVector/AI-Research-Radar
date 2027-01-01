@@ -1,7 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import { formatDateShort, relativeTime } from "@/lib/formatters";
+import { formatDateShort } from "@/lib/formatters";
 import { nextArxivAnnouncement } from "@/lib/arxiv-schedule";
 
 export interface Freshness {
@@ -28,39 +27,27 @@ export function FreshnessStatus({ freshness }: { freshness?: Freshness }) {
   const papersStale = olderThan(freshness.newest_paper_published_at, PAPERS_STALE_MS);
   const modelsStale = olderThan(freshness.models_updated_at, SOURCES_STALE_MS);
   const reposStale = olderThan(freshness.repos_updated_at, SOURCES_STALE_MS);
-  const stale = papersStale || modelsStale || reposStale;
+  const late = [
+    papersStale && "arXiv papers",
+    modelsStale && "models",
+    reposStale && "code repositories",
+  ].filter(Boolean);
   const next = nextArxivAnnouncement().toLocaleString(undefined, {
-    weekday: "short",
+    weekday: "long",
     hour: "2-digit",
     minute: "2-digit",
   });
 
   return (
-    <div
-      className="flex items-start gap-2 text-xs text-[var(--text-secondary)] sm:justify-end sm:text-right"
-      title={
-        stale
-          ? "A data source hasn't updated on schedule; the ingest job may be failing."
-          : "Data refreshes every 6 to 9 hours. arXiv publishes Sunday to Thursday at 20:00 US Eastern, so there are no new papers on Friday or Saturday nights."
-      }
-    >
-      {stale && <AlertTriangle size={14} className="mt-px shrink-0 text-[var(--text-primary)]" />}
-      <div className="leading-relaxed">
-        {freshness.generated_at && <p>Updated {relativeTime(freshness.generated_at)}</p>}
-        <p className={papersStale ? "font-medium text-[var(--text-primary)]" : undefined}>
-          Newest paper {formatDateShort(freshness.newest_paper_published_at)}
-          {papersStale ? " · arXiv feed delayed" : ` · next batch ${next}`}
-        </p>
-        <p>
-          <span className={modelsStale ? "font-medium text-[var(--text-primary)]" : undefined}>
-            Models {relativeTime(freshness.models_updated_at)}
-          </span>
-          {" · "}
-          <span className={reposStale ? "font-medium text-[var(--text-primary)]" : undefined}>
-            Repos {relativeTime(freshness.repos_updated_at)}
-          </span>
-        </p>
-      </div>
-    </div>
+    <p title="arXiv publishes Sunday to Thursday at 20:00 US Eastern. Models and code refresh every 6 to 9 hours.">
+      Newest paper {formatDateShort(freshness.newest_paper_published_at)}.{" "}
+      {late.length ? (
+        <strong className="font-semibold text-[var(--tab-ink)]">
+          Running late: {late.join(", ")}.
+        </strong>
+      ) : (
+        `Next batch ${next}.`
+      )}
+    </p>
   );
 }

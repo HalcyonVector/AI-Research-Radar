@@ -32,7 +32,6 @@ export default function TrendsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Velocity Awareness"
         title="Trend Radar"
         description="Track research momentum across all 15 categories. Growth rate beats absolute counts."
       />

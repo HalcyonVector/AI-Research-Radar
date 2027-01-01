@@ -7,7 +7,6 @@ export default function LabScorecardPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Lab Scorecard"
         description="Organizations ranked by research output, paper impact, and recent momentum, derived from per-paper author affiliations."
       />

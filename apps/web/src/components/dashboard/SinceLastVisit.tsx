@@ -4,6 +4,7 @@ import Link from "@/components/ui/Link";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchJson } from "@/lib/client";
+import { plural } from "@/lib/formatters";
 import type { WhatsNewData } from "@/hooks/useDashboard";
 
 const STORAGE_KEY = "radar-last-visit";
@@ -46,26 +47,18 @@ export function SinceLastVisit() {
   const { papers, models, repos } = data.counts;
   if (papers + models + repos === 0) return null;
 
-  const ago = days === 1 ? "in the last day" : `in the last ${days} days`;
+  const ago = days === 1 ? "yesterday" : `${days} days ago`;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 border border-[var(--rule-strong)] px-4 py-3 text-sm">
-      <span className="text-[11px] uppercase tracking-widest text-[var(--text-tertiary)]">
-        Since your last visit
-      </span>
-      <span className="text-[var(--text-secondary)]">
-        <Link href="/papers" className="font-medium text-[var(--text-primary)] hover:underline">
-          {papers.toLocaleString()} papers
-        </Link>
-        {" · "}
-        <Link href="/models" className="font-medium text-[var(--text-primary)] hover:underline">
-          {models.toLocaleString()} models
-        </Link>
-        {" · "}
-        <span className="font-medium text-[var(--text-primary)]">
-          {repos.toLocaleString()} repos
-        </span>{" "}
-        added {ago}
-      </span>
-    </div>
+    <p>
+      Since you were here {ago}:{" "}
+      <Link href={`/papers?days=${days}`} className="underline underline-offset-4">
+        {plural(papers, "paper")}
+      </Link>
+      ,{" "}
+      <Link href="/models" className="underline underline-offset-4">
+        {plural(models, "model")}
+      </Link>{" "}
+      and {plural(repos, "repository", "repositories")}.
+    </p>
   );
 }

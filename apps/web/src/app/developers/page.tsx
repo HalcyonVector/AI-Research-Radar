@@ -81,7 +81,6 @@ export default function DevelopersPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Public API"
         title="Developers"
         description="Read-only access to the Research Radar dataset. Stable JSON, cursor pagination, no auth required for public endpoints."
       />

@@ -10,7 +10,6 @@ export default function PropagationPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Intelligence Engine"
         title="Idea Propagation"
         description="Trace how a single idea spread from its origin across repos, models, and products."
       />

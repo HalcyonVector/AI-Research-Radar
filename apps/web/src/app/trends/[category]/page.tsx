@@ -43,7 +43,6 @@ export default function CategoryTrendPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Trend Detail"
         title={def.name}
         description={`Momentum, adoption and activity signals for ${def.name}.`}
         actions={

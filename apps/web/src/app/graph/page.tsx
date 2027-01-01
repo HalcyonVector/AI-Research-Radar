@@ -64,7 +64,6 @@ function GraphPageInner() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <PageHeader
-        eyebrow="Cross-Source Fusion"
         title="Knowledge Graph"
         description="Explore how papers, models, authors and concepts connect across the ecosystem."
       >
