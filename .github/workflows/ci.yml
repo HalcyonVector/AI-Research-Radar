@@ -77,6 +77,10 @@ jobs:
       - name: Run unit tests
         run: pytest tests/unit -q
 
+      - name: Test the Vercel guard
+        working-directory: infra/vercel_guard
+        run: python -m unittest -q
+
   # ---------------------------------------------------------------------------
   # Frontend: install + production build.
   # ---------------------------------------------------------------------------

@@ -307,6 +307,24 @@ Why: Vercel hosts the Next.js frontend, auto-deploying on every push to `main`.
 
 4. Deploy. Every subsequent push to `main` auto-deploys.
 
+### Request guard
+
+All projects on a Vercel Hobby team share one request quota, and going over it
+pauses every one of them. `.github/workflows/vercel-guard.yml` checks this
+site's traffic twice an hour and pauses only this site if it passes the limit
+in `infra/vercel_guard/guard.py`.
+
+1. Create a token at [vercel.com/account/tokens](https://vercel.com/account/tokens),
+   limited to the team that owns the project.
+2. Add it to the GitHub repo as an Actions secret named `VERCEL_TOKEN`. Until
+   then the workflow runs but guards nothing.
+3. In a fork, change `VERCEL_TEAM` and `VERCEL_PROJECT` in the workflow.
+4. Test it: **Actions tab → Vercel Guard → Run workflow → check**.
+
+GitHub emails you when a run fails, which is also how you hear that the site was
+paused. Bring it back with **Run workflow → resume**. Replace the token before it
+expires, or the runs will fail.
+
 ---
 
 ## 11. Verify everything end to end
@@ -341,3 +359,4 @@ Why: Vercel hosts the Next.js frontend, auto-deploying on every push to `main`.
 | `API_BASE_URL` | GitHub Actions secret + Vercel | Render URL (step 6) |
 | `API_SECRET_KEY` | GitHub Actions secret + Vercel | Render's auto-generated `SECRET_KEY` |
 | `NEXT_PUBLIC_APP_URL` | Vercel | Vercel URL (after first deploy) |
+| `VERCEL_TOKEN` | GitHub Actions secret | Vercel account tokens (step 10, request guard) |

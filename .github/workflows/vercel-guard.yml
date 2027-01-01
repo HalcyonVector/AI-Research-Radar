@@ -1,0 +1,43 @@
+name: Vercel Guard
+
+# Takes this site offline if it starts using up the request quota it shares with the other
+# Vercel projects. See infra/vercel_guard/guard.py.
+#
+# Needs the VERCEL_TOKEN secret. To bring a paused site back: Actions > Vercel Guard >
+# Run workflow > resume.
+
+on:
+  schedule:
+    # Twice an hour, off the busy start of the hour, because GitHub delays or skips some runs.
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Check the usage now, or bring a paused site back"
+        type: choice
+        default: check
+        options: [check, resume]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-guard
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python infra/vercel_guard/guard.py "$ACTION"
+        env:
+          ACTION: ${{ inputs.action || 'check' }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM: sagnikb-s-projects
+          VERCEL_PROJECT: ai-research-radar
